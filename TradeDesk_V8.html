@@ -2480,7 +2480,7 @@ function openTradeDetail(id){
  ${errorList?`<section class="trade-detail-section"><h3>Erreurs</h3><ul class="trade-detail-list">${errorList}</ul></section>`:''}
  ${t.notes?`<section class="trade-detail-section"><h3>Note personnelle</h3><p>${esc(t.notes)}</p></section>`:''}
  ${images?`<section class="trade-detail-section"><h3>Graphiques</h3><div class="trade-detail-gallery">${images}</div></section>`:''}
- <footer class="trade-detail-actions">${l.remaining>0?'<button class="btn primary" type="button" id="updateTradeEvent">Mettre à jour la position</button>':''}<button class="btn" type="button" id="editTrade">Modifier les notes</button><button class="btn" type="button" id="moveToBacktest">Déplacer vers Backtest</button><button class="btn danger" type="button" id="deleteTrade" style="background-color:#c62836!important;border:1px solid #c62836!important;color:#ffffff!important">Supprimer</button></footer>
+ <footer class="trade-detail-actions">${l.remaining>0?'<button class="btn primary" type="button" id="updateTradeEvent">Mettre à jour la position</button>':''}<button class="btn primary" type="button" id="editTrade">Modifier les notes</button><button class="btn" type="button" id="moveToBacktest">Déplacer vers Backtest</button><button class="btn danger" type="button" id="deleteTrade" style="background-color:#c62836!important;border:1px solid #c62836!important;color:#ffffff!important">Supprimer</button></footer>
  </article>`;
  showModal('Fiche du trade',html,'detail');
  $('modalFields').querySelector('#updateTradeEvent')?.addEventListener('click',()=>openTradeEventForm(id));
