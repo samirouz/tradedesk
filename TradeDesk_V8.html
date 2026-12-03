@@ -1817,7 +1817,10 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
  #modalBg.open{pointer-events:auto!important;touch-action:pan-y!important}
  #modalBg.open .modal{pointer-events:auto!important;display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
  #modalBg.open #modalForm{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
- #modalBg.open #modalFields{display:block!important;flex:1 1 auto!important;min-height:0!important;height:0!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
+ #modalBg.open #modalFields{display:block!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
+ #modalBg.detail-mode .modal{height:min(88dvh,780px)!important;max-height:88dvh!important}
+ #modalBg.detail-mode #modalForm{height:100%!important}
+ #modalBg.detail-mode #modalFields{height:auto!important;flex:1 1 auto!important}
  #modalBg.detail-mode .trade-detail-actions{position:sticky!important;bottom:0!important;z-index:8!important;background:linear-gradient(180deg,rgba(18,29,36,.94),#121d24 22%)!important;padding:18px 0 calc(12px + env(safe-area-inset-bottom))!important;pointer-events:auto!important}
  #modalBg.detail-mode .trade-detail-actions .btn{position:relative!important;z-index:9!important;pointer-events:auto!important;touch-action:manipulation!important}
 }
