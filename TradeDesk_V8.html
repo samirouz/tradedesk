@@ -2289,7 +2289,7 @@ function openTradeForm(t=null){
  const syncPartial=()=>{const on=!!partialToggle?.checked;if(partialPriceField)partialPriceField.hidden=!on;if(partialQtyField)partialQtyField.hidden=!on;};partialToggle?.addEventListener('change',syncPartial);syncPartial();
  const closeReason=f.querySelector('[name=closeReason]'),exitField=$('tradeExitPriceField'),exitHint=$('tradeExitHint');
  const syncExit=()=>{if(!closeReason)return;const manual=closeReason.value==='Sortie manuelle',sl=closeReason.value==='SL touché';if(exitField){exitField.hidden=!manual;exitField.style.display=manual?'grid':'none'}if(exitHint)exitHint.textContent=manual?'Renseigne le prix auquel tu as réellement clôturé la position.':sl?'Le prix de sortie sera automatiquement repris du Stop Loss.':'Le prix de sortie sera automatiquement repris du Take Profit.';};
- closeReason?.addEventListener('change',syncExit);syncExit();
+ closeReason?.addEventListener('change',syncExit);const earlyCloseToggle=f.querySelector('[name=earlyClose]');earlyCloseToggle?.addEventListener('change',()=>{if(earlyCloseToggle.checked&&closeReason){closeReason.value='Sortie manuelle';syncExit()}});syncExit();
  const refresh=()=>{const v=[...f.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);$('confluenceSummary').textContent=v.length?v.join(' · '):'Sélectionner les confluences'};
  f.querySelectorAll('[name=confluences]').forEach(x=>x.addEventListener('change',refresh));refresh();
  const refreshErr=()=>{const v=[...f.querySelectorAll('[name=errors]:checked')].map(x=>x.value);$('tradeErrorSummary').textContent=v.length?v.join(' · '):'Sélectionner les erreurs'};
