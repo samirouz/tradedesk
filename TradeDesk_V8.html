@@ -1825,6 +1825,18 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
  #modalBg.detail-mode .trade-detail-actions .btn{position:relative!important;z-index:9!important;pointer-events:auto!important;touch-action:manipulation!important}
 }
 </style>
+<style id="tradedesk-ios-modal-interaction-fix">
+@media(max-width:700px){
+ html.modal-open,body.modal-open{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}
+ body.modal-open{position:static!important;top:auto!important;left:auto!important;right:auto!important;width:100%!important}
+ #modalBg.open{position:fixed!important;inset:0!important;z-index:9999!important;display:flex!important;align-items:stretch!important;justify-content:center!important;overflow:hidden!important;pointer-events:auto!important;touch-action:auto!important;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)!important}
+ #modalBg.open>.modal{position:relative!important;inset:auto!important;transform:none!important;width:100%!important;height:100%!important;max-height:100%!important;min-height:0!important;margin:0!important;pointer-events:auto!important;touch-action:auto!important}
+ #modalBg.open #modalForm{min-height:0!important;height:100%!important;flex:1 1 auto!important;overflow:hidden!important;pointer-events:auto!important}
+ #modalBg.open #modalFields{min-height:0!important;height:0!important;flex:1 1 0!important;overflow-y:scroll!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;pointer-events:auto!important}
+ #modalBg.open #modalFields input,#modalBg.open #modalFields select,#modalBg.open #modalFields textarea,#modalBg.open #modalFields button{pointer-events:auto!important;touch-action:manipulation!important}
+ #modalBg.detail-mode #modalFields{height:0!important;flex:1 1 0!important}
+}
+</style>
 <style id="tradedesk-detail-actions-flow">
 @media(max-width:700px){
  #modalBg.detail-mode .trade-detail-actions{
@@ -2078,8 +2090,8 @@ function formatInstrumentPrice(value,ticker){
 }
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
 let modalReturnScrollY=0;
-function showModal(title,html,mode,id=null){modalReturnScrollY=window.scrollY||window.pageYOffset||0;modalMode=mode;editingId=id;modalDirty=false;$('modalTitle').textContent=title;$('modalFields').innerHTML=html;$('modalBg').classList.toggle('detail-mode',mode==='detail');$('modalBg').classList.add('open');document.body.style.top='-'+modalReturnScrollY+'px';document.body.classList.add('modal-open');const modal=$('modalBg').querySelector('.modal');if(modal)modal.scrollTop=0;const fields=$('modalFields');if(fields){fields.scrollTop=0;fields.scrollTo?.(0,0)}}
-function closeModal(force=false){if(!force&&modalDirty&&!confirm('Abandonner cette fiche ? Les modifications non enregistrées seront perdues.'))return;modalDirty=false;$('modalBg').classList.remove('open','detail-mode');document.body.classList.remove('modal-open');document.body.style.top='';$('modalForm').reset();modalMode='';editingId=null;window.scrollTo(0,modalReturnScrollY||0)}
+function showModal(title,html,mode,id=null){modalReturnScrollY=window.scrollY||window.pageYOffset||0;modalMode=mode;editingId=id;modalDirty=false;$('modalTitle').textContent=title;$('modalFields').innerHTML=html;$('modalBg').classList.toggle('detail-mode',mode==='detail');$('modalBg').classList.add('open');document.documentElement.classList.add('modal-open');document.body.classList.add('modal-open');const modal=$('modalBg').querySelector('.modal');if(modal)modal.scrollTop=0;const fields=$('modalFields');if(fields){fields.scrollTop=0;fields.scrollTo?.(0,0)}}
+function closeModal(force=false){if(!force&&modalDirty&&!confirm('Abandonner cette fiche ? Les modifications non enregistrées seront perdues.'))return;modalDirty=false;$('modalBg').classList.remove('open','detail-mode');document.documentElement.classList.remove('modal-open');document.body.classList.remove('modal-open');$('modalForm').reset();modalMode='';editingId=null;requestAnimationFrame(()=>window.scrollTo(0,modalReturnScrollY||0))}
 $('modalForm').addEventListener('input',()=>{if(modalMode==='trade')modalDirty=true});$('modalForm').addEventListener('change',()=>{if(modalMode==='trade')modalDirty=true});
 function field(label,name,html,full=false){return `<div class="field ${full?'full':''}"><label>${label}</label>${html}</div>`}
 function input(name,label,value='',type='text',opts={}){const mode=opts.inputmode||(type==='number'?'decimal':null);return field(label,name,`<input name="${name}" type="${type}" value="${esc(value)}" ${opts.required?'required':''} ${opts.readonly?'readonly':''} ${opts.step?`step="${opts.step}"`:''} ${mode?`inputmode="${mode}"`:''} placeholder="${opts.placeholder||''}">`,opts.full)}
