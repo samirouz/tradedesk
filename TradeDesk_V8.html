@@ -2057,7 +2057,7 @@ function runTradeExport(form){
 $('tradeExport').onclick=openTradeExport;
 function renderBacktest(){
  const all=state.opportunities.filter(o=>o.status!=='refused');
- const months=[...new Set(all.map(o=>(o.date||'').slice(0,7)).filter(x=>/^\\d{4}-\\d{2}$/.test(x)))].sort().reverse();const monthEl=$('btMonthSelect');if(monthEl){if(monthEl.value!=='all'&&!months.includes(monthEl.value))monthEl.value='all';monthEl.innerHTML='<option value="all">Tous</option>'+months.map(m=>{const [y,n]=m.split('-');return `<option value="${m}">${esc(new Date(Number(y),Number(n)-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}))}</option>`}).join('');monthEl.value=selectedBacktestMonth}
+ const months=[...new Set(all.map(o=>(o.date||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort().reverse();const monthEl=$('btMonthSelect');if(monthEl){if(monthEl.value!=='all'&&!months.includes(monthEl.value))monthEl.value='all';monthEl.innerHTML='<option value="all">Tous</option>'+months.map(m=>{const [y,n]=m.split('-');return `<option value="${m}">${esc(new Date(Number(y),Number(n)-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}))}</option>`}).join('');monthEl.value=selectedBacktestMonth}
  const cut=dateCut($('btPeriod')?.value||''),inst=$('btInstrumentFilter')?.value||'',sess=$('btSessionFilter')?.value||'',q=($('btSearch')?.value||'').toLowerCase();
  const instruments=[...new Set(all.map(x=>x.instrument).filter(Boolean))].sort();
  const instEl=$('btInstrumentFilter');if(instEl){const keep=instEl.value;instEl.innerHTML='<option value="">Tous les instruments</option>'+instruments.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');instEl.value=keep}
