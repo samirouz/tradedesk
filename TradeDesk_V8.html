@@ -2231,7 +2231,7 @@ function tradeLedger(t){
  let remaining=0,avg=0,realized=0,stop=0,target=0,initialQty=0,initialEntry=0,initialRisk=0;
  for(const ev of t.events){
   const q=Number(ev.qty||0),p=Number(ev.price||0);
-  if(ev.type==='entry'){remaining=q;avg=p;initialQty=q;initialEntry=p;stop=Number(ev.stop||0);target=Number(ev.target||0);initialRisk=stop&&pv?Math.abs(initialEntry-stop)*pv*initialQty:0}
+  if(ev.type==='entry'){remaining=q;avg=p;initialQty=q;initialEntry=p;stop=Number(ev.stop||0);target=Number(ev.target||0);initialRisk=stop&&pv?Math.abs(initialEntry-stop)*pv*initialQty:(Number(ev.riskUsd||t.riskUsd||0)||0)}
   else if(ev.type==='add'&&q>0&&p>0){avg=((avg*remaining)+(p*q))/(remaining+q);remaining+=q}
   else if((ev.type==='partial'||ev.type==='exit')&&q>0&&p>0&&remaining>0){const closed=Math.min(q,remaining);realized+=(p-avg)*dir*closed*pv;remaining-=closed;if(remaining===0)avg=0}
   else if(ev.type==='be'){stop=avg||initialEntry}
@@ -2261,10 +2261,12 @@ function openTradeForm(t=null){
  ${select('timeframe','Timeframe',state.settings.timeframes,t?.timeframe||'M15')}
  <div class="form-section-title full">Exécution initiale</div>
  ${input('entry','Prix d’entrée',t?.initialEntry??t?.entry??'','number',{step:'any',required:true})}
- ${input('stop','Stop Loss initial',t?.stop??t?.currentStop??'','number',{step:'any'})}
+ ${(t?.hasStop??!!(t?.stop||t?.currentStop))?`<div class="execution-toggle-card full"><label class="checkline"><input type="checkbox" name="hasStop" value="1" checked><span>J’utilise un Stop Loss sur cette position</span></label></div>`:`<div class="execution-toggle-card full"><label class="checkline"><input type="checkbox" name="hasStop" value="1"><span>J’utilise un Stop Loss sur cette position</span></label></div>`}
+ <div id="tradeStopField">${input('stop','Stop Loss initial',t?.stop??t?.currentStop??'','number',{step:'any'})}</div>
+ <div id="tradeRiskField" class="hidden">${input('riskUsd','Risque prévu ($)',t?.riskUsd??'','number',{step:'any',placeholder:'Ex. 200'})}<small class="muted">Nécessaire pour calculer le résultat en R sans Stop Loss.</small></div>
  ${input('target','Take Profit initial',t?.target??t?.currentTarget??'','number',{step:'any'})}
  ${input('qty','Contrats initiaux',t?.initialQty??t?.qty??'1','number',{step:'1',required:true})}
- ${!isEdit?`<div class="form-section-title full">Sortie (si la position est déjà clôturée)</div><p class="muted full">Laisse ces champs vides si la position est encore ouverte.</p>${input('finalExitPrice','Prix de sortie finale (facultatif)','','number',{step:'any'})}${select('closeReason','Motif de clôture',['TP atteint','SL touché','Sortie manuelle'],'Sortie manuelle')}`:''}
+ ${!isEdit?`<div class="form-section-title full">Résultat du trade</div>${select('closeReason','Comment le trade s’est-il terminé ?',['TP atteint','SL touché','Sortie manuelle'],'TP atteint',true)}<div class="field full" id="tradeExitPriceField" hidden>${input('finalExitPrice','Prix de sortie réelle','','number',{step:'any'})}</div><p class="muted full" id="tradeExitHint">Le prix de sortie sera automatiquement repris du Take Profit.</p>`:''}
  <p class="muted full">${isEdit?'Les événements déjà enregistrés restent inchangés. Pour modifier la position en cours, utilise « Ajouter un événement ».':'Le risque et le rendement seront calculés automatiquement à partir du contrat.'}</p>
  <div class="form-section-title full">Compléments</div>
  ${textarea('notes','Note personnelle',t?.notes||'',true,'Une remarque personnelle…')}
@@ -2275,6 +2277,12 @@ function openTradeForm(t=null){
  </div>`;
  showModal(isEdit?'Modifier les informations du trade':'Nouvelle position',html,'trade',t?.id||null);
  const f=$('modalFields');
+ const hasStop=f.querySelector('[name=hasStop]'),stopField=$('tradeStopField'),riskField=$('tradeRiskField');
+ const syncStop=()=>{if(!hasStop)return;const enabled=hasStop.checked;stopField?.classList.toggle('hidden',!enabled);riskField?.classList.toggle('hidden',enabled);if(!enabled&&f.querySelector('[name=stop]'))f.querySelector('[name=stop]').value='';};
+ hasStop?.addEventListener('change',syncStop);syncStop();
+ const closeReason=f.querySelector('[name=closeReason]'),exitField=$('tradeExitPriceField'),exitHint=$('tradeExitHint');
+ const syncExit=()=>{if(!closeReason)return;const manual=closeReason.value==='Sortie manuelle',sl=closeReason.value==='SL touché';if(exitField){exitField.hidden=!manual;exitField.style.display=manual?'grid':'none'}if(exitHint)exitHint.textContent=manual?'Renseigne le prix auquel tu as réellement clôturé la position.':sl?'Le prix de sortie sera automatiquement repris du Stop Loss.':'Le prix de sortie sera automatiquement repris du Take Profit.';};
+ closeReason?.addEventListener('change',syncExit);syncExit();
  const refresh=()=>{const v=[...f.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);$('confluenceSummary').textContent=v.length?v.join(' · '):'Sélectionner les confluences'};
  f.querySelectorAll('[name=confluences]').forEach(x=>x.addEventListener('change',refresh));refresh();
  const refreshErr=()=>{const v=[...f.querySelectorAll('[name=errors]:checked')].map(x=>x.value);$('tradeErrorSummary').textContent=v.length?v.join(' · '):'Sélectionner les erreurs'};
@@ -2285,11 +2293,11 @@ function saveTrade(form){
  o.id=id;o.riskId=(o.riskId||'').split('|')[0];o.chartUrl=o.tvImportUrl||old?.chartUrl||'';
  const entry=Number(String(o.entry||'').replace(',','.')),qty=Number(String(o.qty||'').replace(',','.')),stop=Number(String(o.stop||'').replace(',','.'))||0,target=Number(String(o.target||'').replace(',','.'))||0;
  if(!(entry>0&&qty>0)){toast('Renseigne un prix d’entrée et une quantité valides.');return}const tick=tradeSpecFor(o.instrument).tickSize;if(tick&&Math.abs(entry/tick-Math.round(entry/tick))>1e-6){toast('Le prix d’entrée ne respecte pas le tick minimal de cet instrument ('+tick+').');return}if(stop>0&&tick&&Math.abs(stop/tick-Math.round(stop/tick))>1e-6){toast('Le Stop Loss ne respecte pas le tick minimal de cet instrument ('+tick+').');return}if(target>0&&tick&&Math.abs(target/tick-Math.round(target/tick))>1e-6){toast('Le Take Profit ne respecte pas le tick minimal de cet instrument ('+tick+').');return}
- const finalExitPrice=Number(String(o.finalExitPrice||'').replace(',','.'))||0;const closeReason=o.closeReason||'Sortie manuelle';delete o.finalExitPrice;delete o.closeReason;if(finalExitPrice>0&&tick&&Math.abs(finalExitPrice/tick-Math.round(finalExitPrice/tick))>1e-6){toast('Le prix de sortie ne respecte pas le tick minimal de cet instrument ('+tick+').');return}o.entry=entry;o.qty=qty;o.stop=stop;o.target=target;o.confluences=[...form.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);o.errors=[...form.querySelectorAll('[name=errors]:checked')].map(x=>x.value);o.error=o.errors[0]||'';
+ const hasStop=!!form.querySelector('[name=hasStop]')?.checked;const closeReason=o.closeReason||'TP atteint';const finalExitPrice=closeReason==='TP atteint'?target:closeReason==='SL touché'?stop:Number(String(o.finalExitPrice||'').replace(',','.'))||0;const riskUsd=Number(String(o.riskUsd||'').replace(',','.'))||0;delete o.finalExitPrice;delete o.closeReason;o.hasStop=hasStop;o.riskUsd=hasStop?0:riskUsd;if(!hasStop)o.stop=0;if(!(finalExitPrice>0)){toast('Renseigne un prix de sortie valide.');return}if(closeReason==='TP atteint'&&!(target>0)){toast('Renseigne un Take Profit valide pour enregistrer un TP atteint.');return}if(closeReason==='SL touché'&&(!hasStop||!(stop>0))){toast('Active le Stop Loss et renseigne son prix pour enregistrer un SL touché.');return}if(!hasStop&&!(riskUsd>0)){toast('Sans Stop Loss, renseigne le risque prévu pour calculer le résultat en R.');return}if(tick&&Math.abs(finalExitPrice/tick-Math.round(finalExitPrice/tick))>1e-6){toast('Le prix de sortie ne respecte pas le tick minimal de cet instrument ('+tick+').');return}o.finalExitPrice=finalExitPrice;o.closeReason=closeReason;o.entry=entry;o.qty=qty;o.stop=hasStop?stop:0;o.target=target;o.confluences=[...form.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);o.errors=[...form.querySelectorAll('[name=errors]:checked')].map(x=>x.value);o.error=o.errors[0]||'';
  delete o.tvImportUrl;delete o.starData;delete o.images;
  o.audit=old?.audit||[];o.createdAt=old?.createdAt||new Date().toISOString();
  if(old){o.events=old.events||[];o.initialQty=old.initialQty??old.qty;o.initialEntry=old.initialEntry??old.entry;o.updatedAt=new Date().toISOString();o.images=old.images||[];o.chartUrl=o.chartUrl||old.chartUrl||'';o.notes=o.notes||'';tradeLedger(o);o.audit.push({field:'Informations générales modifiées',at:new Date().toISOString()});}
- else{o.events=[{type:'entry',price:entry,qty,stop,target,at:new Date().toISOString(),label:'Entrée initiale'}];if(finalExitPrice>0)o.events.push({type:'exit',price:finalExitPrice,qty,reason:closeReason==='TP atteint'?'tp':closeReason==='SL touché'?'sl':'manual',at:new Date().toISOString(),label:closeReason});o.images=[];tradeLedger(o)}
+ else{o.events=[{type:'entry',price:entry,qty,stop,target,riskUsd:o.riskUsd,at:new Date().toISOString(),label:'Entrée initiale'},{type:'exit',price:finalExitPrice,qty,reason:closeReason==='TP atteint'?'tp':closeReason==='SL touché'?'sl':'manual',at:new Date().toISOString(),label:closeReason}];o.images=[];tradeLedger(o)}
  const file=Array.from(form.querySelector('[name="images"]')?.files||[]);
  if((old?.images?.length||0)+file.length>3){toast('Maximum 3 captures par trade.');return}
  Promise.all(file.map(fileToData)).then(imgs=>{o.images=[...(old?.images||[]),...imgs];if(old)state.trades=state.trades.map(x=>x.id===id?o:x);else state.trades.push(o);let ref=state.realRefs.find(x=>x.sourceId===id);const copy={...o,sourceId:id,source:'trade réel',pnl:'',realReference:true};if(ref)state.realRefs=state.realRefs.map(x=>x.sourceId===id?copy:x);else state.realRefs.push(copy);save();modalDirty=false;closeModal(true);renderTrading();renderHome();toast(old?'Trade mis à jour':'Position enregistrée')})
