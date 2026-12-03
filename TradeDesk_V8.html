@@ -2206,82 +2206,109 @@ function renderTrading(){
  $('tradeTable').querySelectorAll('[data-view-trade]').forEach(b=>b.onclick=()=>openTradeDetail(b.dataset.viewTrade));
 }
 ['tradePeriod','tradeInstrument','tradeSession','tradeSearch'].forEach(id=>$(id).addEventListener('input',renderTrading));$('newTrade').onclick=()=>openTradeForm();
+
+function tradeSpecFor(ticker){const custom=state.settings.instrumentSpecs?.[ticker]||{};const points={MGC:10,"MGC1!":10,MES:5,"MES1!":5,MNQ:2,"MNQ1!":2,ES:50,"ES1!":50,NQ:20,"NQ1!":20,CL:1000,"CL1!":1000};return{pointValue:Number(custom.pointValue)||points[ticker]||0}}
+function tradeLedger(t){
+ const pv=tradeSpecFor(t.instrument).pointValue,dir=t.direction==='Short'?-1:1;
+ if(!Array.isArray(t.events)||!t.events.length){
+  const qty=Number(t.qty||0),entry=Number(t.entry||0),events=[];
+  if(qty>0&&entry>0){events.push({type:'entry',price:entry,qty,stop:Number(t.stop||0)||null,target:Number(t.target||0)||null,at:t.createdAt||new Date().toISOString(),label:'Entrée initiale'});
+   const partialQty=t.hasPartial?Number(t.partialQty||0):0;
+   if(partialQty>0&&Number(t.partialPrice)>0)events.push({type:'partial',price:Number(t.partialPrice),qty:partialQty,at:t.updatedAt||new Date().toISOString(),label:'Prise partielle (historique)'});
+   const oldExit=Number(t.finalExitPrice||t.earlyExitPrice||t.closePrice||0);
+   if(['Fermé','Clôturée'].includes(t.status)&&oldExit>0){events.push({type:'exit',price:oldExit,qty:Math.max(0,qty-partialQty),reason:'manual',at:t.updatedAt||new Date().toISOString(),label:'Clôture historique'});}
+  }
+  t.events=events;
+ }
+ let remaining=0,avg=0,realized=0,stop=0,target=0,initialQty=0,initialEntry=0,initialRisk=0;
+ for(const ev of t.events){
+  const q=Number(ev.qty||0),p=Number(ev.price||0);
+  if(ev.type==='entry'){remaining=q;avg=p;initialQty=q;initialEntry=p;stop=Number(ev.stop||0);target=Number(ev.target||0);initialRisk=stop&&pv?Math.abs(initialEntry-stop)*pv*initialQty:0}
+  else if(ev.type==='add'&&q>0&&p>0){avg=((avg*remaining)+(p*q))/(remaining+q);remaining+=q}
+  else if((ev.type==='partial'||ev.type==='exit')&&q>0&&p>0&&remaining>0){const closed=Math.min(q,remaining);realized+=(p-avg)*dir*closed*pv;remaining-=closed;if(remaining===0)avg=0}
+  else if(ev.type==='be'){stop=avg||initialEntry}
+  else if(ev.type==='stop')stop=p
+  else if(ev.type==='target')target=p
+ }
+ const risk=remaining>0&&stop>0&&pv?Math.abs(avg-stop)*pv*remaining:0;
+ const reward=remaining>0&&target>0&&pv?Math.abs(target-avg)*pv*remaining:0;
+ t.initialQty=initialQty;t.initialEntry=initialEntry;t.initialRiskUsd=Math.round(initialRisk*100)/100;
+ t.remainingQty=remaining;t.avgEntry=remaining>0?avg:initialEntry;t.currentStop=stop;t.currentTarget=target;
+ t.pnl=Math.round(realized*100)/100;t.riskUsdCurrent=Math.round(risk*100)/100;t.potentialUsd=Math.round(reward*100)/100;
+ t.status=remaining>0?'En cours':'Clôturée';
+ t.resultR=remaining===0&&initialRisk>0?Math.round((realized/initialRisk)*10000)/10000:'';
+ return{pv,dir,remaining,avg:remaining>0?avg:initialEntry,realized,stop,target,initialQty,initialEntry,initialRisk,risk,reward};
+}
 function openTradeForm(t=null){
- let html=`<div class="form-grid trade-entry-form">
- <div class="form-section-title full">Position</div>
+ const isEdit=!!t;
+ const html=`<div class="form-grid trade-entry-form">
+ <div class="form-section-title full">Position initiale</div>
  <div class="trade-date-time">${input('date','Date',t?.date||today(),'date',{required:true})}${input('time','Heure',t?.time||new Date().toTimeString().slice(0,5),'time')}</div>
  ${select('instrument','Instrument',state.settings.instruments,t?.instrument||state.settings.instruments[0])}
  ${select('session','Session',['Asian','London','New York','Autre'],t?.session||'London')}
- ${select('direction','Position',[ 'Long','Short'],t?.direction||'Long')}
- <div class="field"><label>Profil de risque</label><select name="riskId"><option value="">Choisir un profil</option>${state.risks.map(r=>`<option value="${esc(r.id)}" ${t?.riskId===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select><small>Le risque par trade est repris automatiquement du profil sélectionné.</small></div>
+ ${select('direction','Position',['Long','Short'],t?.direction||'Long')}
+ <div class="field"><label>Profil de risque</label><select name="riskId"><option value="">Choisir un profil</option>${state.risks.map(r=>`<option value="${esc(r.id)}" ${t?.riskId===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select></div>
  ${select('bias','Biais du marché',['Haussier','Baissier','Neutre'],t?.bias||'Neutre')}
  ${select('market','État du marché',['Tendance','Range','Consolidation','Expansion','Retournement','Indécis'],t?.market||'Indécis')}
  ${select('timeframe','Timeframe',state.settings.timeframes,t?.timeframe||'M15')}
- <div class="form-section-title full">Exécution</div>
- <div class="execution-panel full">
-  <div class="execution-toggle-card"><label class="checkline"><input type="checkbox" name="hasStop" value="1" ${t?.stop?'checked':''}><span>J’utilise un Stop Loss sur cette position</span></label></div>
-  <div class="execution-grid">
-   <div class="execution-field-card">${input('entry','Prix d’entrée',t?.entry||'','number',{step:'any',placeholder:'Ex. 4 250,0'})}</div>
-   <div class="execution-field-card ${t?.stop?'':'hidden'}" id="stopField">${input('stop','Prix du Stop Loss',t?.stop||'','number',{step:'any',placeholder:'Ex. 4 240,0'})}</div>
-   <div class="execution-field-card ${t?.stop?'hidden':''}" id="manualRiskField">${input('riskUsd','Risque prévu ($)',t?.riskUsd??'','number',{step:'any',placeholder:'Ex. 200'})}<small class="muted">Risque repris de ton profil.</small></div>
-   <div class="execution-field-card">${input('target','Prix du Take Profit',t?.target||'','number',{step:'any',placeholder:'Ex. 4 270,0'})}</div>
-   <div class="execution-field-card">${input('qty','Quantité / contrats',t?.qty??'1','number',{step:'any',placeholder:'Ex. 1'})}</div>
-  </div>
-  <div class="execution-preview"><label>R/R potentiel</label><div class="auto-r-preview" id="tradeRRPreview">Renseigne entrée, risque et TP.</div></div>
- </div>
- <div class="field full" id="closedPriceField">${input('closePrice','Prix de sortie (si position clôturée)',t?.closePrice||t?.earlyExitPrice||'','number',{step:'any',placeholder:'Laisser vide si la position est encore ouverte'})}</div>
- <div class="field full"><label>R/R potentiel calculé</label><div class="auto-r-preview" id="tradeRRPreview">Renseigne entrée, stop et TP.</div></div>
- <div class="form-section-title full">Gestion de la position · sorties réelles</div>
- <div class="field full"><div class="exit-panel">
-  <label class="checkline"><input type="checkbox" name="hasPartial" value="1" ${t?.hasPartial?'checked':''}> J’ai pris un TP partiel</label>
-  <div class="exit-subfields ${t?.hasPartial?'':'hidden'}" id="partialFields" ${t?.hasPartial?'':'hidden'} style="display:${t?.hasPartial?'grid':'none'}">${input('partialPrice','Prix du TP partiel',t?.partialPrice||'','number',{step:'any'})}${input('partialQty','Quantité clôturée',t?.partialQty||'','number',{step:'any'})}</div>
-  <label class="checkline"><input type="checkbox" name="earlyClose" value="1" ${t?.earlyClose?'checked':''}> J’ai clôturé avant le TP / SL prévu</label>
-  <div class="exit-subfields ${t?.earlyClose?'':'hidden'}" id="earlyFields" ${t?.earlyClose?'':'hidden'} style="display:${t?.earlyClose?'grid':'none'}">${input('earlyExitPrice','Prix de clôture anticipée',t?.earlyExitPrice||'','number',{step:'any'})}</div>
-  <label class="checkline"><input type="checkbox" name="movedToBE" value="1" ${t?.movedToBE?'checked':''}> J’ai déplacé mon stop au Break-even</label>
-  <div class="exit-subfields ${t?.movedToBE?'':'hidden'}" id="beFields" ${t?.movedToBE?'':'hidden'} style="display:${t?.movedToBE?'grid':'none'}">${input('bePrice','Prix du Break-even',t?.bePrice??t?.entry??'','number',{step:'any',readonly:true})}</div>
-  
- </div></div>
- ${input('pnl','P&L réalisé ($)',t?.pnl??'','number',{step:'any',readonly:true,placeholder:'Calcul automatique selon les sorties renseignées'})}<small class="muted">Calcul automatique à partir des prix et quantités de sortie.</small>
- <input type="hidden" name="resultR" value="${esc(t?.resultR??'')}">
- <div class="form-section-title full">Compléments · facultatif</div>
- <div class="field full"><label>Erreurs éventuelles</label><details class="confluence-dropdown error-dropdown"><summary><span id="tradeErrorSummary">Sélectionner les erreurs</span></summary><div class="confluence-picker">${[...new Set(['Sortie prématurée',...(state.settings.errors||[]),...(Array.isArray(t?.errors)?t.errors:[]),...(t?.error&&t.error!=='Aucune'?[t.error]:[])])].map(err=>`<label class="confluence-option"><input type="checkbox" name="errors" value="${esc(err)}" ${(Array.isArray(t?.errors)?t.errors:(t?.error&&t.error!=='Aucune'?[t.error]:[])).includes(err)?'checked':''}><span>${esc(err)}</span></label>`).join('')}</div></details></div>
- <div class="field full"><label>Confluences observées</label><details class="confluence-dropdown"><summary><span id="confluenceSummary">Sélectionner les confluences</span></summary><div class="confluence-picker">${(state.settings.confluences||[]).map(c=>`<label class="confluence-option"><input type="checkbox" name="confluences" value="${esc(c)}" ${(t?.confluences||[]).includes(c)?'checked':''}><span>${esc(c)}</span></label>`).join('')}</div></details></div>
+ <div class="form-section-title full">Exécution initiale</div>
+ ${input('entry','Prix d’entrée',t?.initialEntry??t?.entry??'','number',{step:'any',required:true})}
+ ${input('stop','Stop Loss initial',t?.stop??t?.currentStop??'','number',{step:'any'})}
+ ${input('target','Take Profit initial',t?.target??t?.currentTarget??'','number',{step:'any'})}
+ ${input('qty','Contrats initiaux',t?.initialQty??t?.qty??'1','number',{step:'1',required:true})}
+ <p class="muted full">${isEdit?'Les événements déjà enregistrés restent inchangés. Pour modifier la position en cours, utilise « Ajouter un événement ».':'Le risque et le rendement seront calculés automatiquement à partir du contrat.'}</p>
+ <div class="form-section-title full">Compléments</div>
  ${textarea('notes','Note personnelle',t?.notes||'',true,'Une remarque personnelle…')}
- <div class="form-section-title full">Graphiques & lien</div>
- <div class="field full"><label>Captures TradingView (3 maximum au total)</label><input name="images" type="file" accept="image/*" multiple><small class="muted">${t?.images?.length||0}/3 capture(s) déjà enregistrée(s). Tu peux en ajouter jusqu’à ${Math.max(0,3-(t?.images?.length||0))}.</small></div>
+ <div class="field full"><label>Confluences observées</label><details class="confluence-dropdown"><summary><span id="confluenceSummary">Sélectionner les confluences</span></summary><div class="confluence-picker">${(state.settings.confluences||[]).map(c=>`<label class="confluence-option"><input type="checkbox" name="confluences" value="${esc(c)}" ${(t?.confluences||[]).includes(c)?'checked':''}><span>${esc(c)}</span></label>`).join('')}</div></details></div>
+ <div class="field full"><label>Erreurs éventuelles</label><details class="confluence-dropdown error-dropdown"><summary><span id="tradeErrorSummary">Sélectionner les erreurs</span></summary><div class="confluence-picker">${(state.settings.errors||[]).map(err=>`<label class="confluence-option"><input type="checkbox" name="errors" value="${esc(err)}" ${(t?.errors||[]).includes(err)?'checked':''}><span>${esc(err)}</span></label>`).join('')}</div></details></div>
+ <div class="field full"><label>Captures TradingView (3 maximum)</label><input name="images" type="file" accept="image/*" multiple><small class="muted">${t?.images?.length||0}/3 capture(s) déjà enregistrée(s).</small></div>
  ${input('tvImportUrl','Lien TradingView (facultatif)',t?.chartUrl||'','url',{full:true})}
  </div>`;
- showModal(t?'Modifier le trade':'Enregistrer une position',html,'trade',t?.id||null);const form=$('modalFields');const updateRR=()=>{const e=parseFloat(String(form.querySelector('[name=entry]')?.value||'').replace(',','.')),sl=parseFloat(String(form.querySelector('[name=stop]')?.value||'').replace(',','.')),tp=parseFloat(String(form.querySelector('[name=target]')?.value||'').replace(',','.')),qty=parseFloat(String(form.querySelector('[name=qty]')?.value||'').replace(',','.')),riskUsd=parseFloat(String(form.querySelector('[name=riskUsd]')?.value||'').replace(',','.'));const hasSL=!!form.querySelector('[name=hasStop]')?.checked;const pointValues={MGC:10,"MGC1!":10,MES:5,"MES1!":5,MNQ:2,"MNQ1!":2,ES:50,"ES1!":50,NQ:20,"NQ1!":20,CL:1000,"CL1!":1000};const instrument=form.querySelector('[name=instrument]')?.value,spec=state.settings.instrumentSpecs?.[instrument]||{},pv=Number(spec.pointValue)||pointValues[instrument]||0;const risk=hasSL?Math.abs(e-sl)*pv*qty:riskUsd,reward=Math.abs(tp-e)*pv*qty;const el=$('tradeRRPreview');if(el)el.textContent=Number.isFinite(e)&&Number.isFinite(tp)&&qty>0&&risk>0&&reward>0&&pv>0?(reward/risk).toFixed(2).replace('.',',')+' R potentiel':(hasSL?'Renseigne entrée, SL et TP.':'Sans SL : renseigne entrée, TP, quantité et risque prévu.')};['entry','stop','target','direction','qty','instrument','riskUsd'].forEach(n=>form.querySelector(`[name=${n}]`)?.addEventListener('input',updateRR));const stopInput=form.querySelector('[name=stop]'),manualRiskField=$('manualRiskField'),stopField=$('stopField'),hasStopToggle=form.querySelector('[name=hasStop]');const riskSelect=form.querySelector('[name=riskId]'),riskInput=form.querySelector('[name=riskUsd]');const getSelectedRisk=()=>state.risks.find(r=>r.id===(riskSelect?.value||'').split('|')[0]);const syncProfileRisk=()=>{if(!riskInput||String(stopInput?.value||'').trim())return;const profile=getSelectedRisk(),suggested=Number(profile?.maxTrade||0),current=String(riskInput.value||'').trim(),previousAuto=riskInput.dataset.autoValue||'';if((!current||current===previousAuto)&&suggested>0){riskInput.value=String(suggested);riskInput.dataset.autoValue=String(suggested)}else if(!suggested&&current===previousAuto){riskInput.value='';riskInput.dataset.autoValue=''}};const updateManualRisk=()=>{const hasStop=!!hasStopToggle?.checked;if(stopField){stopField.hidden=!hasStop;stopField.classList.toggle('hidden',!hasStop);stopField.style.display=hasStop?'grid':'none'}if(manualRiskField){manualRiskField.hidden=hasStop;manualRiskField.classList.toggle('hidden',hasStop);manualRiskField.style.display=hasStop?'grid':'none'}if(!hasStop)syncProfileRisk()};hasStopToggle?.addEventListener('change',()=>{if(hasStopToggle.checked&&stopInput)stopInput.focus();updateManualRisk();updateRR()});stopInput?.addEventListener('input',updateRR);riskSelect?.addEventListener('change',()=>{syncProfileRisk();updateRR()});riskInput?.addEventListener('input',()=>{riskInput.dataset.autoValue='';updateRR()});updateManualRisk();updateRR();const pnlInput=form.querySelector('[name=pnl]');const updateRealizedPnl=()=>{const num=n=>{const v=String(form.querySelector(`[name=${n}]`)?.value??'').trim().replace(',','.');return v===''?NaN:Number(v)};const e=num('entry'),q=num('qty'),dir=form.querySelector('[name=direction]')?.value==='Short'?-1:1,instrument=form.querySelector('[name=instrument]')?.value,spec=state.settings.instrumentSpecs?.[instrument]||{},pv=Number(spec.pointValue)||({MGC:10,'MGC1!':10,MES:5,'MES1!':5,MNQ:2,'MNQ1!':2,ES:50,'ES1!':50,NQ:20,'NQ1!':20,CL:1000,'CL1!':1000}[instrument]||0);if(!pnlInput)return;let total=0,has=false;const partial=form.querySelector('[name=hasPartial]')?.checked,pq=num('partialQty'),pp=num('partialPrice');if(partial&&Number.isFinite(e)&&pq>0&&Number.isFinite(pp)&&pv>0){total+=(pp-e)*dir*pq*pv;has=true}const early=form.querySelector('[name=earlyClose]')?.checked,exit=early?num('earlyExitPrice'):num('closePrice'),closed=Number.isFinite(exit)&&exit>0;if(closed&&Number.isFinite(e)&&Number.isFinite(exit)&&exit>0&&Number.isFinite(q)&&q>=(partial?pq:0)&&pv>0){total+=(exit-e)*dir*(q-(partial?pq:0))*pv;has=true}pnlInput.value=has?String(Math.round(total*100)/100):''};['entry','qty','direction','instrument','partialPrice','partialQty','earlyExitPrice','closePrice'].forEach(n=>form.querySelector(`[name=${n}]`)?.addEventListener('input',updateRealizedPnl));['hasPartial','earlyClose','status'].forEach(n=>form.querySelector(`[name=${n}]`)?.addEventListener('change',updateRealizedPnl));updateRealizedPnl();
-
- const toggle=(name,id)=>{const c=form.querySelector(`[name=${name}]`),box=$(id);if(!c||!box)return;const sync=()=>{const show=!!c.checked;box.toggleAttribute('hidden',!show);box.classList.toggle('hidden',!show);if(show)box.style.setProperty('display','grid','important');else box.style.setProperty('display','none','important')};c.addEventListener('change',sync);sync()};
- toggle('hasPartial','partialFields');toggle('earlyClose','earlyFields');toggle('movedToBE','beFields');const entryField=form.querySelector('[name=entry]'),beField=form.querySelector('[name=bePrice]'),beToggle=form.querySelector('[name=movedToBE]');const syncBreakEven=()=>{if(beField&&beToggle?.checked)beField.value=entryField?.value||''};entryField?.addEventListener('input',syncBreakEven);beToggle?.addEventListener('change',syncBreakEven);syncBreakEven();
- const early=form.querySelector('[name=earlyClose]'),err=form.querySelector('[name=error]');
- early?.addEventListener('change',()=>{if(early.checked&&err)err.value='Sortie prématurée'});
- const closePriceInput=form.querySelector('[name=closePrice]');closePriceInput?.addEventListener('input',updateRealizedPnl);const refreshTradeErrors=()=>{const v=[...form.querySelectorAll('[name=errors]:checked')].map(x=>x.value);const el=$('tradeErrorSummary');if(el)el.textContent=v.length?v.join(' · '):'Sélectionner les erreurs'};form.querySelectorAll('[name=errors]').forEach(x=>x.addEventListener('change',refreshTradeErrors));refreshTradeErrors();
- const refreshConfluences=()=>{const v=[...form.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);$('confluenceSummary').textContent=v.length?v.join(' · '):'Sélectionner les confluences'};
- form.querySelectorAll('[name=confluences]').forEach(x=>x.addEventListener('change',refreshConfluences));refreshConfluences();
+ showModal(isEdit?'Modifier les informations du trade':'Nouvelle position',html,'trade',t?.id||null);
+ const f=$('modalFields');
+ const refresh=()=>{const v=[...f.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);$('confluenceSummary').textContent=v.length?v.join(' · '):'Sélectionner les confluences'};
+ f.querySelectorAll('[name=confluences]').forEach(x=>x.addEventListener('change',refresh));refresh();
+ const refreshErr=()=>{const v=[...f.querySelectorAll('[name=errors]:checked')].map(x=>x.value);$('tradeErrorSummary').textContent=v.length?v.join(' · '):'Sélectionner les erreurs'};
+ f.querySelectorAll('[name=errors]').forEach(x=>x.addEventListener('change',refreshErr));refreshErr();
 }
-function saveTrade(form){const fd=new FormData(form),o=Object.fromEntries(fd.entries()),id=editingId||uid(),old=state.trades.find(t=>t.id===id),day=state.days[o.date]||{};o.id=id;o.riskId=(o.riskId||'').split('|')[0];o.chartUrl=o.tvImportUrl||o.chartUrl||'';o.hasPartial=!!o.hasPartial;o.earlyClose=!!o.earlyClose;o.movedToBE=!!o.movedToBE;o.errors=Array.from(form.querySelectorAll('[name=errors]:checked')).map(x=>x.value);if(o.earlyClose&&!o.errors.includes('Sortie prématurée'))o.errors.push('Sortie prématurée');o.status=(o.earlyClose?o.earlyExitPrice:o.closePrice)?'Fermé':'Ouvert';['partialPrice','partialQty','earlyExitPrice','bePrice'].forEach(k=>o[k]=o[k]===''?'':Number(String(o[k]).replace(',','.')));o.error=o.errors[0]||'';o.confluences=Array.from(form.querySelectorAll('[name=confluences]:checked')).map(x=>x.value);delete o.starData;delete o.images;delete o.tvImportImage;delete o.tvImportUrl;o.resultR=o.resultR===''?'':Number(o.resultR);o.pnl=o.pnl===''?'':Number(String(o.pnl).replace(',','.'));o.riskUsd=o.riskUsd===''?'':Number(String(o.riskUsd).replace(',','.'));o.qty=o.qty===''?'':Number(String(o.qty).replace(',','.'));o.hasStop=!!o.hasStop;const hasStop=o.hasStop&&String(o.stop??'').trim()!==''&&Number.isFinite(Number(String(o.stop).replace(',','.')))&&Number(String(o.stop).replace(',','.'))!==0;if(!hasStop)o.stop='';o.entry=Number(String(o.entry||'').replace(',','.'));o.stop=Number(String(o.stop||'').replace(',','.'));o.target=Number(String(o.target||'').replace(',','.'));
- const pointValues={MGC:10,"MGC1!":10,MES:5,"MES1!":5,MNQ:2,"MNQ1!":2,ES:50,"ES1!":50,NQ:20,"NQ1!":20,CL:1000,"CL1!":1000};
- const spec=state.settings.instrumentSpecs?.[o.instrument]||{},pv=Number(spec.pointValue)||pointValues[o.instrument]||0,qty=Number(o.qty||0),entry=Number(o.entry||0),dir=o.direction==='Short'?-1:1;
- if(hasStop){o.riskUsd=pv&&entry&&qty>0?Math.round(Math.abs(entry-Number(o.stop))*pv*qty*100)/100:''}else if(o.riskUsd!==''&&Number(o.riskUsd)>0){o.riskUsd=Math.round(Number(o.riskUsd)*100)/100}else{o.riskUsd=''}
- const partialQty=o.hasPartial?Number(o.partialQty||0):0;
- if(o.hasPartial&&(!(partialQty>0)||partialQty>qty||!(Number(o.partialPrice)>0))){toast('Vérifie le prix et la quantité du TP partiel.');return}
- let realized=0,hasRealized=false;
- if(o.hasPartial&&pv>0){realized+=(Number(o.partialPrice)-entry)*dir*partialQty*pv;hasRealized=true}
- let finalExit=null;
- if(o.status==='Fermé')finalExit=Number(o.earlyClose?o.earlyExitPrice:o.closePrice||0);
- o.finalExitPrice=Number.isFinite(finalExit)&&finalExit>0?finalExit:'';
- if(o.status==='Fermé'&&finalExit>0&&pv>0&&qty-partialQty>=0){realized+=(finalExit-entry)*dir*(qty-partialQty)*pv;hasRealized=true}
- if(hasRealized)o.pnl=Math.round(realized*100)/100;
- if(o.status==='Ouvert')o.resultR='';else if(o.pnl!==''&&Number(o.riskUsd)>0)o.resultR=Math.round((Number(o.pnl)/Number(o.riskUsd))*10000)/10000;
- if(o.status==='Ouvert'&&o.pnl!==''&&Number(o.riskUsd)>0)o.realizedR=Math.round((Number(o.pnl)/Number(o.riskUsd))*10000)/10000;
- if(o.pnl===''&&o.status==='Ouvert')o.realizedR='';
- o.audit=old?.audit||[];if(old){let changes=[];Object.keys(o).forEach(k=>{if(!['audit','id'].includes(k)&&JSON.stringify(old[k])!==JSON.stringify(o[k]))changes.push({field:k,from:old[k],to:o[k],at:new Date().toISOString()})});o.audit.push(...changes)}else{o.createdAt=new Date().toISOString();o.audit=[]}o.bias=o.bias||day.bias||'';
- const profile=state.risks.find(r=>r.id===o.riskId),warnings=[];
- if(profile){if(profile.maxTrade>0&&Number(o.riskUsd||0)>profile.maxTrade)warnings.push(`Risque par trade (${fmt(o.riskUsd)} $) supérieur à la limite (${fmt(profile.maxTrade)} $).`);if(profile.maxContracts>0&&Number(o.qty||0)>profile.maxContracts)warnings.push(`Nombre de contrats (${o.qty}) supérieur au maximum (${profile.maxContracts}).`);if(profile.dailyLoss>0){const dayNet=state.trades.filter(x=>x.id!==id&&x.riskId===profile.id&&x.date===o.date).reduce((a,x)=>a+Number(x.pnl||0),0)+Number(o.pnl||0);const dayLoss=Math.max(0,-dayNet);if(dayLoss>profile.dailyLoss)warnings.push(`La perte nette enregistrée de cette journée (${fmt(dayLoss)} $) dépasse la limite (${fmt(profile.dailyLoss)} $).`)}if(profile.maxDD>0){const curve=[...state.trades.filter(x=>x.id!==id&&x.riskId===profile.id),{...o,id}].filter(x=>x.pnl!==''&&x.pnl!==null&&x.pnl!==undefined).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));let equity=0,peak=0,maxDD=0;curve.forEach(x=>{equity+=Number(x.pnl||0);peak=Math.max(peak,equity);maxDD=Math.max(maxDD,peak-equity)});if(maxDD>profile.maxDD)warnings.push(`Drawdown calculé (${fmt(maxDD)} $) supérieur à la limite configurée (${fmt(profile.maxDD)} $).`)}}
- if(warnings.length&&!confirm('ALERTE DE RISQUE\n\n'+warnings.join('\n')+'\n\nEnregistrer quand même ?'))return;
- const imageInput=form.querySelector('[name="images"]');const file=Array.from(imageInput?.files||[]);if((old?.images?.length||0)+file.length>3){toast('Maximum 3 captures par trade.');return}return Promise.all(file.map(fileToData)).then(imgs=>{o.images=[...(old?.images||[]),...imgs];if(old)state.trades=state.trades.map(t=>t.id===id?o:t);else state.trades.push(o);let ref=state.realRefs.find(x=>x.sourceId===id);let copy={...o,sourceId:id,source:'trade réel',pnl:'',realReference:true};if(ref)state.realRefs=state.realRefs.map(x=>x.sourceId===id?copy:x);else state.realRefs.push(copy);save();modalDirty=false;closeModal(true);renderTrading();renderHome();toast('Trade enregistré · copie de référence créée')})}
+function saveTrade(form){
+ const fd=new FormData(form),o=Object.fromEntries(fd.entries()),id=editingId||uid(),old=state.trades.find(t=>t.id===id);
+ o.id=id;o.riskId=(o.riskId||'').split('|')[0];o.chartUrl=o.tvImportUrl||old?.chartUrl||'';
+ const entry=Number(String(o.entry||'').replace(',','.')),qty=Number(String(o.qty||'').replace(',','.')),stop=Number(String(o.stop||'').replace(',','.'))||0,target=Number(String(o.target||'').replace(',','.'))||0;
+ if(!(entry>0&&qty>0)){toast('Renseigne un prix d’entrée et une quantité valides.');return}
+ o.entry=entry;o.qty=qty;o.stop=stop;o.target=target;o.confluences=[...form.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);o.errors=[...form.querySelectorAll('[name=errors]:checked')].map(x=>x.value);o.error=o.errors[0]||'';
+ delete o.tvImportUrl;delete o.starData;delete o.images;
+ o.audit=old?.audit||[];o.createdAt=old?.createdAt||new Date().toISOString();
+ if(old){o.events=old.events||[];o.initialQty=old.initialQty??old.qty;o.initialEntry=old.initialEntry??old.entry;o.updatedAt=new Date().toISOString();o.images=old.images||[];o.chartUrl=o.chartUrl||old.chartUrl||'';o.notes=o.notes||'';tradeLedger(o);o.audit.push({field:'Informations générales modifiées',at:new Date().toISOString()});}
+ else{o.events=[{type:'entry',price:entry,qty,stop,target,at:new Date().toISOString(),label:'Entrée initiale'}];o.images=[];tradeLedger(o)}
+ const file=Array.from(form.querySelector('[name="images"]')?.files||[]);
+ if((old?.images?.length||0)+file.length>3){toast('Maximum 3 captures par trade.');return}
+ Promise.all(file.map(fileToData)).then(imgs=>{o.images=[...(old?.images||[]),...imgs];if(old)state.trades=state.trades.map(x=>x.id===id?o:x);else state.trades.push(o);let ref=state.realRefs.find(x=>x.sourceId===id);const copy={...o,sourceId:id,source:'trade réel',pnl:'',realReference:true};if(ref)state.realRefs=state.realRefs.map(x=>x.sourceId===id?copy:x);else state.realRefs.push(copy);save();modalDirty=false;closeModal(true);renderTrading();renderHome();toast(old?'Trade mis à jour':'Position enregistrée')})
+}
+function openTradeEventForm(id){
+ const t=state.trades.find(x=>x.id===id);if(!t)return;const l=tradeLedger(t);if(l.remaining<=0){toast('Cette position est déjà clôturée.');return}
+ const html=`<div class="form-grid">
+ ${select('eventType','Événement',[{label:'Ajouter des contrats',value:'add'},{label:'Prise partielle',value:'partial'},{label:'Déplacer le stop au Break-even',value:'be'},{label:'Modifier le Stop Loss',value:'stop'},{label:'Modifier le Take Profit',value:'target'},{label:'Clôturer la position',value:'exit'}],'partial',true)}
+ <div class="field full" id="eventPriceWrap">${input('eventPrice','Prix de l’événement','','number',{step:'any'})}</div>
+ <div class="field full" id="eventQtyWrap">${input('eventQty','Nombre de contrats',String(l.remaining),'number',{step:'1'})}</div>
+ <div class="field full" id="eventReasonWrap">${select('eventReason','Motif de clôture',['TP atteint','SL touché','Sortie manuelle'],'Sortie manuelle')}</div>
+ <p class="muted full" id="eventHint">Les contrats ajoutés seront intégrés au prix moyen pondéré.</p>
+ </div>`;
+ showModal('Mettre à jour la position',html,'tradeEvent',id);
+ const f=$('modalFields'),type=f.querySelector('[name=eventType]'),price=$('eventPriceWrap'),qty=$('eventQtyWrap'),reason=$('eventReasonWrap'),hint=$('eventHint');
+ const sync=()=>{const v=type.value;price.hidden=['be'].includes(v);price.style.display=v==='be'?'none':'block';qty.hidden=['be','stop','target'].includes(v);qty.style.display=qty.hidden?'none':'block';reason.hidden=v!=='exit';reason.style.display=reason.hidden?'none':'block';if(v==='add'){hint.textContent='Le prix moyen sera recalculé avec les contrats ajoutés.';f.querySelector('[name=eventQty]').value='1'}else if(v==='partial'){hint.textContent='Le résultat de cette partie sera immédiatement réalisé.'}else if(v==='be'){hint.textContent='Le Stop Loss sera déplacé au prix moyen d’entrée actuel.'}else if(v==='exit'){hint.textContent='La quantité restante sera clôturée au prix renseigné.';f.querySelector('[name=eventQty]').value=String(l.remaining)}else{hint.textContent='La modification sera ajoutée à l’historique sans effacer les anciennes valeurs.'}};
+ type.addEventListener('change',sync);sync();
+}
+function saveTradeEvent(form){
+ const id=editingId,t=state.trades.find(x=>x.id===id);if(!t)return;const l=tradeLedger(t),type=form.querySelector('[name=eventType]').value;
+ const price=Number(String(form.querySelector('[name=eventPrice]')?.value||'').replace(',','.')),qty=Number(String(form.querySelector('[name=eventQty]')?.value||'').replace(',','.'));
+ const ev={type,at:new Date().toISOString(),label:''};
+ if(type==='be'){ev.price=l.avg;ev.label='Stop déplacé au Break-even'}
+ else if(type==='stop'||type==='target'){if(!(price>0)){toast('Renseigne un prix valide.');return}ev.price=price;ev.label=type==='stop'?'Stop Loss modifié':'Take Profit modifié'}
+ else {if(!(price>0&&qty>0)){toast('Renseigne un prix et une quantité valides.');return}if(qty>l.remaining&&type!=='add'){toast('La quantité dépasse les contrats encore ouverts.');return}if(type==='partial'&&qty>=l.remaining){toast('Pour clôturer tous les contrats, utilise « Clôturer la position ».');return}if(type==='add'){ev.price=price;ev.qty=qty;ev.label='Ajout de contrats'}else if(type==='partial'){ev.price=price;ev.qty=qty;ev.label='Prise partielle'}else if(type==='exit'){ev.price=price;ev.qty=qty;ev.reason=form.querySelector('[name=eventReason]').value;ev.label=ev.reason}}
+ t.events=[...(t.events||[]),ev];tradeLedger(t);t.updatedAt=ev.at;t.audit=[...(t.audit||[]),{field:ev.label,from:'',to:ev.price??'BE',at:ev.at}];
+ save();closeModal(true);renderTrading();renderHome();openTradeDetail(id);toast('Événement enregistré · position recalculée');
+}
 function fileToData(f){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>{let img=new Image();img.onload=()=>{let scale=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res({name:f.name,data:c.toDataURL('image/jpeg',.78)})};img.onerror=()=>res({name:f.name,data:r.result});img.src=r.result};r.onerror=rej;r.readAsDataURL(f)})}
 $('modalForm').addEventListener('submit',e=>{e.preventDefault();if(modalMode==='trade')saveTrade(e.target);else if(modalMode==='opp'||modalMode==='oppQuick')saveOpportunity(e.target);else if(modalMode==='risk')saveRisk(e.target);else if(modalMode==='tradeExport')runTradeExport(e.target);else if(modalMode==='tradeLogExport')runTradeLogExport(e.target);else if(modalMode==='btExport')runBacktestExport(e.target)});
 function openTradeDetail(id){
