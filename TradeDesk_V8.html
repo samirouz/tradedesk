@@ -1754,6 +1754,20 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 #page-backtest .trade-history-head h2{font-size:18px;margin:0;font-weight:700}
 @media(max-width:700px){#page-backtest .trade-head h1{font-size:35px}#page-backtest .trade-head-actions{gap:8px}#page-backtest .trade-new{min-width:112px;min-height:52px}#page-backtest .trade-stats .trade-metric-grid.compact-metrics{gap:0;padding:5px 10px}#page-backtest .compact-metrics .trade-metric{padding:12px 4px;gap:6px}#page-backtest .compact-metrics .trade-metric:nth-child(odd){padding-right:9px}#page-backtest .compact-metrics .trade-metric:nth-child(even){padding-left:9px}#page-backtest .compact-metrics .metric-value{font-size:20px}}
 
+
+/* FIX FINAL — grille KPI Backtest strictement identique au Journal Trading */
+#page-backtest .trade-stats{display:block!important;width:100%!important;margin:0 0 25px!important;padding:0!important;border:0!important;outline:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#page-backtest .trade-stats .trade-metric-grid.compact-metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:0!important;width:100%!important;box-sizing:border-box!important;padding:8px!important;margin:0!important;overflow:hidden!important;background:#121c23!important;border:1px solid #293b43!important;border-radius:20px!important;box-shadow:none!important}
+#page-backtest .trade-stats .trade-metric-grid.compact-metrics>.trade-metric,#page-backtest .trade-stats .trade-metric-grid.compact-metrics>.trade-metric:nth-child(3),#page-backtest .trade-stats .trade-metric-grid.compact-metrics>.trade-metric:nth-child(4){display:flex!important;grid-column:auto!important;grid-row:auto!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-width:0!important;min-height:104px!important;margin:0!important;padding:14px 12px!important;border:0!important;border-radius:0!important;outline:0!important;background:transparent!important;box-shadow:none!important}
+#page-backtest .trade-stats .trade-metric-grid.compact-metrics>.trade-metric:nth-child(odd){border-right:1px solid #293b43!important}
+#page-backtest .trade-stats .trade-metric-grid.compact-metrics>.trade-metric:nth-child(-n+2){border-bottom:1px solid #293b43!important}
+#page-backtest .trade-stats .trade-metric-grid.compact-metrics .metric-copy{display:grid!important;gap:5px!important;min-width:0!important}
+#page-backtest .trade-stats .trade-metric-grid.compact-metrics .trade-metric-label{color:#9aadb2!important;font-size:12px!important;font-weight:650!important}
+#page-backtest .trade-stats .trade-metric-grid.compact-metrics .metric-copy small{color:#9aadb2!important;font-size:10px!important}
+#page-backtest .trade-stats .trade-metric-grid.compact-metrics .metric-value{color:#70cbbb!important;font-size:25px!important;line-height:1.1!important;font-weight:760!important;letter-spacing:-.8px!important}
+#page-backtest .trade-stats .trade-metric-grid.compact-metrics .metric-mark{flex:none!important;width:9px!important;height:9px!important}
+#page-backtest .trade-stats .trade-metric-grid.compact-metrics .mini-win-ring{width:58px!important;height:58px!important;flex:none!important}
+@media(max-width:390px){#page-backtest .trade-stats .trade-metric-grid.compact-metrics>.trade-metric{min-height:96px!important;padding:11px 9px!important;gap:7px!important}#page-backtest .trade-stats .trade-metric-grid.compact-metrics .metric-value{font-size:21px!important}#page-backtest .trade-stats .trade-metric-grid.compact-metrics .mini-win-ring{width:50px!important;height:50px!important}}
 </style>
 </head>
 <body><div id="tdBoot"><div><span></span>TRADEDESK</div></div><div id="tdLightbox" role="dialog" aria-modal="true" aria-label="Capture du trade"><button id="tdLightboxClose" type="button" aria-label="Fermer">×</button><img id="tdLightboxImage" alt="Capture du trade"><div id="tdLightboxCaption"></div></div>
