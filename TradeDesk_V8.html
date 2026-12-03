@@ -2208,7 +2208,7 @@ function renderTrading(){
 }
 ['tradePeriod','tradeInstrument','tradeSession','tradeSearch'].forEach(id=>$(id).addEventListener('input',renderTrading));$('newTrade').onclick=()=>openTradeForm();
 
-function tradeSpecFor(ticker){const custom=state.settings.instrumentSpecs?.[ticker]||{};const points={MGC:10,"MGC1!":10,MES:5,"MES1!":5,MNQ:2,"MNQ1!":2,ES:50,"ES1!":50,NQ:20,"NQ1!":20,CL:1000,"CL1!":1000};return{pointValue:Number(custom.pointValue)||points[ticker]||0}}
+function tradeSpecFor(ticker){const custom=state.settings.instrumentSpecs?.[ticker]||{};const points={MGC:10,"MGC1!":10,MES:5,"MES1!":5,MNQ:2,"MNQ1!":2,ES:50,"ES1!":50,NQ:20,"NQ1!":20,CL:1000,"CL1!":1000},ticks={MGC:.1,"MGC1!":.1,MES:.25,"MES1!":.25,MNQ:.25,"MNQ1!":.25,ES:.25,"ES1!":.25,NQ:.25,"NQ1!":.25,CL:.01,"CL1!":.01};return{pointValue:Number(custom.pointValue)||points[ticker]||0,tickSize:Number(custom.tickSize)||ticks[ticker]||0}}
 function tradeLedger(t){
  const pv=tradeSpecFor(t.instrument).pointValue,dir=t.direction==='Short'?-1:1;
  if(!Array.isArray(t.events)||!t.events.length){
@@ -2276,7 +2276,7 @@ function saveTrade(form){
  const fd=new FormData(form),o=Object.fromEntries(fd.entries()),id=editingId||uid(),old=state.trades.find(t=>t.id===id);
  o.id=id;o.riskId=(o.riskId||'').split('|')[0];o.chartUrl=o.tvImportUrl||old?.chartUrl||'';
  const entry=Number(String(o.entry||'').replace(',','.')),qty=Number(String(o.qty||'').replace(',','.')),stop=Number(String(o.stop||'').replace(',','.'))||0,target=Number(String(o.target||'').replace(',','.'))||0;
- if(!(entry>0&&qty>0)){toast('Renseigne un prix d’entrée et une quantité valides.');return}
+ if(!(entry>0&&qty>0)){toast('Renseigne un prix d’entrée et une quantité valides.');return}const tick=tradeSpecFor(o.instrument).tickSize;if(tick&&Math.abs(entry/tick-Math.round(entry/tick))>1e-6){toast('Le prix d’entrée ne respecte pas le tick minimal de cet instrument ('+tick+').');return}if(stop>0&&tick&&Math.abs(stop/tick-Math.round(stop/tick))>1e-6){toast('Le Stop Loss ne respecte pas le tick minimal de cet instrument ('+tick+').');return}if(target>0&&tick&&Math.abs(target/tick-Math.round(target/tick))>1e-6){toast('Le Take Profit ne respecte pas le tick minimal de cet instrument ('+tick+').');return}
  o.entry=entry;o.qty=qty;o.stop=stop;o.target=target;o.confluences=[...form.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);o.errors=[...form.querySelectorAll('[name=errors]:checked')].map(x=>x.value);o.error=o.errors[0]||'';
  delete o.tvImportUrl;delete o.starData;delete o.images;
  o.audit=old?.audit||[];o.createdAt=old?.createdAt||new Date().toISOString();
@@ -2303,7 +2303,7 @@ function openTradeEventForm(id){
 function saveTradeEvent(form){
  const id=editingId,t=state.trades.find(x=>x.id===id);if(!t)return;const l=tradeLedger(t),type=form.querySelector('[name=eventType]').value;
  const choice=form.querySelector('[name=eventType]').value,price=Number(String(form.querySelector('[name=eventPrice]')?.value||'').replace(',','.')),qty=Number(String(form.querySelector('[name=eventQty]')?.value||'').replace(',','.'));
- const ev={type,at:new Date().toISOString(),label:''};
+ const ev={type,at:new Date().toISOString(),label:''};const tick=tradeSpecFor(t.instrument).tickSize;if(price>0&&tick&&Math.abs(price/tick-Math.round(price/tick))>1e-6){toast('Le prix ne respecte pas le tick minimal de cet instrument ('+tick+').');return}
  if(choice==='Break-even'){ev.type='be';ev.price=l.avg;ev.label='Stop déplacé au Break-even'}
  else if(choice==='Modifier Stop Loss'||choice==='Modifier Take Profit'){if(!(price>0)){toast('Renseigne un prix valide.');return}ev.type=choice==='Modifier Stop Loss'?'stop':'target';ev.price=price;ev.label=choice==='Modifier Stop Loss'?'Stop Loss modifié':'Take Profit modifié'}
  else {if(!(price>0&&qty>0)){toast('Renseigne un prix et une quantité valides.');return}if(qty>l.remaining&&choice!=='Ajout de contrats'){toast('La quantité dépasse les contrats encore ouverts.');return}if(choice==='Prise partielle'&&qty>=l.remaining){toast('Pour clôturer tous les contrats, utilise « Clôture totale ».');return}if(choice==='Ajout de contrats'){ev.type='add';ev.price=price;ev.qty=qty;ev.label='Ajout de contrats'}else if(choice==='Prise partielle'){ev.type='partial';ev.price=price;ev.qty=qty;ev.label='Prise partielle'}else if(choice==='Clôture totale'){ev.type='exit';ev.price=price;ev.qty=qty;ev.reason=form.querySelector('[name=eventReason]').value;ev.label=ev.reason}}
