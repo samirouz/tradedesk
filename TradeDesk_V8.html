@@ -1811,106 +1811,6 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 #tdLightboxClose{z-index:2!important}
 @media(max-width:520px){#modalBg.detail-mode{padding:8px!important}#modalBg.detail-mode .modal{max-height:88dvh!important;border-radius:18px!important}#modalBg.detail-mode .modal-head{padding:15px 16px!important}#modalBg.detail-mode #modalFields{padding:0 16px 14px!important}#modalBg.detail-mode .trade-detail-hero{padding:17px 0 15px!important}#modalBg.detail-mode .trade-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 13px!important}#modalBg.detail-mode .trade-detail-results{padding:12px!important}#modalBg.detail-mode .trade-detail-results strong{font-size:20px!important}#modalBg.detail-mode .trade-detail-actions{justify-content:stretch!important}#modalBg.detail-mode .trade-detail-actions .btn{flex:1 1 auto!important}}
 </style>
-<style id="tradedesk-modal-ios-stability">
-@media(max-width:700px){
- body.modal-open{position:fixed!important;left:0!important;right:0!important;width:100%!important;overflow:hidden!important}
- #modalBg.open{pointer-events:auto!important;touch-action:pan-y!important}
- #modalBg.open .modal{pointer-events:auto!important;display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
- #modalBg.open #modalForm{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
- #modalBg.open #modalFields{display:block!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
- #modalBg.detail-mode .modal{height:min(88dvh,780px)!important;max-height:88dvh!important}
- #modalBg.detail-mode #modalForm{height:100%!important}
- #modalBg.detail-mode #modalFields{height:auto!important;flex:1 1 auto!important}
- #modalBg.detail-mode .trade-detail-actions{position:sticky!important;bottom:0!important;z-index:8!important;background:linear-gradient(180deg,rgba(18,29,36,.94),#121d24 22%)!important;padding:18px 0 calc(12px + env(safe-area-inset-bottom))!important;pointer-events:auto!important}
- #modalBg.detail-mode .trade-detail-actions .btn{position:relative!important;z-index:9!important;pointer-events:auto!important;touch-action:manipulation!important}
-}
-</style>
-<style id="tradedesk-ios-modal-interaction-fix">
-@media(max-width:700px){
- html.modal-open,body.modal-open{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}
- body.modal-open{position:static!important;top:auto!important;left:auto!important;right:auto!important;width:100%!important}
- #modalBg.open{position:fixed!important;inset:0!important;z-index:9999!important;display:flex!important;align-items:stretch!important;justify-content:center!important;overflow:hidden!important;pointer-events:auto!important;touch-action:auto!important;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)!important}
- #modalBg.open>.modal{position:relative!important;inset:auto!important;transform:none!important;width:100%!important;height:100%!important;max-height:100%!important;min-height:0!important;margin:0!important;pointer-events:auto!important;touch-action:auto!important}
- #modalBg.open #modalForm{min-height:0!important;height:100%!important;flex:1 1 auto!important;overflow:hidden!important;pointer-events:auto!important}
- #modalBg.open #modalFields{min-height:0!important;height:0!important;flex:1 1 0!important;overflow-y:scroll!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;pointer-events:auto!important}
- #modalBg.open #modalFields input,#modalBg.open #modalFields select,#modalBg.open #modalFields textarea,#modalBg.open #modalFields button{pointer-events:auto!important;touch-action:manipulation!important}
- #modalBg.detail-mode #modalFields{height:0!important;flex:1 1 0!important}
-}
-</style>
-<style id="tradedesk-detail-actions-flow">
-@media(max-width:700px){
- #modalBg.detail-mode .trade-detail-actions{
-  position:static!important;inset:auto!important;display:flex!important;flex-direction:column!important;
-  flex:0 0 auto!important;gap:10px!important;margin:22px 0 0!important;
-  padding:18px 0 calc(18px + env(safe-area-inset-bottom))!important;
-  background:transparent!important;box-shadow:none!important;border:0!important;
-  z-index:auto!important;pointer-events:auto!important
- }
- #modalBg.detail-mode .trade-detail-actions .btn{
-  position:static!important;display:flex!important;flex:0 0 auto!important;width:100%!important;
-  min-height:54px!important;margin:0!important;transform:none!important;
-  pointer-events:auto!important;touch-action:manipulation!important
- }
-}
-</style>
-<style id="tradedesk-modal-visual-polish">
-@media(max-width:700px){
- #modalBg.open{align-items:center!important;padding:12px 10px!important}
- #modalBg.open>.modal{
-  width:100%!important;height: min(90dvh,860px)!important;max-height:90dvh!important;min-height:0!important;
-  display:flex!important;flex-direction:column!important;overflow:hidden!important;
-  padding:0!important;border:1px solid #304650!important;border-radius:22px!important;
-  background:#111e25!important;box-shadow:0 18px 55px rgba(0,0,0,.42)!important
- }
- #modalBg.open .modal-head{
-  flex:0 0 auto!important;min-height:76px!important;margin:0!important;padding:16px 18px!important;
-  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
-  border-bottom:1px solid #2b414b!important;background:#15232b!important
- }
- #modalBg.open .modal-head h2{font-size:19px!important;line-height:1.2!important;letter-spacing:-.45px!important}
- #modalBg.open .modal-head #modalClose{flex:0 0 52px!important;width:52px!important;height:52px!important;margin:0!important}
- #modalBg.open #modalForm{
-  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
-  min-height:0!important;height:auto!important;overflow:hidden!important;padding:0!important
- }
- #modalBg.open #modalFields{
-  flex:1 1 0!important;height:0!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;
-  -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
-  padding:16px 17px 22px!important;scrollbar-width:thin!important;scrollbar-color:#38515b transparent!important
- }
- #modalBg.open #modalFields .trade-detail{color:#e8eff1!important}
- #modalBg.open #modalFields .trade-detail-hero{padding:5px 0 16px!important}
- #modalBg.open #modalFields .trade-detail-date{font-size:12px!important;color:#9aabb3!important}
- #modalBg.open #modalFields .trade-detail-instrument{gap:10px!important;margin-top:8px!important;flex-wrap:wrap!important}
- #modalBg.open #modalFields .trade-detail-instrument h2{font-size:30px!important;line-height:1.12!important;color:#f0f5f6!important}
- #modalBg.open #modalFields .trade-detail-subline{font-size:14px!important;color:#a6b5bc!important}
- #modalBg.open #modalFields .trade-detail-results{margin-top:16px!important;padding:15px!important;background:#192a33!important;border:1px solid #304650!important;border-radius:17px!important}
- #modalBg.open #modalFields .trade-detail-results span{color:#a5b4bb!important}
- #modalBg.open #modalFields .trade-detail-section{padding:17px 0!important;border-color:#304650!important}
- #modalBg.open #modalFields .trade-detail-section h3,#modalBg.open #modalFields .trade-detail-section-head h3{font-size:15px!important;color:#e8eff1!important}
- #modalBg.open #modalFields .trade-detail-data{min-height:68px!important;padding:12px!important;background:#17262f!important;border-color:#304650!important;border-radius:15px!important}
- #modalBg.open #modalFields .trade-detail-data span{font-size:11px!important;color:#a5b4bb!important}
- #modalBg.open #modalFields .trade-detail-data strong{font-size:15px!important;color:#edf3f5!important}
- #modalBg.open #modalFields .trade-detail-section p,
- #modalBg.open #modalFields .trade-detail-list{color:#c0cbd0!important}
- #modalBg.open #modalFields .trade-detail-actions{
-  display:flex!important;flex-direction:column!important;gap:10px!important;
-  margin:18px 0 0!important;padding:17px 0 calc(10px + env(safe-area-inset-bottom))!important;
-  border-top:1px solid #304650!important;background:transparent!important
- }
- #modalBg.open #modalFields .trade-detail-actions .btn{
-  width:100%!important;min-height:54px!important;padding:13px 15px!important;
-  border-radius:14px!important;font-size:15px!important
- }
- #modalBg.open #modalForm>.form-actions{
-  flex:0 0 auto!important;display:flex!important;justify-content:flex-end!important;gap:9px!important;
-  margin:0!important;padding:12px 16px calc(12px + env(safe-area-inset-bottom))!important;
-  border-top:1px solid #304650!important;background:#15232b!important
- }
- #modalBg.detail-mode #modalForm>.form-actions{display:none!important}
- #modalBg.open #modalForm>.form-actions .btn{min-height:48px!important;margin:0!important}
-}
-</style>
 <style id="tradedesk-v9-execution-fields">
 /* Champs d'exécution : vraies cellules lisibles, sans traits qui traversent la grille */
 #modalBg.detail-mode .trade-detail-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:10px 12px!important}
@@ -1921,169 +1821,6 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 #modalBg.detail-mode .trade-detail-section-head{margin-bottom:13px!important}
 @media(max-width:520px){#modalBg.detail-mode .trade-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}#modalBg.detail-mode .trade-detail-data{min-height:68px!important;padding:11px!important}#modalBg.detail-mode .trade-detail-data strong{font-size:14px!important}}
 </style>
-<style id="tradedesk-detail-compact-v2">
-@media(max-width:700px){
- #modalBg.open.detail-mode{align-items:center!important;justify-content:center!important;padding:4dvh 12px!important}
- #modalBg.open.detail-mode>.modal{width:100%!important;height:84dvh!important;max-height:84dvh!important;min-height:0!important;border-radius:22px!important;overflow:hidden!important}
- #modalBg.open.detail-mode .modal-head{min-height:62px!important;padding:10px 14px!important;gap:8px!important}
- #modalBg.open.detail-mode .modal-head h2{font-size:18px!important;line-height:1.15!important}
- #modalBg.open.detail-mode .modal-head #modalClose{width:42px!important;height:42px!important;flex-basis:42px!important;border-radius:13px!important}
- #modalBg.open.detail-mode #modalForm{min-height:0!important;height:calc(100% - 62px)!important;flex:1 1 auto!important}
- #modalBg.open.detail-mode #modalFields{padding:12px 14px 16px!important;gap:0!important}
- #modalBg.open.detail-mode #modalFields .trade-detail{font-size:14px!important;line-height:1.45!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-hero{padding:0 0 12px!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-date{font-size:11px!important;line-height:1.3!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-instrument{gap:8px!important;margin-top:5px!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-instrument h2{font-size:25px!important;line-height:1.08!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-subline{font-size:12px!important;margin-top:3px!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-results{margin-top:11px!important;padding:11px 13px!important;border-radius:14px!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-results span{font-size:11px!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-results strong{font-size:22px!important;line-height:1.2!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-section{padding:12px 0!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-section h3,#modalBg.open.detail-mode #modalFields .trade-detail-section-head h3{font-size:14px!important;line-height:1.25!important;margin:0!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-section-head{margin-bottom:9px!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-grid{gap:8px!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-data{min-height:57px!important;padding:9px 10px!important;border-radius:12px!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-data span{font-size:10px!important;margin-bottom:4px!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-data strong{font-size:13px!important;line-height:1.25!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-list{margin:8px 0 0!important;padding-left:17px!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-list li{margin:4px 0!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-section p{margin:7px 0 0!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-gallery{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin-top:9px!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-thumb{width:100%!important;max-width:none!important;min-width:0!important;height:116px!important;border-radius:12px!important;overflow:hidden!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-thumb img{width:100%!important;height:100%!important;object-fit:contain!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-actions{gap:8px!important;margin:12px 0 0!important;padding:12px 0 5px!important}
- #modalBg.open.detail-mode #modalFields .trade-detail-actions .btn{min-height:45px!important;padding:10px 12px!important;border-radius:12px!important;font-size:13px!important;line-height:1.25!important}
-}
-</style>
-<style id="tradedesk-ios-modal-viewport-fix">
-@media(max-width:700px){
- html.modal-open,body.modal-open{
-  overflow:hidden!important;overscroll-behavior:none!important;
-  touch-action:auto!important;
- }
- html.modal-open{height:100%!important}
- body.modal-open{
-  position:static!important;top:auto!important;left:auto!important;right:auto!important;
-  width:100%!important;height:100%!important;touch-action:auto!important;
- }
- #modalBg.open{
-  position:fixed!important;top:var(--td-modal-vtop,0px)!important;left:0!important;right:0!important;
-  width:100%!important;height:var(--td-modal-vh,100dvh)!important;max-height:var(--td-modal-vh,100dvh)!important;
-  inset-inline:0!important;z-index:2147483000!important;display:flex!important;
-  align-items:center!important;justify-content:center!important;overflow:hidden!important;
-  isolation:isolate!important;pointer-events:auto!important;touch-action:auto!important;
-  padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom))!important;
- }
- #modalBg.open>.modal{
-  position:relative!important;inset:auto!important;z-index:1!important;display:flex!important;
-  flex-direction:column!important;width:100%!important;height:100%!important;
-  max-height:100%!important;min-height:0!important;margin:0!important;padding:0!important;
-  overflow:hidden!important;transform:none!important;pointer-events:auto!important;touch-action:auto!important;
- }
- #modalBg.open .modal-head{position:relative!important;z-index:2!important;flex:0 0 auto!important}
- #modalBg.open #modalForm{
-  position:relative!important;display:flex!important;flex:1 1 0!important;flex-direction:column!important;
-  width:100%!important;height:0!important;min-height:0!important;max-height:none!important;
-  overflow:hidden!important;padding:0!important;margin:0!important;pointer-events:auto!important;touch-action:auto!important;
- }
- #modalBg.open #modalFields{
-  position:relative!important;z-index:1!important;display:block!important;flex:1 1 0!important;
-  width:100%!important;height:0!important;min-height:0!important;max-height:none!important;
-  overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
-  overscroll-behavior-y:contain!important;touch-action:pan-y!important;pointer-events:auto!important;
- }
- #modalBg.open #modalForm>.form-actions{
-  position:relative!important;z-index:3!important;flex:0 0 auto!important;pointer-events:auto!important;
- }
- #modalBg.open #modalFields input,#modalBg.open #modalFields select,
- #modalBg.open #modalFields textarea,#modalBg.open #modalFields button,
- #modalBg.open .modal-head button,#modalBg.open .form-actions button,
- #modalBg.open .trade-detail-actions button{
-  position:relative!important;z-index:4!important;pointer-events:auto!important;touch-action:manipulation!important;
- }
- #modalBg.open .trade-detail-actions{position:static!important;pointer-events:auto!important}
-}
-</style>
-<style id="tradedesk-detail-sheet-height-restore">
-/* Preserve the compact detail sheet while keeping the iOS visual-viewport sizing */
-@media(max-width:700px){
- #modalBg.open.detail-mode{
-  align-items:center!important;justify-content:center!important;
-  padding:12px 10px!important;
- }
- #modalBg.open.detail-mode>.modal{
-  width:100%!important;
-  height:min(84dvh,calc(var(--td-modal-vh,100dvh) - 24px))!important;
-  max-height:calc(var(--td-modal-vh,100dvh) - 24px)!important;
-  min-height:0!important;
- }
- #modalBg.open.detail-mode #modalForm{
-  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
-  height:0!important;min-height:0!important;overflow:hidden!important;
- }
- #modalBg.open.detail-mode #modalFields{
-  display:block!important;flex:1 1 0!important;height:0!important;min-height:0!important;
-  max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;
-  -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
- }
-}
-</style>
-
-<style id="tradedesk-new-position-sheet-restore">
-/* Restore the original scrollable form sheet for creation/edit forms.
-   Detail sheets keep their separate compact sizing rules above. */
-@media(max-width:700px){
- #modalBg.open:not(.detail-mode){
-  align-items:center!important;
-  justify-content:center!important;
-  padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom))!important;
- }
- #modalBg.open:not(.detail-mode)>.modal{
-  display:flex!important;
-  flex:0 1 auto!important;
-  flex-direction:column!important;
-  width:100%!important;
-  height:min(90dvh,calc(var(--td-modal-vh,100dvh) - 24px))!important;
-  max-height:calc(var(--td-modal-vh,100dvh) - 16px)!important;
-  min-height:0!important;
-  overflow:hidden!important;
- }
- #modalBg.open:not(.detail-mode) .modal-head{
-  flex:0 0 auto!important;
- }
- #modalBg.open:not(.detail-mode) #modalForm{
-  display:flex!important;
-  flex:1 1 0!important;
-  flex-direction:column!important;
-  width:100%!important;
-  height:0!important;
-  min-height:0!important;
-  overflow:hidden!important;
- }
- #modalBg.open:not(.detail-mode) #modalFields{
-  display:block!important;
-  flex:1 1 0!important;
-  width:100%!important;
-  height:0!important;
-  min-height:0!important;
-  max-height:none!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  -webkit-overflow-scrolling:touch!important;
-  overscroll-behavior-y:contain!important;
-  touch-action:pan-y!important;
-  padding-bottom:calc(24px + env(safe-area-inset-bottom))!important;
- }
- #modalBg.open:not(.detail-mode) #modalForm>.form-actions{
-  position:relative!important;
-  flex:0 0 auto!important;
-  z-index:5!important;
-  pointer-events:auto!important;
- }
-}
-</style>
-
 </head>
 <body><div id="tdBoot"><div><span></span>TRADEDESK</div></div><div id="tdLightbox" role="dialog" aria-modal="true" aria-label="Capture du trade"><button id="tdLightboxClose" type="button" aria-label="Fermer">×</button><img id="tdLightboxImage" alt="Capture du trade"><div id="tdLightboxCaption"></div></div>
 <div class="app">
@@ -2310,36 +2047,24 @@ function formatInstrumentPrice(value,ticker){
  return fmt(value,6)+(unit?' '+unit:'');
 }
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
-let modalReturnScrollY=0;
-function syncModalViewport(){
- const vv=window.visualViewport;
- const height=vv?vv.height:window.innerHeight;
- const top=vv?vv.offsetTop:0;
- document.documentElement.style.setProperty('--td-modal-vh',Math.max(1,height)+'px');
- document.documentElement.style.setProperty('--td-modal-vtop',Math.max(0,top)+'px');
-}
-if(window.visualViewport){
- window.visualViewport.addEventListener('resize',syncModalViewport,{passive:true});
- window.visualViewport.addEventListener('scroll',syncModalViewport,{passive:true});
-}
-window.addEventListener('resize',syncModalViewport,{passive:true});
 function showModal(title,html,mode,id=null){
- modalReturnScrollY=window.scrollY||window.pageYOffset||0;
  modalMode=mode;editingId=id;modalDirty=false;
- $('modalTitle').textContent=title;$('modalFields').innerHTML=html;
- const bg=$('modalBg'),modal=bg.querySelector('.modal'),fields=$('modalFields');
- syncModalViewport();
- bg.classList.toggle('detail-mode',mode==='detail');bg.classList.add('open');
- document.documentElement.classList.add('modal-open');document.body.classList.add('modal-open');
+ $('modalTitle').textContent=title;
+ $('modalFields').innerHTML=html;
+ $('modalBg').classList.toggle('detail-mode',mode==='detail');
+ $('modalBg').classList.add('open');
+ document.body.classList.add('modal-open');
+ const modal=$('modalBg').querySelector('.modal');
  if(modal)modal.scrollTop=0;
+ const fields=$('modalFields');
  if(fields){fields.scrollTop=0;fields.scrollTo?.(0,0)}
 }
 function closeModal(force=false){
  if(!force&&modalDirty&&!confirm('Abandonner cette fiche ? Les modifications non enregistrées seront perdues.'))return;
- modalDirty=false;$('modalBg').classList.remove('open','detail-mode');
- document.documentElement.classList.remove('modal-open');document.body.classList.remove('modal-open');
+ modalDirty=false;
+ $('modalBg').classList.remove('open','detail-mode');
+ document.body.classList.remove('modal-open');
  $('modalForm').reset();modalMode='';editingId=null;
- requestAnimationFrame(()=>window.scrollTo(0,modalReturnScrollY||0))
 }
 $('modalForm').addEventListener('input',()=>{if(modalMode==='trade')modalDirty=true});$('modalForm').addEventListener('change',()=>{if(modalMode==='trade')modalDirty=true});
 function field(label,name,html,full=false){return `<div class="field ${full?'full':''}"><label>${label}</label>${html}</div>`}
