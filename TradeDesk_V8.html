@@ -2310,7 +2310,7 @@ function openTradeForm(t=null){
  const result=valid?pnl/risk:NaN;if(res)res.textContent=Number.isFinite(result)?(pnl>0?'+':'')+result.toFixed(2).replace('.',',')+' R':'—';
  }
  ['entry','stop','target','qty','direction','instrument','riskUsd','partialPrice','partialQty','finalExitPrice'].forEach(n=>f.querySelector('[name='+n+']')?.addEventListener('input',()=>{syncCustomQty();calcTrade()}));
- ['direction','instrument'].forEach(n=>f.querySelector('[name='+n+']')?.addEventListener('change',calcTrade));beToggle?.addEventListener('change',calcTrade);syncStop();calcTrade();
+ ['direction','instrument'].forEach(n=>f.querySelector('[name='+n+']')?.addEventListener('change',()=>{syncCustomQty();calcTrade()}));beToggle?.addEventListener('change',calcTrade);syncStop();calcTrade();
  const refresh=()=>{const v=[...f.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);$('confluenceSummary').textContent=v.length?v.join(' · '):'Sélectionner les confluences'};
  f.querySelectorAll('[name=confluences]').forEach(x=>x.addEventListener('change',refresh));refresh();
  const refreshErr=()=>{const v=[...f.querySelectorAll('[name=errors]:checked')].map(x=>x.value);$('tradeErrorSummary').textContent=v.length?v.join(' · '):'Sélectionner les erreurs'};
@@ -2571,7 +2571,7 @@ function openOpportunityForm(campaignId='',o=null,quick=false){
  if(valid)pnl+=(exit-e)*dir*(qty-(partial?pq:0))*pv;
  const result=valid?pnl/risk:NaN;if(res)res.textContent=Number.isFinite(result)?(pnl>0?'+':'')+result.toFixed(2).replace('.',',')+' R' :'—';if(hidden)hidden.value=Number.isFinite(result)?String(Math.round(result*10000)/10000):''
  }
- ['entry','stop','target','qty','direction','instrument','riskUsd','partialPrice','partialQty','btExitPrice'].forEach(n=>f.querySelector(`[name=${n}]`)?.addEventListener('input',()=>{syncCustomQty();calc()}));['direction','instrument'].forEach(n=>f.querySelector(`[name=${n}]`)?.addEventListener('change',calc));
+ ['entry','stop','target','qty','direction','instrument','riskUsd','partialPrice','partialQty','btExitPrice'].forEach(n=>f.querySelector(`[name=${n}]`)?.addEventListener('input',()=>{syncCustomQty();calc()}));['direction','instrument'].forEach(n=>f.querySelector(`[name=${n}]`)?.addEventListener('change',()=>{syncCustomQty();calc()}));
  const refresh=()=>{const v=[...f.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);$('btConfluenceSummary').textContent=v.length?v.join(' · '):'Sélectionner les confluences'};f.querySelectorAll('[name=confluences]').forEach(x=>x.addEventListener('change',refresh));const refreshErrors=()=>{const v=[...f.querySelectorAll('[name=errors]:checked')].map(x=>x.value);$('btErrorSummary').textContent=v.length?v.join(' · '):'Sélectionner les erreurs'};f.querySelectorAll('[name=errors]').forEach(x=>x.addEventListener('change',refreshErrors));refresh();refreshErrors();syncStop();calc();
 }
 function saveOpportunity(f){
