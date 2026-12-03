@@ -379,7 +379,7 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 .trade-detail-error{color:#b84c4c!important}
 .trade-detail-history{border-top:1px solid #eee9df;padding:14px 0;color:#69766d}
 .trade-detail-history summary{font-size:11px;font-weight:650;cursor:pointer}
-.trade-audit-row{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #f0eee8;font-size:10px}.trade-audit-row span{color:#929b94;min-width:75px}.trade-audit-row b{color:#536057;font-weight:600}
+.trade-audit-row{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #f0eee8;font-size:10px}.trade-audit-row span{color:#929b94;min-width:75px}.trade-audit-row b{color:#536057;font-weight:600}.trade-audit-pnl{font-style:normal;font-weight:750;white-space:nowrap;margin-left:auto}.trade-audit-pnl.positive{color:var(--green)}.trade-audit-pnl.negative{color:var(--red)}.trade-audit-row{align-items:center;flex-wrap:wrap}.trade-audit-row b{flex:1;min-width:0}
 .trade-detail-muted{font-size:11px;color:#929b94;margin:10px 0 0}
 .trade-detail-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:14px 0 2px;border-top:1px solid #eee9df}.trade-detail-actions .btn{width:100%;min-width:0;min-height:48px;margin:0;padding:12px 10px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;line-height:1.3}.trade-detail-actions #updateTradeEvent{grid-column:1/-1}
 @media(max-width:520px){.modal-bg.detail-mode{padding:10px}.modal-bg.detail-mode .modal{max-height:88dvh;border-radius:19px}.modal-bg.detail-mode .modal-head{padding:16px 16px 12px}.modal-bg.detail-mode #modalFields{padding:0 16px 15px}.trade-detail-instrument h2{font-size:26px}.trade-detail-results{padding:12px}.trade-detail-results strong{font-size:21px}.trade-detail-data{padding:9px}.trade-detail-gallery{gap:7px}}
@@ -2363,7 +2363,7 @@ function openTradeDetail(id){
  const status=l.remaining>0?'POSITION EN COURS':'POSITION CLÔTURÉE';
  const images=(t.images||[]).map((x,i)=>`<button type="button" class="trade-detail-thumb" data-trade-image="${i}"><img src="${x.data}" alt="${esc(x.name||'Capture TradingView')}"></button>`).join('');
  const item=(label,value,isPrice=false)=>`<div class="trade-detail-data"><span>${label}</span><strong>${esc(isPrice?formatInstrumentPrice(value,t.instrument):(value??'—'))}</strong></div>`;
- const eventRows=(t.events||[]).map(ev=>`<div class="trade-audit-row"><span>${new Date(ev.at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}</span><b>${esc(ev.label||ev.type)} ${ev.qty?'· '+ev.qty+' contrat(s)':''} ${ev.price?'· '+formatInstrumentPrice(ev.price,t.instrument):''}</b></div>`).join('')||'<p class="trade-detail-muted">Aucun événement enregistré.</p>';
+ const auditEvents=t.events||[],auditPv=tradeSpecFor(t.instrument).pointValue,auditDir=t.direction==='Short'?-1:1;let auditRemaining=0,auditAvg=0;const eventRows=auditEvents.map(ev=>{const q=Number(ev.qty||0),p=Number(ev.price||0);let eventPnl=null;if(ev.type==='entry'){auditRemaining=q;auditAvg=p}else if(ev.type==='add'&&q>0&&p>0){auditAvg=((auditAvg*auditRemaining)+(p*q))/(auditRemaining+q);auditRemaining+=q}else if((ev.type==='partial'||ev.type==='exit')&&q>0&&p>0&&auditRemaining>0){const closed=Math.min(q,auditRemaining);eventPnl=(p-auditAvg)*auditDir*closed*auditPv;auditRemaining-=closed;if(auditRemaining===0)auditAvg=0}const pnlLabel=eventPnl===null?'':`<em class="trade-audit-pnl ${eventPnl>=0?'positive':'negative'}">${eventPnl>0?'+':''}${fmt(eventPnl)} $</em>`;return `<div class="trade-audit-row"><span>${new Date(ev.at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}</span><b>${esc(ev.label||ev.type)} ${ev.qty?'· '+ev.qty+' contrat(s)':''} ${ev.price?'· '+formatInstrumentPrice(ev.price,t.instrument):''}</b>${pnlLabel}</div>`}).join('')||'<p class="trade-detail-muted">Aucun événement enregistré.</p>';
  const context=[t.bias?{label:'Biais',value:t.bias}:null,t.market?{label:'État du marché',value:t.market}:null].filter(Boolean).map(x=>`<li><b>${x.label} :</b> ${esc(x.value)}</li>`).join('');
  const confluenceList=(t.confluences||[]).map(x=>`<li>${esc(x)}</li>`).join(''),errorList=(t.errors||[]).map(x=>`<li>${esc(x)}</li>`).join('');
  const html=`<article class="trade-detail">
@@ -2372,7 +2372,7 @@ function openTradeDetail(id){
  <section class="trade-detail-section"><div class="trade-detail-section-head"><h3>Exécution</h3></div><div class="trade-detail-grid">
  ${item('Entrée',t.initialEntry||t.entry,true)}${item('Stop Loss',l.stop||'—',true)}${item('Take Profit',l.target||'—',true)}${item('Contrats',t.initialQty||t.qty)}
  </div></section>
- <details class="trade-detail-history"><summary>Historique des événements · ${(t.events||[]).length}</summary><div class="trade-detail-history-list">${eventRows}</div></details>
+ <details class="trade-detail-history"><summary>Historique du trade · ${(t.events||[]).length}</summary><div class="trade-detail-history-list">${eventRows}</div></details>
 
  ${images?`<section class="trade-detail-section"><h3>Graphiques</h3><div class="trade-detail-gallery">${images}</div></section>`:''}
  ${context?`<section class="trade-detail-section"><h3>Contexte de marché</h3><ul class="trade-detail-list">${context}</ul></section>`:''}
