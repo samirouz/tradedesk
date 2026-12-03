@@ -1956,20 +1956,53 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
  #modalBg.open.detail-mode #modalFields .trade-detail-actions .btn{min-height:45px!important;padding:10px 12px!important;border-radius:12px!important;font-size:13px!important;line-height:1.25!important}
 }
 </style>
-<style id="tradedesk-ios-modal-focus-fix">
+<style id="tradedesk-ios-modal-viewport-fix">
 @media(max-width:700px){
- html.modal-open{height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}
- body.modal-open{position:fixed!important;overflow:hidden!important;height:100%!important;overscroll-behavior:none!important;touch-action:none!important}
- #modalBg.open{position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;isolation:isolate!important;pointer-events:auto!important;touch-action:pan-y!important;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)!important}
- #modalBg.open>.modal{position:relative!important;z-index:1!important;display:flex!important;flex-direction:column!important;width:100%!important;height:84dvh!important;max-height:84dvh!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;transform:none!important;pointer-events:auto!important;touch-action:pan-y!important}
- #modalBg.open .modal-head{position:relative!important;z-index:2!important;flex:0 0 62px!important;min-height:62px!important}
- #modalBg.open #modalForm{position:relative!important;display:flex!important;flex:1 1 0!important;flex-direction:column!important;width:100%!important;height:calc(100% - 62px)!important;min-height:0!important;max-height:none!important;overflow:hidden!important;padding:0!important;margin:0!important;pointer-events:auto!important;touch-action:pan-y!important}
- #modalBg.open #modalFields{position:relative!important;z-index:1!important;display:block!important;flex:1 1 0!important;width:100%!important;height:auto!important;min-height:0!important;max-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;pointer-events:auto!important}
- #modalBg.open #modalForm>.form-actions{position:relative!important;z-index:3!important;flex:0 0 auto!important;pointer-events:auto!important}
- #modalBg.open #modalFields input,#modalBg.open #modalFields select,#modalBg.open #modalFields textarea,#modalBg.open #modalFields button,
- #modalBg.open .modal-head button,#modalBg.open .form-actions button{position:relative!important;z-index:4!important;pointer-events:auto!important;touch-action:manipulation!important}
- #modalBg.open .trade-detail-actions{position:relative!important;z-index:2!important;pointer-events:auto!important}
- #modalBg.open .trade-detail-actions button{pointer-events:auto!important;touch-action:manipulation!important}
+ html.modal-open,body.modal-open{
+  overflow:hidden!important;overscroll-behavior:none!important;
+  touch-action:auto!important;
+ }
+ html.modal-open{height:100%!important}
+ body.modal-open{
+  position:static!important;top:auto!important;left:auto!important;right:auto!important;
+  width:100%!important;height:100%!important;touch-action:auto!important;
+ }
+ #modalBg.open{
+  position:fixed!important;top:var(--td-modal-vtop,0px)!important;left:0!important;right:0!important;
+  width:100%!important;height:var(--td-modal-vh,100dvh)!important;max-height:var(--td-modal-vh,100dvh)!important;
+  inset-inline:0!important;z-index:2147483000!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;overflow:hidden!important;
+  isolation:isolate!important;pointer-events:auto!important;touch-action:auto!important;
+  padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom))!important;
+ }
+ #modalBg.open>.modal{
+  position:relative!important;inset:auto!important;z-index:1!important;display:flex!important;
+  flex-direction:column!important;width:100%!important;height:100%!important;
+  max-height:100%!important;min-height:0!important;margin:0!important;padding:0!important;
+  overflow:hidden!important;transform:none!important;pointer-events:auto!important;touch-action:auto!important;
+ }
+ #modalBg.open .modal-head{position:relative!important;z-index:2!important;flex:0 0 auto!important}
+ #modalBg.open #modalForm{
+  position:relative!important;display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+  width:100%!important;height:0!important;min-height:0!important;max-height:none!important;
+  overflow:hidden!important;padding:0!important;margin:0!important;pointer-events:auto!important;touch-action:auto!important;
+ }
+ #modalBg.open #modalFields{
+  position:relative!important;z-index:1!important;display:block!important;flex:1 1 0!important;
+  width:100%!important;height:0!important;min-height:0!important;max-height:none!important;
+  overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-y:contain!important;touch-action:pan-y!important;pointer-events:auto!important;
+ }
+ #modalBg.open #modalForm>.form-actions{
+  position:relative!important;z-index:3!important;flex:0 0 auto!important;pointer-events:auto!important;
+ }
+ #modalBg.open #modalFields input,#modalBg.open #modalFields select,
+ #modalBg.open #modalFields textarea,#modalBg.open #modalFields button,
+ #modalBg.open .modal-head button,#modalBg.open .form-actions button,
+ #modalBg.open .trade-detail-actions button{
+  position:relative!important;z-index:4!important;pointer-events:auto!important;touch-action:manipulation!important;
+ }
+ #modalBg.open .trade-detail-actions{position:static!important;pointer-events:auto!important}
 }
 </style>
 </head>
@@ -2198,22 +2231,34 @@ function formatInstrumentPrice(value,ticker){
  return fmt(value,6)+(unit?' '+unit:'');
 }
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
-let modalReturnScrollY=0,modalBodyLockTop=0;
+let modalReturnScrollY=0;
+function syncModalViewport(){
+ const vv=window.visualViewport;
+ const height=vv?vv.height:window.innerHeight;
+ const top=vv?vv.offsetTop:0;
+ document.documentElement.style.setProperty('--td-modal-vh',Math.max(1,height)+'px');
+ document.documentElement.style.setProperty('--td-modal-vtop',Math.max(0,top)+'px');
+}
+if(window.visualViewport){
+ window.visualViewport.addEventListener('resize',syncModalViewport,{passive:true});
+ window.visualViewport.addEventListener('scroll',syncModalViewport,{passive:true});
+}
+window.addEventListener('resize',syncModalViewport,{passive:true});
 function showModal(title,html,mode,id=null){
- modalReturnScrollY=window.scrollY||window.pageYOffset||0;modalBodyLockTop=modalReturnScrollY;
+ modalReturnScrollY=window.scrollY||window.pageYOffset||0;
  modalMode=mode;editingId=id;modalDirty=false;
  $('modalTitle').textContent=title;$('modalFields').innerHTML=html;
  const bg=$('modalBg'),modal=bg.querySelector('.modal'),fields=$('modalFields');
+ syncModalViewport();
  bg.classList.toggle('detail-mode',mode==='detail');bg.classList.add('open');
  document.documentElement.classList.add('modal-open');document.body.classList.add('modal-open');
- document.body.style.position='fixed';document.body.style.top='-'+modalBodyLockTop+'px';document.body.style.left='0';document.body.style.right='0';document.body.style.width='100%';
- if(modal)modal.scrollTop=0;if(fields){fields.scrollTop=0;fields.scrollTo?.(0,0)}
+ if(modal)modal.scrollTop=0;
+ if(fields){fields.scrollTop=0;fields.scrollTo?.(0,0)}
 }
 function closeModal(force=false){
  if(!force&&modalDirty&&!confirm('Abandonner cette fiche ? Les modifications non enregistrées seront perdues.'))return;
  modalDirty=false;$('modalBg').classList.remove('open','detail-mode');
  document.documentElement.classList.remove('modal-open');document.body.classList.remove('modal-open');
- document.body.style.position='';document.body.style.top='';document.body.style.left='';document.body.style.right='';document.body.style.width='';
  $('modalForm').reset();modalMode='';editingId=null;
  requestAnimationFrame(()=>window.scrollTo(0,modalReturnScrollY||0))
 }
