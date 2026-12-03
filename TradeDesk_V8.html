@@ -2288,7 +2288,7 @@ function saveTrade(form){
 function openTradeEventForm(id){
  const t=state.trades.find(x=>x.id===id);if(!t)return;const l=tradeLedger(t);if(l.remaining<=0){toast('Cette position est déjà clôturée.');return}
  const html=`<div class="form-grid">
- ${select('eventType','Événement',[{label:'Ajouter des contrats',value:'add'},{label:'Prise partielle',value:'partial'},{label:'Déplacer le stop au Break-even',value:'be'},{label:'Modifier le Stop Loss',value:'stop'},{label:'Modifier le Take Profit',value:'target'},{label:'Clôturer la position',value:'exit'}],'partial',true)}
+ ${select('eventType','Événement',['Ajout de contrats','Prise partielle','Break-even','Modifier Stop Loss','Modifier Take Profit','Clôture totale'],'Prise partielle',true)}
  <div class="field full" id="eventPriceWrap">${input('eventPrice','Prix de l’événement','','number',{step:'any'})}</div>
  <div class="field full" id="eventQtyWrap">${input('eventQty','Nombre de contrats',String(l.remaining),'number',{step:'1'})}</div>
  <div class="field full" id="eventReasonWrap">${select('eventReason','Motif de clôture',['TP atteint','SL touché','Sortie manuelle'],'Sortie manuelle')}</div>
@@ -2296,61 +2296,55 @@ function openTradeEventForm(id){
  </div>`;
  showModal('Mettre à jour la position',html,'tradeEvent',id);
  const f=$('modalFields'),type=f.querySelector('[name=eventType]'),price=$('eventPriceWrap'),qty=$('eventQtyWrap'),reason=$('eventReasonWrap'),hint=$('eventHint');
- const sync=()=>{const v=type.value;price.hidden=['be'].includes(v);price.style.display=v==='be'?'none':'block';qty.hidden=['be','stop','target'].includes(v);qty.style.display=qty.hidden?'none':'block';reason.hidden=v!=='exit';reason.style.display=reason.hidden?'none':'block';if(v==='add'){hint.textContent='Le prix moyen sera recalculé avec les contrats ajoutés.';f.querySelector('[name=eventQty]').value='1'}else if(v==='partial'){hint.textContent='Le résultat de cette partie sera immédiatement réalisé.'}else if(v==='be'){hint.textContent='Le Stop Loss sera déplacé au prix moyen d’entrée actuel.'}else if(v==='exit'){hint.textContent='La quantité restante sera clôturée au prix renseigné.';f.querySelector('[name=eventQty]').value=String(l.remaining)}else{hint.textContent='La modification sera ajoutée à l’historique sans effacer les anciennes valeurs.'}};
+ const sync=()=>{const v=type.value;price.hidden=v==='Break-even';price.style.display=price.hidden?'none':'block';qty.hidden=['Break-even','Modifier Stop Loss','Modifier Take Profit'].includes(v);qty.style.display=qty.hidden?'none':'block';reason.hidden=v!=='Clôture totale';reason.style.display=reason.hidden?'none':'block';if(v==='Ajout de contrats'){hint.textContent='Le prix moyen sera recalculé avec les contrats ajoutés.';f.querySelector('[name=eventQty]').value='1'}else if(v==='Prise partielle'){hint.textContent='Le résultat de cette partie sera immédiatement réalisé.'}else if(v==='Break-even'){hint.textContent='Le Stop Loss sera déplacé au prix moyen d’entrée actuel.'}else if(v==='Clôture totale'){hint.textContent='La quantité restante sera clôturée au prix renseigné.';f.querySelector('[name=eventQty]').value=String(l.remaining)}else{hint.textContent='La modification sera ajoutée à l’historique sans effacer les anciennes valeurs.'}};
  type.addEventListener('change',sync);sync();
 }
 function saveTradeEvent(form){
  const id=editingId,t=state.trades.find(x=>x.id===id);if(!t)return;const l=tradeLedger(t),type=form.querySelector('[name=eventType]').value;
- const price=Number(String(form.querySelector('[name=eventPrice]')?.value||'').replace(',','.')),qty=Number(String(form.querySelector('[name=eventQty]')?.value||'').replace(',','.'));
+ const choice=form.querySelector('[name=eventType]').value,price=Number(String(form.querySelector('[name=eventPrice]')?.value||'').replace(',','.')),qty=Number(String(form.querySelector('[name=eventQty]')?.value||'').replace(',','.'));
  const ev={type,at:new Date().toISOString(),label:''};
- if(type==='be'){ev.price=l.avg;ev.label='Stop déplacé au Break-even'}
- else if(type==='stop'||type==='target'){if(!(price>0)){toast('Renseigne un prix valide.');return}ev.price=price;ev.label=type==='stop'?'Stop Loss modifié':'Take Profit modifié'}
- else {if(!(price>0&&qty>0)){toast('Renseigne un prix et une quantité valides.');return}if(qty>l.remaining&&type!=='add'){toast('La quantité dépasse les contrats encore ouverts.');return}if(type==='partial'&&qty>=l.remaining){toast('Pour clôturer tous les contrats, utilise « Clôturer la position ».');return}if(type==='add'){ev.price=price;ev.qty=qty;ev.label='Ajout de contrats'}else if(type==='partial'){ev.price=price;ev.qty=qty;ev.label='Prise partielle'}else if(type==='exit'){ev.price=price;ev.qty=qty;ev.reason=form.querySelector('[name=eventReason]').value;ev.label=ev.reason}}
+ if(choice==='Break-even'){ev.type='be';ev.price=l.avg;ev.label='Stop déplacé au Break-even'}
+ else if(choice==='Modifier Stop Loss'||choice==='Modifier Take Profit'){if(!(price>0)){toast('Renseigne un prix valide.');return}ev.type=choice==='Modifier Stop Loss'?'stop':'target';ev.price=price;ev.label=choice==='Modifier Stop Loss'?'Stop Loss modifié':'Take Profit modifié'}
+ else {if(!(price>0&&qty>0)){toast('Renseigne un prix et une quantité valides.');return}if(qty>l.remaining&&choice!=='Ajout de contrats'){toast('La quantité dépasse les contrats encore ouverts.');return}if(choice==='Prise partielle'&&qty>=l.remaining){toast('Pour clôturer tous les contrats, utilise « Clôture totale ».');return}if(choice==='Ajout de contrats'){ev.type='add';ev.price=price;ev.qty=qty;ev.label='Ajout de contrats'}else if(choice==='Prise partielle'){ev.type='partial';ev.price=price;ev.qty=qty;ev.label='Prise partielle'}else if(choice==='Clôture totale'){ev.type='exit';ev.price=price;ev.qty=qty;ev.reason=form.querySelector('[name=eventReason]').value;ev.label=ev.reason}}
  t.events=[...(t.events||[]),ev];tradeLedger(t);t.updatedAt=ev.at;t.audit=[...(t.audit||[]),{field:ev.label,from:'',to:ev.price??'BE',at:ev.at}];
  save();closeModal(true);renderTrading();renderHome();openTradeDetail(id);toast('Événement enregistré · position recalculée');
 }
 function fileToData(f){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>{let img=new Image();img.onload=()=>{let scale=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res({name:f.name,data:c.toDataURL('image/jpeg',.78)})};img.onerror=()=>res({name:f.name,data:r.result});img.src=r.result};r.onerror=rej;r.readAsDataURL(f)})}
 $('modalForm').addEventListener('submit',e=>{e.preventDefault();if(modalMode==='trade')saveTrade(e.target);else if(modalMode==='opp'||modalMode==='oppQuick')saveOpportunity(e.target);else if(modalMode==='risk')saveRisk(e.target);else if(modalMode==='tradeExport')runTradeExport(e.target);else if(modalMode==='tradeLogExport')runTradeLogExport(e.target);else if(modalMode==='btExport')runBacktestExport(e.target)});
+
 function openTradeDetail(id){
- const t=state.trades.find(x=>x.id===id);if(!t)return;
+ const t=state.trades.find(x=>x.id===id);if(!t)return;const l=tradeLedger(t);
  const account=(state.risks.find(r=>r.id===t.riskId)||{}).name||'—';
- const positive=Number(t.resultR)>0||Number(t.pnl)>0,negative=Number(t.resultR)<0||Number(t.pnl)<0;
- const resultClass=positive?'positive':negative?'negative':'neutral';
- const resultR=t.resultR===''||t.resultR==null?'—':`${Number(t.resultR)>0?'+':''}${fmt(t.resultR)} R`;
- const pnl=t.pnl===''||t.pnl==null?'—':`${Number(t.pnl)>0?'+':''}${fmt(t.pnl)} $`;
- const images=(t.images||[]).map((x,i)=>`<button type="button" class="trade-detail-thumb" data-trade-image="${i}" aria-label="Agrandir la capture ${i+1}"><img src="${x.data}" alt="${esc(x.name||'Capture TradingView')}"></button>`).join('');
- const audit=(t.audit||[]).slice().reverse().map(a=>`<div class="trade-audit-row"><span>${new Date(a.at).toLocaleDateString('fr-FR')}</span><b>${esc(a.field)}</b></div>`).join('')||'<p class="trade-detail-muted">Aucune modification enregistrée.</p>';
- const detailItem=(label,value,isPrice=false)=>`<div class="trade-detail-data"><span>${label}</span><strong>${esc(isPrice?formatInstrumentPrice(value,t.instrument):(value||'—'))}</strong></div>`;
- const detailSpec=state.settings.instrumentSpecs?.[t.instrument]||{},detailPointValues={MGC:10,"MGC1!":10,MES:5,"MES1!":5,MNQ:2,"MNQ1!":2,ES:50,"ES1!":50,NQ:20,"NQ1!":20,CL:1000,"CL1!":1000},detailPv=Number(detailSpec.pointValue)||detailPointValues[t.instrument]||0,detailQty=Number(t.qty||0),detailRisk=Number(t.riskUsd||0),detailReward=detailPv>0&&detailQty>0&&Number(t.entry)>0&&Number(t.target)>0?Math.abs(Number(t.target)-Number(t.entry))*detailPv*detailQty:0,detailRR=detailRisk>0&&detailReward>0?(detailReward/detailRisk).toFixed(2).replace('.',',')+' R':'—';
+ const positive=l.realized>0,negative=l.realized<0,resultClass=positive?'positive':negative?'negative':'neutral';
+ const pnl=(l.realized>0?'+':'')+fmt(l.realized)+' $';
+ const resultR=t.resultR===''||t.resultR==null?'—':(Number(t.resultR)>0?'+':'')+fmt(t.resultR)+' R';
+ const status=l.remaining>0?'POSITION EN COURS':'POSITION CLÔTURÉE';
+ const images=(t.images||[]).map((x,i)=>`<button type="button" class="trade-detail-thumb" data-trade-image="${i}"><img src="${x.data}" alt="${esc(x.name||'Capture TradingView')}"></button>`).join('');
+ const item=(label,value,isPrice=false)=>`<div class="trade-detail-data"><span>${label}</span><strong>${esc(isPrice?formatInstrumentPrice(value,t.instrument):(value??'—'))}</strong></div>`;
+ const eventRows=(t.events||[]).map(ev=>`<div class="trade-audit-row"><span>${new Date(ev.at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}</span><b>${esc(ev.label||ev.type)} ${ev.qty?'· '+ev.qty+' contrat(s)':''} ${ev.price?'· '+formatInstrumentPrice(ev.price,t.instrument):''}</b></div>`).join('')||'<p class="trade-detail-muted">Aucun événement enregistré.</p>';
  const context=[t.bias?{label:'Biais',value:t.bias}:null,t.market?{label:'État du marché',value:t.market}:null].filter(Boolean).map(x=>`<li><b>${x.label} :</b> ${esc(x.value)}</li>`).join('');
- const confluenceList=(t.confluences||[]).map(x=>`<li>${esc(x)}</li>`).join('');const errorList=(Array.isArray(t.errors)?t.errors:(t.error&&t.error!=='Aucune'?[t.error]:[])).map(x=>`<li>${esc(x)}</li>`).join('');
+ const confluenceList=(t.confluences||[]).map(x=>`<li>${esc(x)}</li>`).join(''),errorList=(t.errors||[]).map(x=>`<li>${esc(x)}</li>`).join('');
  const html=`<article class="trade-detail">
-  <header class="trade-detail-hero">
-   <div class="trade-detail-date">${esc(t.date||'')} · ${esc(t.time||'')}</div>
-   <div class="trade-detail-instrument"><h2>${esc(t.instrument||'—')}</h2>${directionBadge(t.direction)}</div>
-   <div class="trade-detail-subline">${esc(t.session||'Session non renseignée')}${t.timeframe?' · '+esc(t.timeframe):''}</div>
-   <div class="trade-detail-results ${resultClass}">
-    <div><span>P&amp;L réalisé</span><strong>${pnl}</strong></div>
-    <div><span>Résultat</span><strong>${resultR}</strong></div>
-   </div>
-  </header>
-  <section class="trade-detail-section"><div class="trade-detail-section-head"><h3>Exécution</h3></div>
-   <div class="trade-detail-grid">${detailItem('Entrée',t.entry,true)}${detailItem('Stop Loss',t.stop,true)}${detailItem('Take Profit',t.target,true)}${detailItem('Quantité / contrats',t.qty)}${detailItem('Risque prévu',detailRisk>0?fmt(detailRisk)+' </div>
-  </section>
-  ${images?`<section class="trade-detail-section"><div class="trade-detail-section-head"><h3>Graphiques</h3><span>${images?`${(t.images||[]).length} capture(s)`:''}</span></div><div class="trade-detail-gallery">${images}</div>${t.chartUrl?`<a class="trade-detail-link" href="${esc(t.chartUrl)}" target="_blank" rel="noopener">Ouvrir le graphique TradingView ↗</a>`:''}</section>`:t.chartUrl?`<section class="trade-detail-section"><div class="trade-detail-section-head"><h3>Graphique</h3></div><a class="trade-detail-link" href="${esc(t.chartUrl)}" target="_blank" rel="noopener">Ouvrir le graphique TradingView ↗</a></section>`:''}
-  ${context?`<section class="trade-detail-section"><h3>Contexte de marché</h3><ul class="trade-detail-list">${context}</ul></section>`:''}
-  ${confluenceList?`<section class="trade-detail-section"><h3>Confluences sélectionnées</h3><ul class="trade-detail-list confluence-detail-list">${confluenceList}</ul></section>`:''}
-  ${errorList?`<section class="trade-detail-section"><h3>Erreurs identifiées</h3><ul class="trade-detail-list">${errorList}</ul></section>`:''}
-  ${t.notes?`<section class="trade-detail-section"><h3>Note personnelle</h3><p>${esc(t.notes)}</p></section>`:''}
-  <details class="trade-detail-history"><summary>Historique des modifications</summary>${audit}</details>
-  <footer class="trade-detail-actions"><button class="btn danger" type="button" id="deleteTrade">Supprimer</button><button class="btn" type="button" id="moveToBacktest">Déplacer vers Backtest</button><button class="btn primary" type="button" id="editTrade">Modifier</button></footer>
+ <header class="trade-detail-hero"><div class="trade-detail-date">${esc(t.date||'')} · ${esc(t.time||'')}</div><div class="trade-detail-instrument"><h2>${esc(t.instrument||'—')}</h2>${directionBadge(t.direction)}</div><div class="trade-detail-subline">${esc(t.session||'Session non renseignée')} · ${status}</div>
+ <div class="trade-detail-results ${resultClass}"><div><span>P&amp;L réalisé</span><strong>${pnl}</strong></div><div><span>Résultat final</span><strong>${resultR}</strong></div></div></header>
+ <section class="trade-detail-section"><div class="trade-detail-section-head"><h3>Position actuelle</h3></div><div class="trade-detail-grid">
+ ${item('Prix moyen',l.remaining>0?l.avg:t.initialEntry||t.entry,true)}${item('Stop Loss actuel',l.stop||'—',true)}${item('Take Profit actuel',l.target||'—',true)}${item('Contrats initiaux',t.initialQty||t.qty)}${item('Contrats restants',l.remaining)}${item('Risque initial',fmt(t.initialRiskUsd||l.initialRisk)+' $')}${item('Risque restant',fmt(l.risk)+' $')}${item('Gain potentiel restant',fmt(l.reward)+' $')}${item('R/R potentiel restant',l.risk>0&&l.reward>0?(l.reward/l.risk).toFixed(2).replace('.',',')+' R':'—')}${item('Compte',account)}
+ </div></section>
+ <section class="trade-detail-section"><div class="trade-detail-section-head"><h3>Événements de la position</h3><span>${(t.events||[]).length} événement(s)</span></div><div class="trade-detail-history-list">${eventRows}</div></section>
+ ${images?`<section class="trade-detail-section"><h3>Graphiques</h3><div class="trade-detail-gallery">${images}</div></section>`:''}
+ ${context?`<section class="trade-detail-section"><h3>Contexte de marché</h3><ul class="trade-detail-list">${context}</ul></section>`:''}
+ ${confluenceList?`<section class="trade-detail-section"><h3>Confluences</h3><ul class="trade-detail-list">${confluenceList}</ul></section>`:''}
+ ${errorList?`<section class="trade-detail-section"><h3>Erreurs</h3><ul class="trade-detail-list">${errorList}</ul></section>`:''}
+ ${t.notes?`<section class="trade-detail-section"><h3>Note personnelle</h3><p>${esc(t.notes)}</p></section>`:''}
+ <footer class="trade-detail-actions">${l.remaining>0?'<button class="btn primary" type="button" id="updateTradeEvent">Mettre à jour la position</button>':''}<button class="btn danger" type="button" id="deleteTrade">Supprimer</button><button class="btn" type="button" id="moveToBacktest">Déplacer vers Backtest</button><button class="btn" type="button" id="editTrade">Modifier les notes</button></footer>
  </article>`;
  showModal('Fiche du trade',html,'detail');
- $('modalFields').querySelector('#editTrade').onclick=()=>openTradeForm(t);$('modalFields').querySelector('#moveToBacktest').onclick=()=>moveTradeToBacktest(id);
+ $('modalFields').querySelector('#updateTradeEvent')?.addEventListener('click',()=>openTradeEventForm(id));
+ $('modalFields').querySelector('#editTrade').onclick=()=>openTradeForm(t);
+ $('modalFields').querySelector('#moveToBacktest').onclick=()=>moveTradeToBacktest(id);
  $('modalFields').querySelector('#deleteTrade').onclick=()=>{if(confirm('Supprimer cette position ?')){state.trades=state.trades.filter(x=>x.id!==id);state.realRefs=state.realRefs.filter(x=>x.sourceId!==id);save();closeModal();renderTrading();renderHome()}};
- $('modalFields').querySelectorAll('[data-trade-image]').forEach(b=>b.onclick=()=>{const im=t.images[Number(b.dataset.tradeImage)];if(im?.data){$('tdLightboxImage').src=im.data;$('tdLightboxCaption').textContent=im.name||'Capture du trade';$('tdLightbox').classList.add('open');document.body.style.overflow='hidden'}});
+ $('modalFields').querySelectorAll('[data-trade-image]').forEach(btn=>btn.onclick=()=>{const im=t.images[Number(btn.dataset.tradeImage)];if(im?.data){$('tdLightboxImage').src=im.data;$('tdLightboxCaption').textContent=im.name||'Capture du trade';$('tdLightbox').classList.add('open');document.body.style.overflow='hidden'}});
 }
-
 function moveTradeToBacktest(id){const t=state.trades.find(x=>x.id===id);if(!t)return;if(!confirm('Déplacer cette fiche du journal Trading vers Backtest ? Elle sera retirée des statistiques réelles.'))return;const moved={...t,id:uid(),sourceTradeId:id,source:'Converti depuis Trading',status:'taken',resultR:t.resultR||'',images:t.images||[],audit:[...(t.audit||[]),{field:'Conversion Trading → Backtest',from:'Trading',to:'Backtest',at:new Date().toISOString()}]};state.opportunities.push(moved);state.trades=state.trades.filter(x=>x.id!==id);state.realRefs=state.realRefs.filter(x=>x.sourceId!==id);save();closeModal();renderTrading();renderBacktest();renderCalendar();renderHome();toast('Fiche déplacée dans Backtest')}
 
 let selectedTradeLogMonth='all';
