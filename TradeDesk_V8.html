@@ -2339,7 +2339,7 @@ function openTradeDetail(id){
  ${item('Entrée',t.initialEntry||t.entry,true)}${item('Stop Loss',l.stop||'—',true)}${item('Take Profit',l.target||'—',true)}${item('Quantité / contrats',t.initialQty||t.qty)}${item('Risque prévu',fmt(t.initialRiskUsd||l.initialRisk)+' $')}${item('Compte',account)}
  </div></section>
  <details class="trade-detail-history"><summary>Historique des événements · ${(t.events||[]).length}</summary><div class="trade-detail-history-list">${eventRows}</div></details>
- <section class="trade-detail-section"><div class="trade-detail-section-head"><h3>Événements de la position</h3><span>${(t.events||[]).length} événement(s)</span></div><div class="trade-detail-history-list">${eventRows}</div></section>
+
  ${images?`<section class="trade-detail-section"><h3>Graphiques</h3><div class="trade-detail-gallery">${images}</div></section>`:''}
  ${context?`<section class="trade-detail-section"><h3>Contexte de marché</h3><ul class="trade-detail-list">${context}</ul></section>`:''}
  ${confluenceList?`<section class="trade-detail-section"><h3>Confluences</h3><ul class="trade-detail-list">${confluenceList}</ul></section>`:''}
