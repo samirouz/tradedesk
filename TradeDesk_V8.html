@@ -1811,6 +1811,55 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 #tdLightboxClose{z-index:2!important}
 @media(max-width:520px){#modalBg.detail-mode{padding:8px!important}#modalBg.detail-mode .modal{max-height:88dvh!important;border-radius:18px!important}#modalBg.detail-mode .modal-head{padding:15px 16px!important}#modalBg.detail-mode #modalFields{padding:0 16px 14px!important}#modalBg.detail-mode .trade-detail-hero{padding:17px 0 15px!important}#modalBg.detail-mode .trade-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 13px!important}#modalBg.detail-mode .trade-detail-results{padding:12px!important}#modalBg.detail-mode .trade-detail-results strong{font-size:20px!important}#modalBg.detail-mode .trade-detail-actions{justify-content:stretch!important}#modalBg.detail-mode .trade-detail-actions .btn{flex:1 1 auto!important}}
 </style>
+
+<style id="tradedesk-trade-result-cards">
+/* Résultats du trade : deux cartes autonomes, sans séparateur central */
+#modalBg.detail-mode .trade-detail-results{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:10px!important;
+ margin-top:17px!important;
+ padding:0!important;
+ background:transparent!important;
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+}
+#modalBg.detail-mode .trade-detail-results>div,
+#modalBg.detail-mode .trade-detail-results>div+div{
+ display:flex!important;
+ flex-direction:column!important;
+ justify-content:center!important;
+ gap:7px!important;
+ min-width:0!important;
+ min-height:94px!important;
+ margin:0!important;
+ padding:14px!important;
+ background:linear-gradient(145deg,#172630,#14212a)!important;
+ border:1px solid #2c414b!important;
+ border-radius:14px!important;
+ box-shadow:none!important;
+}
+#modalBg.detail-mode .trade-detail-results span{
+ color:#9eafb8!important;
+ font-size:11px!important;
+ line-height:1.3!important;
+}
+#modalBg.detail-mode .trade-detail-results strong{
+ color:#70cbbb!important;
+ font-size:23px!important;
+ line-height:1.2!important;
+ overflow-wrap:anywhere!important;
+}
+#modalBg.detail-mode .trade-detail-results.negative strong{color:#ff858b!important}
+#modalBg.detail-mode .trade-detail-results.neutral strong{color:#c3d0d5!important}
+@media(max-width:520px){
+ #modalBg.detail-mode .trade-detail-results{gap:9px!important}
+ #modalBg.detail-mode .trade-detail-results>div,
+ #modalBg.detail-mode .trade-detail-results>div+div{min-height:82px!important;padding:12px!important}
+ #modalBg.detail-mode .trade-detail-results strong{font-size:20px!important}
+}
+</style>
 <style id="tradedesk-v9-execution-fields">
 /* Champs d'exécution : vraies cellules lisibles, sans traits qui traversent la grille */
 #modalBg.detail-mode .trade-detail-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:10px 12px!important}
