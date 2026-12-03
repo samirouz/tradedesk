@@ -2259,20 +2259,23 @@ function openTradeForm(t=null){
  ${select('bias','Biais du marché',['Haussier','Baissier','Neutre'],t?.bias||'Neutre')}
  ${select('market','État du marché',['Tendance','Range','Consolidation','Expansion','Retournement','Indécis'],t?.market||'Indécis')}
  ${select('timeframe','Timeframe',state.settings.timeframes,t?.timeframe||'M15')}
- <div class="form-section-title full">Exécution initiale</div>
- ${input('entry','Prix d’entrée',t?.initialEntry??t?.entry??'','number',{step:'any',required:true})}
- ${(t?.hasStop??!!(t?.stop||t?.currentStop))?`<div class="execution-toggle-card full"><label class="checkline"><input type="checkbox" name="hasStop" value="1" checked><span>J’utilise un Stop Loss sur cette position</span></label></div>`:`<div class="execution-toggle-card full"><label class="checkline"><input type="checkbox" name="hasStop" value="1"><span>J’utilise un Stop Loss sur cette position</span></label></div>`}
- <div id="tradeStopField">${input('stop','Stop Loss initial',t?.stop??t?.currentStop??'','number',{step:'any'})}</div>
- <div id="tradeRiskField" class="hidden">${input('riskUsd','Risque prévu ($)',t?.riskUsd??'','number',{step:'any',placeholder:'Ex. 200'})}<small class="muted">Nécessaire pour calculer le résultat en R sans Stop Loss.</small></div>
- ${input('target','Take Profit initial',t?.target??t?.currentTarget??'','number',{step:'any'})}
- ${input('qty','Contrats initiaux',t?.initialQty??t?.qty??'1','number',{step:'1',required:true})}
- ${!isEdit?`<div class="form-section-title full">Gestion de la position</div>
- <div class="execution-toggle-card full"><label class="checkline"><input type="checkbox" name="hasPartial" value="1"><span>J’ai pris un TP partiel</span></label></div>
- <div class="field" id="partialPriceField" hidden>${input('partialPrice','Prix du TP partiel','','number',{step:'any'})}</div><div class="field" id="partialQtyField" hidden>${input('partialQty','Contrats clôturés partiellement','','number',{step:'1'})}</div>
- <div class="execution-toggle-card full"><label class="checkline"><input type="checkbox" name="movedToBE" value="1"><span>J’ai déplacé mon Stop Loss au break-even</span></label></div>
- <div class="execution-toggle-card full"><label class="checkline"><input type="checkbox" name="earlyClose" value="1"><span>J’ai effectué une clôture anticipée</span></label></div>`:''}
- <div class="form-section-title full">Résultat du trade</div>${select('closeReason','Comment le trade s’est-il terminé ?',['TP atteint','SL touché','Sortie manuelle'],t?.closeReason||'TP atteint',true)}<div class="field full" id="tradeExitPriceField" hidden>${input('finalExitPrice','Prix de sortie réelle',t?.finalExitPrice??'','number',{step:'any'})}</div><p class="muted full" id="tradeExitHint">Le prix de sortie sera automatiquement repris du Take Profit.</p>
- <p class="muted full">${isEdit?'Les événements déjà enregistrés restent inchangés. Pour modifier la position en cours, utilise « Ajouter un événement ».':'Le risque et le rendement seront calculés automatiquement à partir du contrat.'}</p>
+ <div class="form-section-title full">Exécution</div><div class="execution-panel full">
+ <div class="execution-toggle-card"><label class="checkline"><input type="checkbox" name="hasStop" value="1" ${(t?.hasStop??!!(t?.stop||t?.currentStop))?'checked':''}><span>J’utilise un Stop Loss</span></label></div>
+ <div class="execution-grid">
+ <div class="execution-field-card">${input('entry','Entrée',t?.initialEntry??t?.entry??'','number',{step:'any',required:true})}</div>
+ <div class="execution-field-card ${(t?.hasStop??!!(t?.stop||t?.currentStop))?'':'hidden'}" id="tradeStopField">${input('stop','Stop Loss',t?.stop??t?.currentStop??'','number',{step:'any'})}</div>
+ <div class="execution-field-card ${(t?.hasStop??!!(t?.stop||t?.currentStop))?'hidden':''}" id="tradeRiskField">${input('riskUsd','Risque ($)',t?.riskUsd??'','number',{step:'any'})}</div>
+ <div class="execution-field-card">${input('target','Take Profit',t?.target??t?.currentTarget??'','number',{step:'any'})}</div>
+ <div class="execution-field-card">${input('qty','Contrats',t?.initialQty??t?.qty??'1','number',{step:'1',required:true})}</div></div>
+ <div class="execution-preview"><label>R/R potentiel</label><div class="auto-r-preview" id="tradeRRPreview">—</div></div></div>
+ ${!isEdit?`<div class="form-section-title full">Gestion de la position</div><div class="field full"><div class="exit-panel">
+ <label class="checkline"><input type="checkbox" name="hasPartial" value="1"> J’ai pris un TP partiel</label>
+ <div class="exit-subfields hidden" id="tradePartialFields" hidden>${input('partialPrice','Prix du TP partiel','','number',{step:'any'})}${input('partialQty','Contrats clôturés','','number',{step:'1'})}</div>
+ <label class="checkline"><input type="checkbox" name="movedToBE" value="1"> J’ai déplacé mon stop au Break-even</label>
+ </div></div>`:''}
+ <div class="form-section-title full">Résultat du trade</div>${select('closeReason','Sortie de la position',['TP atteint','SL touché','Sortie manuelle'],t?.closeReason||'TP atteint',true)}
+ <div class="field full ${t?.closeReason==='Sortie manuelle'?'':'hidden'}" id="tradeExitPriceField">${input('finalExitPrice','Prix de sortie',t?.finalExitPrice??'','number',{step:'any'})}</div>
+ <div class="execution-preview"><label>Résultat réalisé</label><div class="auto-r-preview" id="tradeResultPreview">—</div></div>
  <div class="form-section-title full">Compléments</div>
  ${textarea('notes','Note personnelle',t?.notes||'',true,'Une remarque personnelle…')}
  <div class="field full"><label>Confluences observées</label><details class="confluence-dropdown"><summary><span id="confluenceSummary">Sélectionner les confluences</span></summary><div class="confluence-picker">${(state.settings.confluences||[]).map(c=>`<label class="confluence-option"><input type="checkbox" name="confluences" value="${esc(c)}" ${(t?.confluences||[]).includes(c)?'checked':''}><span>${esc(c)}</span></label>`).join('')}</div></details></div>
@@ -2282,14 +2285,29 @@ function openTradeForm(t=null){
  </div>`;
  showModal(isEdit?'Modifier les informations du trade':'Nouvelle position',html,'trade',t?.id||null);
  const f=$('modalFields');
- const hasStop=f.querySelector('[name=hasStop]'),stopField=$('tradeStopField'),riskField=$('tradeRiskField');
- const syncStop=()=>{if(!hasStop)return;const enabled=hasStop.checked;stopField?.classList.toggle('hidden',!enabled);riskField?.classList.toggle('hidden',enabled);if(!enabled&&f.querySelector('[name=stop]'))f.querySelector('[name=stop]').value='';};
- hasStop?.addEventListener('change',syncStop);syncStop();
- const partialToggle=f.querySelector('[name=hasPartial]'),partialPriceField=$('partialPriceField'),partialQtyField=$('partialQtyField');
- const syncPartial=()=>{const on=!!partialToggle?.checked;if(partialPriceField)partialPriceField.hidden=!on;if(partialQtyField)partialQtyField.hidden=!on;};partialToggle?.addEventListener('change',syncPartial);syncPartial();
- const closeReason=f.querySelector('[name=closeReason]'),exitField=$('tradeExitPriceField'),exitHint=$('tradeExitHint');
- const syncExit=()=>{if(!closeReason)return;const manual=closeReason.value==='Sortie manuelle',sl=closeReason.value==='SL touché';if(exitField){exitField.hidden=!manual;exitField.style.display=manual?'grid':'none'}if(exitHint)exitHint.textContent=manual?'Renseigne le prix auquel tu as réellement clôturé la position.':sl?'Le prix de sortie sera automatiquement repris du Stop Loss.':'Le prix de sortie sera automatiquement repris du Take Profit.';};
- closeReason?.addEventListener('change',syncExit);const earlyCloseToggle=f.querySelector('[name=earlyClose]');earlyCloseToggle?.addEventListener('change',()=>{if(earlyCloseToggle.checked&&closeReason){closeReason.value='Sortie manuelle';syncExit()}});syncExit();
+ const num=n=>{const v=String(f.querySelector('[name='+n+']')?.value??'').trim().replace(',','.');return v===''?NaN:Number(v)};
+ const hasStop=f.querySelector('[name=hasStop]'),stopField=$('tradeStopField'),riskField=$('tradeRiskField'),riskInput=f.querySelector('[name=riskUsd]'),riskSelect=f.querySelector('[name=riskId]');
+ const profileRisk=()=>state.risks.find(x=>x.id===(riskSelect?.value||'')),syncRisk=()=>{if(hasStop?.checked||!riskInput)return;const p=Number(profileRisk()?.maxTrade||0),v=String(riskInput.value||'').trim(),auto=riskInput.dataset.autoValue||'';if((!v||v===auto)&&p>0){riskInput.value=String(p);riskInput.dataset.autoValue=String(p)}};
+ const display=(el,show,mode='grid')=>{if(!el)return;el.toggleAttribute('hidden',!show);el.classList.toggle('hidden',!show);el.style.setProperty('display',show?mode:'none','important')};
+ const syncStop=()=>{const enabled=!!hasStop?.checked;display(stopField,enabled);display(riskField,!enabled);if(!enabled)syncRisk()};
+ hasStop?.addEventListener('change',()=>{syncStop();calcTrade()});riskSelect?.addEventListener('change',()=>{syncRisk();calcTrade()});riskInput?.addEventListener('input',()=>{riskInput.dataset.autoValue='';calcTrade()});
+ const partialToggle=f.querySelector('[name=hasPartial]'),partialFields=$('tradePartialFields');
+ const syncPartial=()=>display(partialFields,!!partialToggle?.checked);partialToggle?.addEventListener('change',()=>{syncPartial();calcTrade()});syncPartial();
+ const closeReason=f.querySelector('[name=closeReason]'),exitField=$('tradeExitPriceField');
+ const syncExit=()=>display(exitField,closeReason?.value==='Sortie manuelle');
+ closeReason?.addEventListener('change',()=>{syncExit();calcTrade()});syncExit();
+ const entryInput=f.querySelector('[name=entry]'),beToggle=f.querySelector('[name=movedToBE]');
+ function calcTrade(){const e=num('entry'),sl=num('stop'),tp=num('target'),qty=num('qty'),partial=!!partialToggle?.checked,pq=num('partialQty'),pp=num('partialPrice'),beMoved=!!beToggle?.checked,out=closeReason?.value||'TP atteint',manual=num('finalExitPrice'),dir=f.querySelector('[name=direction]')?.value==='Short'?-1:1,inst=f.querySelector('[name=instrument]')?.value,spec=state.settings.instrumentSpecs?.[inst]||{},pv=Number(spec.pointValue)||({MGC:10,'MGC1!':10,MES:5,'MES1!':5,MNQ:2,'MNQ1!':2,ES:50,'ES1!':50,NQ:20,'NQ1!':20,CL:1000,'CL1!':1000}[inst]||0),risk=hasStop?.checked?Math.abs(e-sl)*pv*qty:num('riskUsd'),rr=$('tradeRRPreview'),res=$('tradeResultPreview');
+ let exit=out==='TP atteint'?tp:out==='SL touché'?(beMoved?e:sl):manual;
+ const validBase=Number.isFinite(e)&&e>0&&qty>0&&pv>0&&Number.isFinite(risk)&&risk>0;
+ if(rr)rr.textContent=validBase&&Number.isFinite(tp)?(Math.abs(tp-e)*pv*qty/risk).toFixed(2).replace('.',',')+' R':'—';
+ let valid=validBase&&Number.isFinite(exit)&&exit>0,pnl=0;
+ if(partial){valid=valid&&Number.isFinite(pp)&&pp>0&&Number.isFinite(pq)&&pq>0&&pq<qty;if(valid)pnl+=(pp-e)*dir*pq*pv}
+ if(valid)pnl+=(exit-e)*dir*(qty-(partial?pq:0))*pv;
+ const result=valid?pnl/risk:NaN;if(res)res.textContent=Number.isFinite(result)?(pnl>0?'+':'')+result.toFixed(2).replace('.',',')+' R':'—';
+ }
+ ['entry','stop','target','qty','direction','instrument','riskUsd','partialPrice','partialQty','finalExitPrice'].forEach(n=>f.querySelector('[name='+n+']')?.addEventListener('input',calcTrade));
+ ['direction','instrument'].forEach(n=>f.querySelector('[name='+n+']')?.addEventListener('change',calcTrade));beToggle?.addEventListener('change',calcTrade);syncStop();calcTrade();
  const refresh=()=>{const v=[...f.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);$('confluenceSummary').textContent=v.length?v.join(' · '):'Sélectionner les confluences'};
  f.querySelectorAll('[name=confluences]').forEach(x=>x.addEventListener('change',refresh));refresh();
  const refreshErr=()=>{const v=[...f.querySelectorAll('[name=errors]:checked')].map(x=>x.value);$('tradeErrorSummary').textContent=v.length?v.join(' · '):'Sélectionner les erreurs'};
