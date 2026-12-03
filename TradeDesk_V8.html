@@ -1724,6 +1724,56 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 #page-backtest .trade-stats .trade-metric-grid.compact-metrics .metric-mark{flex:none!important;width:9px!important;height:9px!important}
 #page-backtest .trade-stats .trade-metric-grid.compact-metrics .mini-win-ring{width:58px!important;height:58px!important;flex:none!important}
 @media(max-width:390px){#page-backtest .trade-stats .trade-metric-grid.compact-metrics>.trade-metric{min-height:96px!important;padding:11px 9px!important;gap:7px!important}#page-backtest .trade-stats .trade-metric-grid.compact-metrics .metric-value{font-size:21px!important}#page-backtest .trade-stats .trade-metric-grid.compact-metrics .mini-win-ring{width:50px!important;height:50px!important}}
+<style id="tradedesk-v9-trade-detail-cleanup">
+/* TradeDesk — fiches lisibles : une surface principale, sections sobres */
+#modalBg.detail-mode{padding:10px!important;align-items:center!important;justify-content:center!important}
+#modalBg.detail-mode .modal{width:min(760px,100%)!important;max-height:90dvh!important;height:auto!important;padding:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;background:#111c23!important;border:1px solid #30434d!important;border-radius:20px!important;box-shadow:0 24px 70px rgba(0,0,0,.42)!important;color:#edf4f3!important}
+#modalBg.detail-mode .modal-head{flex:none!important;margin:0!important;padding:17px 18px!important;background:#14212a!important;border:0!important;border-bottom:1px solid #293b45!important}
+#modalBg.detail-mode .modal-head h2{color:#edf4f3!important;font-size:17px!important}
+#modalBg.detail-mode #modalForm{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
+#modalBg.detail-mode #modalFields{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:0 18px 16px!important}
+#modalBg.detail-mode #modalForm>.form-actions{display:none!important}
+#modalBg.detail-mode .trade-detail{display:block!important;min-width:0!important;color:#eaf1f3!important;background:transparent!important}
+#modalBg.detail-mode .trade-detail-hero{padding:20px 0 17px!important}
+#modalBg.detail-mode .trade-detail-date{color:#9aaab4!important;font-size:12px!important;letter-spacing:.035em!important}
+#modalBg.detail-mode .trade-detail-instrument{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:10px!important;margin-top:8px!important}
+#modalBg.detail-mode .trade-detail-instrument h2{color:#f2f6f8!important;font-size:29px!important;line-height:1.15!important}
+#modalBg.detail-mode .trade-detail-subline{color:#a1b0b9!important;font-size:13px!important}
+#modalBg.detail-mode .trade-detail-results{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;margin-top:17px!important;padding:14px 15px!important;background:#172630!important;border:1px solid #30434d!important;border-radius:15px!important;box-shadow:none!important}
+#modalBg.detail-mode .trade-detail-results>div{min-width:0!important;display:grid!important;gap:5px!important;padding:0!important}
+#modalBg.detail-mode .trade-detail-results>div+div{border-left:1px solid #40515a!important;padding-left:14px!important;margin-left:12px!important}
+#modalBg.detail-mode .trade-detail-results span{color:#9aabb4!important;font-size:11px!important}
+#modalBg.detail-mode .trade-detail-results strong{font-size:23px!important;color:#70cbbb!important;overflow-wrap:anywhere!important}
+#modalBg.detail-mode .trade-detail-results.negative strong{color:#ff858b!important}
+#modalBg.detail-mode .trade-detail-results.neutral strong{color:#c3d0d5!important}
+#modalBg.detail-mode .trade-detail-section{margin:0!important;padding:17px 0!important;border:0!important;border-top:1px solid #2a3d47!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+#modalBg.detail-mode .trade-detail-section h3,#modalBg.detail-mode .trade-detail-section-head h3{margin:0!important;color:#edf4f6!important;font-size:14px!important;font-weight:720!important}
+#modalBg.detail-mode .trade-detail-section-head{margin:0 0 12px!important}
+#modalBg.detail-mode .trade-detail-section-head>span{color:#98aab4!important}
+#modalBg.detail-mode .trade-detail-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 18px!important}
+#modalBg.detail-mode .trade-detail-data{display:block!important;min-width:0!important;padding:11px 0!important;background:transparent!important;border:0!important;border-bottom:1px solid #263943!important;border-radius:0!important;box-shadow:none!important}
+#modalBg.detail-mode .trade-detail-data span{display:block!important;margin:0 0 5px!important;color:#9aabb4!important;font-size:11px!important}
+#modalBg.detail-mode .trade-detail-data strong{display:block!important;color:#edf4f6!important;font-size:14px!important;font-weight:650!important;overflow-wrap:anywhere!important}
+#modalBg.detail-mode .trade-detail-list{color:#c2cdd2!important;font-size:13px!important;line-height:1.65!important;gap:6px!important}
+#modalBg.detail-mode .trade-detail-section p{color:#c2cdd2!important;font-size:13px!important}
+#modalBg.detail-mode .trade-detail-gallery{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+#modalBg.detail-mode .trade-detail-thumb{aspect-ratio:4/5!important;min-width:0!important;background:#0d171e!important;border:1px solid #30434d!important;border-radius:12px!important;box-shadow:none!important}
+#modalBg.detail-mode .trade-detail-thumb img{width:100%!important;height:100%!important;object-fit:contain!important}
+#modalBg.detail-mode .trade-detail-link{color:#70cbbb!important}
+#modalBg.detail-mode .trade-detail-history{padding:14px 0!important;border-top:1px solid #2a3d47!important;color:#aab8bf!important}
+#modalBg.detail-mode .trade-detail-history summary{color:#aab8bf!important;font-size:12px!important}
+#modalBg.detail-mode .trade-audit-row{border-bottom:1px solid #263943!important}
+#modalBg.detail-mode .trade-audit-row b{color:#dce6ea!important}
+#modalBg.detail-mode .trade-detail-muted{color:#9aabb4!important}
+#modalBg.detail-mode .trade-detail-actions{display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;gap:8px!important;margin-top:12px!important;padding:15px 0 2px!important;border-top:1px solid #2a3d47!important}
+#modalBg.detail-mode .trade-detail-actions .btn{min-height:44px!important;box-shadow:none!important}
+#modalBg.detail-mode .trade-detail-actions .btn.primary{background:#70cbbb!important;color:#08201f!important}
+#modalBg.detail-mode .trade-detail-actions .btn:not(.primary){background:#1b2a33!important;color:#eaf1f3!important;border:1px solid #3a515c!important}
+#tdLightbox{z-index:10050!important;background:rgba(3,8,12,.97)!important;backdrop-filter:blur(8px)!important}
+#tdLightbox img{max-width:min(100%,1000px)!important;max-height:calc(100dvh - 110px)!important;object-fit:contain!important}
+#tdLightboxClose{z-index:2!important}
+@media(max-width:520px){#modalBg.detail-mode{padding:8px!important}#modalBg.detail-mode .modal{max-height:88dvh!important;border-radius:18px!important}#modalBg.detail-mode .modal-head{padding:15px 16px!important}#modalBg.detail-mode #modalFields{padding:0 16px 14px!important}#modalBg.detail-mode .trade-detail-hero{padding:17px 0 15px!important}#modalBg.detail-mode .trade-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 13px!important}#modalBg.detail-mode .trade-detail-results{padding:12px!important}#modalBg.detail-mode .trade-detail-results strong{font-size:20px!important}#modalBg.detail-mode .trade-detail-actions{justify-content:stretch!important}#modalBg.detail-mode .trade-detail-actions .btn{flex:1 1 auto!important}}
+</style>
 </style>
 </head>
 <body><div id="tdBoot"><div><span></span>TRADEDESK</div></div><div id="tdLightbox" role="dialog" aria-modal="true" aria-label="Capture du trade"><button id="tdLightboxClose" type="button" aria-label="Fermer">×</button><img id="tdLightboxImage" alt="Capture du trade"><div id="tdLightboxCaption"></div></div>
@@ -1942,8 +1992,23 @@ function textarea(name,label,value='',full=true,placeholder=''){return field(lab
 if('scrollRestoration' in history)history.scrollRestoration='auto';history.replaceState({tdPage:currentPage},'',location.href);document.body.classList.add('home-active');
 function closeMobileNav(){document.body.classList.remove('nav-open');$('sidebar').classList.remove('open');$('sidebarBackdrop').classList.remove('open');$('mobileMenu').setAttribute('aria-expanded','false')}
 function toggleMobileNav(){const open=!$('sidebar').classList.contains('open');$('sidebar').classList.toggle('open',open);$('sidebarBackdrop').classList.toggle('open',open);document.body.classList.toggle('nav-open',open);$('mobileMenu').setAttribute('aria-expanded',String(open))}
-function nav(page,fromHistory=false){if(!page||page===currentPage)return;if(!fromHistory)history.pushState({tdPage:page},'',location.href);currentPage=page;document.body.classList.toggle('home-active',page==='home');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('#sidebar [data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('masthead').style.display=page==='home'?'flex':'none';$('globalHomeBtn').hidden=page==='home';closeMobileNav();window.scrollTo(0,0);if(page==='home')renderHome();if(page==='econ')renderEconomicFull();if(page==='trading')renderTrading();if(page==='trade-log')renderTradeLog();if(page==='backtest')renderBacktest();if(page==='backtest-log')renderBacktestLog();if(page==='analytics')renderAnalytics();if(page==='calendar')renderCalendar();if(page==='settings'){showSettingsIndex();renderSettings()}}
-window.addEventListener('popstate',()=>{window.location.reload()});document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));$('mobileMenu').onclick=toggleMobileNav;$('sidebarBackdrop').onclick=closeMobileNav;$('globalHomeBtn').onclick=()=>nav('home');$('globalHomeBtn').hidden=true;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMobileNav()});$('modalClose').onclick=closeModal;$('modalCancel').onclick=closeModal;$('modalBg').addEventListener('click',e=>{if(e.target===$('modalBg'))closeModal()});
+function nav(page,fromHistory=false){
+ if(!page||!$('page-'+page))return;
+ if(page===currentPage&&!$('modalBg').classList.contains('open'))return;
+ if($('modalBg').classList.contains('open')){closeModal();if($('modalBg').classList.contains('open'))return}
+ closeTradeLightbox();closeMobileNav();
+ if(!fromHistory)history.pushState({tdPage:page},'',location.href);
+ currentPage=page;
+ document.body.classList.toggle('home-active',page==='home');
+ document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));
+ document.querySelectorAll('#sidebar [data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
+ $('masthead').style.display=page==='home'?'flex':'none';
+ $('globalHomeBtn').hidden=page==='home';
+ document.body.classList.remove('modal-open','nav-open');
+ window.scrollTo({top:0,left:0,behavior:'instant'});
+ if(page==='home')renderHome();if(page==='econ')renderEconomicFull();if(page==='trading')renderTrading();if(page==='trade-log')renderTradeLog();if(page==='backtest')renderBacktest();if(page==='backtest-log')renderBacktestLog();if(page==='analytics')renderAnalytics();if(page==='calendar')renderCalendar();if(page==='settings'){showSettingsIndex();renderSettings()}
+}
+window.addEventListener('popstate',event=>{const target=event.state?.tdPage||'home';nav(target,true)});document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));$('mobileMenu').onclick=toggleMobileNav;$('sidebarBackdrop').onclick=closeMobileNav;$('globalHomeBtn').onclick=()=>nav('home');$('globalHomeBtn').hidden=true;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMobileNav()});$('modalClose').onclick=closeModal;$('modalCancel').onclick=closeModal;$('modalBg').addEventListener('click',e=>{if(e.target===$('modalBg'))closeModal()});
 function partsAt(date,zone){const p=new Intl.DateTimeFormat('en-GB',{timeZone:zone,weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(date);return Object.fromEntries(p.filter(x=>x.type!=='literal').map(x=>[x.type,x.value]))}
 function timeAt(zone){return new Intl.DateTimeFormat('fr-FR',{timeZone:zone,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date())}
 function isSessionOpen(now,zone,start,end){const p=partsAt(now,zone),h=+p.hour,d=new Date(Date.UTC(+p.year,+p.month-1,+p.day)).getUTCDay();return d>=1&&d<=5&&(h>start||h===start)&&(h<end)}
@@ -2344,7 +2409,7 @@ function bindOppActions(){
   $('modalFields').querySelector('#deleteOpp').onclick=()=>{if(confirm('Supprimer cette position de backtest ?')){state.opportunities=state.opportunities.filter(x=>x.id!==o.id);save();closeModal();renderBacktest()}};
   $('modalFields').querySelector('#editOpp').onclick=()=>openOpportunityForm('',o);
   $('modalFields').querySelector('#copyOppToTrade').onclick=()=>{if(!confirm('Créer une nouvelle fiche Trading préremplie avec les informations de ce backtest ? Le backtest original sera conservé.'))return;const copy={...o,id:null,date:today(),time:new Date().toTimeString().slice(0,5),status:'Ouvert',pnl:'',resultR:'',riskUsd:'',closePrice:'',hasPartial:false,earlyClose:false,movedToBE:false,partialPrice:'',partialQty:'',earlyExitPrice:'',bePrice:'',images:o.images||[],chartUrl:o.chartUrl||'',confluences:o.confluences||[]};closeModal(true);openTradeForm(copy)};
-  $('modalFields').querySelectorAll('[data-opp-image]').forEach(btn=>btn.onclick=()=>{const im=o.images?.[Number(btn.dataset.oppImage)];if(im?.data){const w=window.open();if(w){w.document.write(`<title>${esc(im.name||'Capture')}</title><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#171a17;display:grid;place-items:center;min-height:100vh"><img src="${im.data}" style="max-width:100%;max-height:100vh;object-fit:contain"></body>`);w.document.close()}}});
+  $('modalFields').querySelectorAll('[data-opp-image]').forEach(btn=>btn.onclick=()=>{const im=o.images?.[Number(btn.dataset.oppImage)];if(im?.data){$('tdLightboxImage').src=im.data;$('tdLightboxCaption').textContent=im.name||'Capture du backtest';$('tdLightbox').classList.add('open');document.body.style.overflow='hidden'}});
  });
 }
 $('newOpportunity').onclick=()=>openOpportunityForm();$('exportBT').onclick=openBacktestExport;
