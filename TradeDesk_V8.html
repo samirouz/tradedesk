@@ -2005,7 +2005,7 @@ function nav(page,fromHistory=false){
  $('masthead').style.display=page==='home'?'flex':'none';
  $('globalHomeBtn').hidden=page==='home';
  document.body.classList.remove('modal-open','nav-open');
- window.scrollTo({top:0,left:0,behavior:'instant'});
+ window.scrollTo(0,0);
  if(page==='home')renderHome();if(page==='econ')renderEconomicFull();if(page==='trading')renderTrading();if(page==='trade-log')renderTradeLog();if(page==='backtest')renderBacktest();if(page==='backtest-log')renderBacktestLog();if(page==='analytics')renderAnalytics();if(page==='calendar')renderCalendar();if(page==='settings'){showSettingsIndex();renderSettings()}
 }
 window.addEventListener('popstate',event=>{const target=event.state?.tdPage||'home';nav(target,true)});document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));$('mobileMenu').onclick=toggleMobileNav;$('sidebarBackdrop').onclick=closeMobileNav;$('globalHomeBtn').onclick=()=>nav('home');$('globalHomeBtn').hidden=true;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMobileNav()});$('modalClose').onclick=closeModal;$('modalCancel').onclick=closeModal;$('modalBg').addEventListener('click',e=>{if(e.target===$('modalBg'))closeModal()});
