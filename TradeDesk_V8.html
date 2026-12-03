@@ -319,6 +319,10 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 #page-backtest .trade-metric{min-height:104px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:9px;position:relative}
 #page-backtest .trade-metric:nth-child(odd){border-right:1px solid var(--line)}
 #page-backtest .trade-metric:nth-child(-n+2){border-bottom:1px solid var(--line)}
+#page-backtest .trade-metric:nth-child(3){grid-column:1/-1;border-right:0;border-top:0}
+#page-backtest-log .trade-log-table{min-width:2100px}
+#page-backtest-log .trade-log-table tbody tr{cursor:pointer}
+#page-backtest-log .trade-log-table tbody tr:hover{background:rgba(117,205,185,.08)}
 #page-backtest .metric-copy{display:grid;gap:5px;min-width:0}
 #page-backtest .trade-metric-label{font-size:12px;color:var(--muted);font-weight:650}
 #page-backtest .metric-value{font-size:25px;font-weight:760;letter-spacing:-.8px}
@@ -1580,14 +1584,21 @@ body.modal-open{overflow:hidden;position:fixed;width:100%;overscroll-behavior:no
   <input id="btSearch" type="search" placeholder="Rechercher…" aria-label="Rechercher dans les backtests">
  </div>
  <div class="trade-metrics bt-metrics">
-  remove duplicate Backtest position KPI<article class="trade-metric metric-win"><div class="mini-win-ring" id="btWinRing"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="ring-track" cx="24" cy="24" r="20"/><circle class="ring-progress" cx="24" cy="24" r="20"/></svg><strong id="btWinrate">—</strong></div><div class="metric-copy"><span class="trade-metric-label">Winrate</span><small>Taux de réussite</small></div></article>
+  <article class="trade-metric metric-win"><div class="mini-win-ring" id="btWinRing"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="ring-track" cx="24" cy="24" r="20"/><circle class="ring-progress" cx="24" cy="24" r="20"/></svg><strong id="btWinrate">—</strong></div><div class="metric-copy"><span class="trade-metric-label">Winrate</span><small>Taux de réussite</small></div></article>
   <article class="trade-metric"><div class="metric-copy"><span class="trade-metric-label">Profit Factor</span><strong class="metric-value" id="btPF">—</strong><small>Gains / pertes</small></div><span class="metric-mark" id="btPFMark"></span></article>
   <article class="trade-metric"><div class="metric-copy"><span class="trade-metric-label">Expectancy</span><strong class="metric-value" id="btExpectancy">—</strong><small>R moyen par position</small></div><span class="metric-mark" id="btExpMark"></span></article>
  </div>
- <div class="trade-history-head"><h2>Historique</h2></div><div class="trade-log-toolbar bt-log-toolbar"><select id="btMonthSelect" aria-label="Filtrer les backtests par mois"><option value="all">Tous</option></select><button class="btn primary" id="exportBT">Exporter</button></div>
+ <div class="trade-history-head"><h2>Historique</h2><button class="btn small" id="openBacktestLog">Vue tableau ↗</button></div><div class="trade-log-toolbar bt-log-toolbar"><select id="btMonthSelect" aria-label="Filtrer les backtests par mois"><option value="all">Tous</option></select><button class="btn primary" id="exportBT">Exporter</button></div>
  <div id="opportunityTable" class="trade-cards"><div class="empty">Aucune position testée.</div></div>
 </section>
 
+
+<section class="page" id="page-backtest-log">
+ <div class="trade-page-head"><div><h1>Journal de backtesting</h1><p class="muted">Toutes les données de tes positions testées, organisées par mois.</p></div><button class="btn" id="backToBacktest">← Backtest</button></div>
+ <div class="trade-log-toolbar"><select id="btLogMonthSelect" aria-label="Filtrer le journal de backtesting par mois"><option value="all">Tous les mois</option></select><button class="btn primary" id="exportBacktestLog">Exporter</button></div>
+ <div class="trade-log-meta" id="btLogMeta"></div>
+ <div class="trade-log-table-wrap"><table class="trade-log-table"><thead><tr><th>Date</th><th>Heure</th><th>Instrument</th><th>Sens</th><th>Session</th><th>Profil de risque</th><th>Biais</th><th>État du marché</th><th>Timeframe</th><th>Stop utilisé</th><th>Entrée</th><th>Stop Loss</th><th>Risque ($)</th><th>Take Profit</th><th>Contrats</th><th>TP partiel</th><th>Prix TP partiel</th><th>Quantité clôturée</th><th>Clôture anticipée</th><th>Sortie anticipée</th><th>Break-even</th><th>Prix break-even</th><th>Sortie simulée</th><th>Prix sortie manuelle</th><th>Résultat (R)</th><th>Erreurs</th><th>Confluences</th><th>Raisonnement</th><th>Captures</th><th>Graphique</th></tr></thead><tbody id="btLogBody"></tbody></table></div>
+</section>
 
 <section class="page" id="page-analytics">
  <div class="page-head"><div><div class="eyebrow">LABORATOIRE DE STRATÉGIES</div><h1>Analytics</h1></div></div>
@@ -1720,7 +1731,7 @@ function textarea(name,label,value='',full=true,placeholder=''){return field(lab
 if('scrollRestoration' in history)history.scrollRestoration='auto';history.replaceState({tdPage:currentPage},'',location.href);document.body.classList.add('home-active');
 function closeMobileNav(){document.body.classList.remove('nav-open');$('sidebar').classList.remove('open');$('sidebarBackdrop').classList.remove('open');$('mobileMenu').setAttribute('aria-expanded','false')}
 function toggleMobileNav(){const open=!$('sidebar').classList.contains('open');$('sidebar').classList.toggle('open',open);$('sidebarBackdrop').classList.toggle('open',open);document.body.classList.toggle('nav-open',open);$('mobileMenu').setAttribute('aria-expanded',String(open))}
-function nav(page,fromHistory=false){if(!page||page===currentPage)return;if(!fromHistory)history.pushState({tdPage:page},'',location.href);currentPage=page;document.body.classList.toggle('home-active',page==='home');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('#sidebar [data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('masthead').style.display=page==='home'?'flex':'none';$('globalHomeBtn').hidden=page==='home';closeMobileNav();window.scrollTo(0,0);if(page==='home')renderHome();if(page==='econ')renderEconomicFull();if(page==='trading')renderTrading();if(page==='trade-log')renderTradeLog();if(page==='backtest')renderBacktest();if(page==='analytics')renderAnalytics();if(page==='calendar')renderCalendar();if(page==='settings'){showSettingsIndex();renderSettings()}}
+function nav(page,fromHistory=false){if(!page||page===currentPage)return;if(!fromHistory)history.pushState({tdPage:page},'',location.href);currentPage=page;document.body.classList.toggle('home-active',page==='home');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('#sidebar [data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('masthead').style.display=page==='home'?'flex':'none';$('globalHomeBtn').hidden=page==='home';closeMobileNav();window.scrollTo(0,0);if(page==='home')renderHome();if(page==='econ')renderEconomicFull();if(page==='trading')renderTrading();if(page==='trade-log')renderTradeLog();if(page==='backtest')renderBacktest();if(page==='backtest-log')renderBacktestLog();if(page==='analytics')renderAnalytics();if(page==='calendar')renderCalendar();if(page==='settings'){showSettingsIndex();renderSettings()}}
 window.addEventListener('popstate',()=>{window.location.reload()});document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));$('mobileMenu').onclick=toggleMobileNav;$('sidebarBackdrop').onclick=closeMobileNav;$('globalHomeBtn').onclick=()=>nav('home');$('globalHomeBtn').hidden=true;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMobileNav()});$('modalClose').onclick=closeModal;$('modalCancel').onclick=closeModal;$('modalBg').addEventListener('click',e=>{if(e.target===$('modalBg'))closeModal()});
 function partsAt(date,zone){const p=new Intl.DateTimeFormat('en-GB',{timeZone:zone,weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(date);return Object.fromEntries(p.filter(x=>x.type!=='literal').map(x=>[x.type,x.value]))}
 function timeAt(zone){return new Intl.DateTimeFormat('fr-FR',{timeZone:zone,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date())}
@@ -2063,6 +2074,21 @@ function runTradeExport(form){
  closeModal();exportCSV(rows,`journal-trading-${suffix}.csv`);
 }
 $('tradeExport').onclick=openTradeExport;
+function renderBacktestLog(){
+ const months=[...new Set(state.opportunities.filter(o=>o.status!=='refused').map(o=>(o.date||'').slice(0,7)).filter(x=>/^\\d{4}-\\d{2}$/.test(x)))].sort().reverse();
+ if(selectedBacktestMonth!=='all'&&!months.includes(selectedBacktestMonth))selectedBacktestMonth='all';
+ const label=m=>{const [y,mo]=m.split('-').map(Number);return new Date(y,mo-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
+ const select=$('btLogMonthSelect');if(select){select.innerHTML='<option value="all">Tous les mois</option>'+months.map(m=>'<option value="'+m+'">'+esc(label(m))+'</option>').join('');select.value=selectedBacktestMonth}
+ const rows=state.opportunities.filter(o=>o.status!=='refused'&&(selectedBacktestMonth==='all'||(o.date||'').startsWith(selectedBacktestMonth))).slice().sort((a,b)=>((b.date||'')+' '+(b.time||'')).localeCompare((a.date||'')+' '+(a.time||'')));
+ $('btLogMeta').textContent=rows.length+' backtest'+(rows.length>1?'s':'')+' · '+(selectedBacktestMonth==='all'?'Tout l’historique':label(selectedBacktestMonth));
+ const val=v=>v===undefined||v===null||v===''?'—':esc(String(v));
+ const price=v=>v===undefined||v===null||v===''?'—':esc(fmt(v,2));
+ const riskName=id=>state.risks.find(r=>r.id===id)?.name||'—';
+ $('btLogBody').innerHTML=rows.map(o=>{const errors=Array.isArray(o.errors)?o.errors:(o.error&&o.error!=='Aucune'?[o.error]:[]),partial=o.hasPartial?price(o.partialPrice)+' × '+val(o.partialQty):'—',be=o.movedToBE?'Oui':'Non',exit=o.btOutcome||'TP atteint';return '<tr data-bt-log="'+esc(o.id)+'"><td>'+val(o.date)+'</td><td>'+val(o.time)+'</td><td>'+val(o.instrument)+'</td><td>'+val(o.direction)+'</td><td>'+val(o.session)+'</td><td>'+esc(riskName(o.riskId))+'</td><td>'+val(o.bias)+'</td><td>'+val(o.market)+'</td><td>'+val(o.timeframe)+'</td><td>'+(o.hasStop?'Oui':'Non')+'</td><td>'+price(o.entry)+'</td><td>'+price(o.stop)+'</td><td>'+price(o.riskUsd)+'</td><td>'+price(o.target)+'</td><td>'+val(o.qty)+'</td><td>'+(o.hasPartial?'Oui':'Non')+'</td><td>'+price(o.partialPrice)+'</td><td>'+val(o.partialQty)+'</td><td>'+(o.earlyClose?'Oui':'Non')+'</td><td>'+price(o.earlyExitPrice)+'</td><td>'+be+'</td><td>'+price(o.bePrice)+'</td><td>'+esc(exit)+'</td><td>'+price(o.btExitPrice)+'</td><td class="'+(Number(o.resultR)>0?'positive':Number(o.resultR)<0?'negative':'')+'">'+(o.resultR===''||o.resultR==null?'—':(Number(o.resultR)>0?'+':'')+fmt(o.resultR,2)+'R')+'</td><td>'+(errors.length?esc(errors.join(', ')):'—')+'</td><td>'+(o.confluences||[]).length?esc(o.confluences.join(', ')):'—'+'</td><td class="trade-log-notes">'+val(o.reason)+'</td><td>'+((o.images||[]).length)+'</td><td>'+(o.chartUrl?'<a href="'+esc(o.chartUrl)+'" target="_blank" rel="noopener">Ouvrir ↗</a>':'—')+'</td></tr>'}).join('')||'<tr><td colspan="30" class="trade-log-empty">Aucun backtest pour ce mois.</td></tr>';
+ $('btLogBody').querySelectorAll('[data-bt-log]').forEach(row=>row.onclick=()=>{const o=state.opportunities.find(x=>x.id===row.dataset.btLog);if(o)openOpportunityForm('',o)});
+ $('btLogBody').querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>e.stopPropagation()));
+}
+$('openBacktestLog').onclick=()=>nav('backtest-log');$('backToBacktest').onclick=()=>nav('backtest');$('exportBacktestLog').onclick=openBacktestExport;
 function renderBacktest(){
  const all=state.opportunities.filter(o=>o.status!=='refused');
  const months=[...new Set(all.map(o=>(o.date||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort().reverse();const monthEl=$('btMonthSelect');if(monthEl){if(monthEl.value!=='all'&&!months.includes(monthEl.value))monthEl.value='all';monthEl.innerHTML='<option value="all">Tous</option>'+months.map(m=>{const [y,n]=m.split('-');return `<option value="${m}">${esc(new Date(Number(y),Number(n)-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}))}</option>`}).join('');monthEl.value=selectedBacktestMonth}
@@ -2078,7 +2104,7 @@ function renderBacktest(){
  const current=today().slice(0,7);$('opportunityTable').innerHTML=rows.length?`<div class="trade-month-list">${[...groups.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([k,v])=>{const st=stats(v),sum=v.reduce((a,x)=>a+Number(x.resultR||0),0),cls=sum>0?'positive':sum<0?'negative':'',open=k===current||(!groups.has(current)&&k===[...groups.keys()].sort().reverse()[0]);return `<details class="trade-month" ${open?'open':''}><summary><span class="trade-month-name">${esc(label(k))}</span><span class="trade-month-meta"><span>${v.length} position${v.length>1?'s':''}</span><span>${st.win===null?'—':fmt(st.win,0)+'%'} WR</span><strong class="${cls}">${sum>0?'+':''}${fmt(sum,2)}R</strong></span></summary><div class="trade-month-content">${v.map(card).join('')}</div></details>`}).join('')}</div>`:'<div class="empty">Aucune position ne correspond à ces filtres.</div>';
  bindOppActions();
 }
-let selectedBacktestMonth='all';$('btMonthSelect')?.addEventListener('change',e=>{selectedBacktestMonth=e.target.value;renderBacktest()});['btPeriod','btInstrumentFilter','btSessionFilter','btSearch'].forEach(id=>$(id)?.addEventListener('input',renderBacktest));
+let selectedBacktestMonth='all';$('btMonthSelect')?.addEventListener('change',e=>{selectedBacktestMonth=e.target.value;renderBacktest()});$('btLogMonthSelect')?.addEventListener('change',e=>{selectedBacktestMonth=e.target.value;renderBacktestLog()});['btPeriod','btInstrumentFilter','btSessionFilter','btSearch'].forEach(id=>$(id)?.addEventListener('input',renderBacktest));
 function bindOppActions(){
  $('opportunityTable').querySelectorAll('[data-view-opp]').forEach(b=>b.onclick=()=>{
   const o=state.opportunities.find(x=>x.id===b.dataset.viewOpp);if(!o)return;
@@ -2162,7 +2188,7 @@ function openOpportunityForm(campaignId='',o=null,quick=false){
  const manualBox=$('btManualExitField'),syncManual=()=>display(manualBox,outcome?.value==='Sortie manuelle','block');
  stopToggle?.addEventListener('change',()=>{syncStop();calc()});riskSelect?.addEventListener('change',()=>{syncRisk();calc()});riskInput?.addEventListener('input',()=>{riskInput.dataset.autoValue='';calc()});
  toggle('hasPartial','btPartialFields');toggle('earlyClose','btEarlyFields');toggle('movedToBE','btBEFields');
- const entry=f.querySelector('[name=entry]'),be=f.querySelector('[name=bePrice]'),beToggle=f.querySelector('[name=movedToBE]'),syncBE=()=>{if(be&&beToggle?.checked)be.value=entry?.value||''};entry?.addEventListener('input',syncBE);
+ const entry=f.querySelector('[name=entry]'),be=f.querySelector('[name=bePrice]'),beToggle=f.querySelector('[name=movedToBE]'),syncBE=()=>{if(be&&beToggle?.checked)be.value=entry?.value||''};entry?.addEventListener('input',syncBE);beToggle?.addEventListener('change',()=>{syncBE();calc()});syncBE();
  outcome?.addEventListener('change',()=>{syncManual();calc()});syncManual();
  function calc(){const e=num('entry'),sl=num('stop'),tp=num('target'),qty=num('qty'),partial=!!f.querySelector('[name=hasPartial]')?.checked,pq=num('partialQty'),pp=num('partialPrice'),early=!!f.querySelector('[name=earlyClose]')?.checked,ep=num('earlyExitPrice'),beMoved=!!beToggle?.checked,bep=num('bePrice'),out=outcome?.value||'TP atteint',manual=num('btExitPrice'),dir=f.querySelector('[name=direction]')?.value==='Short'?-1:1,inst=f.querySelector('[name=instrument]')?.value,spec=state.settings.instrumentSpecs?.[inst]||{},pv=Number(spec.pointValue)||({MGC:10,'MGC1!':10,MES:5,'MES1!':5,MNQ:2,'MNQ1!':2,ES:50,'ES1!':50,NQ:20,'NQ1!':20,CL:1000,'CL1!':1000}[inst]||0),hasSL=!!stopToggle?.checked,risk=hasSL?Math.abs(e-sl)*pv*qty:num('riskUsd'),reward=Math.abs(tp-e)*pv*qty,rr=$('btRRPreview'),res=$('btResultPreview'),hidden=f.querySelector('[name=resultR]');
  if(rr)rr.textContent=Number.isFinite(e)&&Number.isFinite(tp)&&qty>0&&risk>0&&pv>0?(reward/risk).toFixed(2).replace('.',',')+' R potentiel':'Renseigne entrée, risque et TP.';
