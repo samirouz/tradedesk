@@ -2021,7 +2021,7 @@ function renderTradeLog(){
  const months=[...new Set(state.trades.map(t=>(t.date||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort().reverse();
  if(selectedTradeLogMonth!=='all'&&!months.includes(selectedTradeLogMonth))selectedTradeLogMonth='all';
  const label=m=>{const [y,mo]=m.split('-').map(Number);return new Date(y,mo-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
- const monthSelect=$('tradeLogMonthSelect');if(monthSelect){monthSelect.innerHTML='<option value="all">Tous les mois</option>'+months.map(m=>`<option value="${m}">${esc(label(m))}</option>`).join('');monthSelect.value=selectedTradeLogMonth}
+ const monthSelect=$('tradeLogMonthSelect');if(monthSelect){monthSelect.innerHTML='<option value="all">Tous</option>'+months.map(m=>`<option value="${m}">${esc(label(m))}</option>`).join('');monthSelect.value=selectedTradeLogMonth}
  const rows=getTradeLogRows();
  $('tradeLogMeta').textContent=rows.length+` trade${rows.length>1?'s':''} · `+(selectedTradeLogMonth==='all'?'Tout l’historique':label(selectedTradeLogMonth));
  const val=v=>v===undefined||v===null||v===''?'—':esc(String(v));const price=v=>v===undefined||v===null||v===''?'—':esc(fmt(v,2));const riskName=id=>state.risks.find(r=>r.id===id)?.name||'—';
