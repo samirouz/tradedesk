@@ -2005,6 +2005,30 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
  #modalBg.open .trade-detail-actions{position:static!important;pointer-events:auto!important}
 }
 </style>
+<style id="tradedesk-detail-sheet-height-restore">
+/* Preserve the compact detail sheet while keeping the iOS visual-viewport sizing */
+@media(max-width:700px){
+ #modalBg.open.detail-mode{
+  align-items:center!important;justify-content:center!important;
+  padding:12px 10px!important;
+ }
+ #modalBg.open.detail-mode>.modal{
+  width:100%!important;
+  height:min(84dvh,calc(var(--td-modal-vh,100dvh) - 24px))!important;
+  max-height:calc(var(--td-modal-vh,100dvh) - 24px)!important;
+  min-height:0!important;
+ }
+ #modalBg.open.detail-mode #modalForm{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+  height:0!important;min-height:0!important;overflow:hidden!important;
+ }
+ #modalBg.open.detail-mode #modalFields{
+  display:block!important;flex:1 1 0!important;height:0!important;min-height:0!important;
+  max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
+ }
+}
+</style>
 </head>
 <body><div id="tdBoot"><div><span></span>TRADEDESK</div></div><div id="tdLightbox" role="dialog" aria-modal="true" aria-label="Capture du trade"><button id="tdLightboxClose" type="button" aria-label="Fermer">×</button><img id="tdLightboxImage" alt="Capture du trade"><div id="tdLightboxCaption"></div></div>
 <div class="app">
