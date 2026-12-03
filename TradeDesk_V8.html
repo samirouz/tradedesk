@@ -303,6 +303,10 @@ body.privacy-on #page-trading .trade-ring-value,body.privacy-on #page-trading .t
 #page-backtest-log .trade-log-toolbar .btn{flex:0 0 auto;white-space:nowrap;min-width:0}
 #page-backtest-log .trade-log-meta{font-size:11px;color:var(--muted);margin:4px 0 10px}
 @media(max-width:520px){
+ #page-backtest-log .trade-page-head>div{display:block;width:100%;min-width:0;max-width:calc(100vw - 170px)!important;flex:0 1 auto}
+ #page-backtest-log .trade-page-head h1{display:block!important;width:100%!important;max-width:100%!important;font-size:25px!important;line-height:1.12!important;letter-spacing:-.7px!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important}
+}
+@media(max-width:520px){
  #page-trade-log .trade-page-head,#page-backtest-log .trade-page-head{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;min-width:0}
  #page-trade-log .trade-page-head>div,#page-backtest-log .trade-page-head>div{width:100%;min-width:0}
  #page-trade-log .trade-page-head h1,#page-backtest-log .trade-page-head h1{font-size:clamp(25px,7vw,32px);line-height:1.12;letter-spacing:-.8px;max-width:100%;overflow-wrap:anywhere}
