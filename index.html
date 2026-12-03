@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="TradeDesk" />
-  <title>TradeDesk V2 — Calculateur MGC & MES</title>
+  <title>TradeDesk — Calculateur Futures</title>
   <style>
     :root{
       --bg:#080a0d; --panel:#11161c; --panel2:#171d25; --line:#28323e;
@@ -150,7 +150,7 @@
 <main class="app">
   <div class="brand">
     <h1>Trade<span>Desk</span></h1>
-    <div class="badge">MGC + MES · V2</div>
+    <div class="badge">MGC · MES · MNQ · CL</div>
   </div>
 
   <section class="hero">
@@ -171,6 +171,8 @@
         <select id="instrument">
           <option value="MGC">MGC — Micro Gold Futures</option>
           <option value="MES">MES — Micro E-mini S&amp;P 500</option>
+          <option value="MNQ">MNQ — Micro E-mini Nasdaq-100</option>
+          <option value="CL">CL — WTI Crude Oil Futures</option>
         </select>
         <span class="suffix select-arrow">⌄</span>
       </div>
@@ -247,6 +249,8 @@
   <p class="foot">
     MGC : tick 0,10 · 1 tick = 1 $ · 1 point = 10 $ par contrat.<br>
     MES : tick 0,25 · 1 tick = 1,25 $ · 1 point = 5 $ par contrat.<br>
+    MNQ : tick 0,25 · 1 tick = 0,50 $ · 1 point = 2 $ par contrat.<br>
+    CL : tick 0,01 · 1 tick = 10 $ · 1 point = 1 000 $ par contrat.<br>
     Calcul hors commissions, frais et glissement.
   </p>
 </main>
@@ -278,6 +282,30 @@
       placeholders: {
         long:  { entry: "6400,00", stop: "6395,00", tp: "6410,00" },
         short: { entry: "6400,00", stop: "6405,00", tp: "6390,00" }
+      }
+    },
+    MNQ: {
+      code: "MNQ",
+      name: "Micro E-mini Nasdaq-100",
+      tickSize: 0.25,
+      tickValue: 0.50,
+      pointValue: 2.00,
+      decimals: 2,
+      placeholders: {
+        long:  { entry: "25000,00", stop: "24950,00", tp: "25100,00" },
+        short: { entry: "25000,00", stop: "25050,00", tp: "24900,00" }
+      }
+    },
+    CL: {
+      code: "CL",
+      name: "WTI Crude Oil Futures",
+      tickSize: 0.01,
+      tickValue: 10.00,
+      pointValue: 1000.00,
+      decimals: 2,
+      placeholders: {
+        long:  { entry: "60,00", stop: "59,50", tp: "61,00" },
+        short: { entry: "60,00", stop: "60,50", tp: "59,00" }
       }
     }
   };
