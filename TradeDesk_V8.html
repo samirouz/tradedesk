@@ -2110,7 +2110,6 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 
 <div class="modal-bg" id="modalBg"><div class="modal"><div class="modal-head"><h2 id="modalTitle">Nouvel enregistrement</h2><button class="btn" id="modalClose">✕</button></div><form id="modalForm"><div id="modalFields"></div><div class="form-actions"><button type="button" class="btn" id="modalCancel">Annuler</button><button class="btn primary" type="submit">Enregistrer</button></div></form></div></div>
 <div class="toast" id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), today=()=>new Date().toLocaleDateString('en-CA');
@@ -2120,23 +2119,34 @@ const KEY='tradedesk_v6_data';
 const defaults={trades:[],opportunities:[],strategies:[],campaigns:[],realRefs:[],days:{},risks:[],settings:{instruments:['MGC1!','MES1!','MNQ1!','CL1!','XAUUSD','BTCUSD'],instrumentSpecs:{'MGC1!':{name:'Micro Gold Futures',market:'CME',tickSize:0.1,tickValue:1,pointValue:10,currency:'USD',verified:true},'MES1!':{name:'Micro E-mini S&P 500',market:'CME',tickSize:0.25,tickValue:1.25,pointValue:5,currency:'USD',verified:true},'MNQ1!':{name:'Micro E-mini Nasdaq-100',market:'CME',tickSize:0.25,tickValue:0.5,pointValue:2,currency:'USD',verified:true},'CL1!':{name:'WTI Crude Oil Futures',market:'CME',tickSize:0.01,tickValue:10,pointValue:1000,currency:'USD',verified:true}},strategies:['London Structure V1','NY Reversal V1','Breakout / Retest','Pullback'],timeframes:['M5','M15','M30','H1','H4','D1'],confluences:['CHoCH','BOS','iBOS','Liquidity Sweep','FVG','Order Block','VWAP','Volume Profile','POC','Premium / Discount','High / Low de session'],errors:['Entrée anticipée','Sortie prématurée','Stop Loss déplacé','FOMO','Revenge trading','Mauvaise lecture du contexte','Non-respect du risque','Surtrading','Trade hors setup']}};
 let state=load(), currentPage='home', modalMode='', editingId=null, selectedDay=today(), calDate=new Date(), quickCampaignId=null, modalDirty=false;
 function load(){try{return Object.assign(structuredClone(defaults),JSON.parse(localStorage.getItem(KEY)||'{}'),{settings:Object.assign({},defaults.settings,JSON.parse(localStorage.getItem(KEY)||'{}').settings||{})})}catch(e){return structuredClone(defaults)}}
-let supabaseClient=null,currentUser=null,cloudSaveTimer=null,cloudBusy=false,cloudDirty=false,authMode='login',authListener=null;
+let supabaseClient=null,supabaseSdkPromise=null,currentUser=null,cloudSaveTimer=null,cloudBusy=false,cloudDirty=false,authMode='login',authListener=null;
 const LEGACY_PIN_KEYS=['tradedesk_local_pin_v1','tradedesk_local_username_v1','tradedesk_pin_unlocked_v1'];
 function clearLegacyPin(){LEGACY_PIN_KEYS.forEach(k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)})}
 const SUPABASE_URL='https://nqlfzojgqavaatjllkgb.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_uQSq149Vn9zIaGomnoaPtQ_9_oSRBwu';
-function getSupabaseClient(){
+async function ensureSupabaseSdk(){
+ if(window.supabase?.createClient)return window.supabase;
+ if(supabaseSdkPromise)return supabaseSdkPromise;
+ supabaseSdkPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.async=true;
+  script.onload=()=>window.supabase?.createClient?resolve(window.supabase):reject(new Error('Bibliothèque Supabase invalide'));
+  script.onerror=()=>{supabaseSdkPromise=null;reject(new Error('Chargement de la bibliothèque Supabase impossible'))};
+  document.head.appendChild(script);
+ });
+ return supabaseSdkPromise;
+}
+async function getSupabaseClient(){
  if(supabaseClient)return supabaseClient;
- if(!window.supabase?.createClient)throw new Error('Bibliothèque Supabase indisponible');
- supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
+ const sdk=await ensureSupabaseSdk();
+ supabaseClient=sdk.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
  return supabaseClient;
 }
 function withTimeout(promise,ms,label){
  let timer;
  return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' après '+Math.round(ms/1000)+' s')),ms)})]).finally(()=>clearTimeout(timer));
 }
-function openCloudLogin(){
- try{getSupabaseClient();$('authGate').style.display='flex';setAuthMode('login');$('authEmail').focus()}
+async function openCloudLogin(){
+ try{await getSupabaseClient();$('authGate').style.display='flex';setAuthMode('login');$('authEmail').focus()}
  catch(e){$('authError').textContent=e.message||'Service de connexion indisponible.'}
 }
 function setCloudStatus(message,online=false){
@@ -2199,7 +2209,7 @@ function showLocalMode(message){$('authGate').style.display='none';showBootOff()
 async function retryCloudConnection(){
  const b=$('cloudRetry');if(b){b.disabled=true;b.textContent='Connexion…'}
  try{
-  const client=getSupabaseClient(),{data,error}=await withTimeout(client.auth.getSession(),8000,'Session Supabase trop longue');
+  const client=await getSupabaseClient(),{data,error}=await withTimeout(client.auth.getSession(),8000,'Session Supabase trop longue');
   if(error)throw error;
   if(!data?.session){currentUser=null;$('authGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : connexion requise');return}
   currentUser=data.session.user;await loadCloudData();
@@ -2218,7 +2228,7 @@ async function handleAuthenticatedSession(session){
 async function initCloudAuth(){
  ensureCloudRetry();
  try{
-  const client=getSupabaseClient();
+  const client=await getSupabaseClient();
   if(!authListener){
    authListener=client.auth.onAuthStateChange((event,session)=>{
     if(event==='SIGNED_OUT'){currentUser=null;setCloudStatus('Cloud : déconnecté');return}
@@ -2242,7 +2252,7 @@ $('cloudLoginBtn').addEventListener('click',openCloudLogin);
 $('authToggle').onclick=()=>setAuthMode(authMode==='login'?'signup':'login');
 $('authForm').addEventListener('submit',async e=>{
  e.preventDefault();
- try{getSupabaseClient()}catch(sdkError){$('authError').textContent=sdkError.message||'Service de connexion indisponible.';return}
+ try{await getSupabaseClient()}catch(sdkError){$('authError').textContent=sdkError.message||'Service de connexion indisponible.';return}
  const email=$('authEmail').value.trim(),password=$('authPassword').value;
  $('authSubmit').disabled=true;$('authError').textContent='';
  try{
