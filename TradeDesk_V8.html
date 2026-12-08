@@ -2117,6 +2117,7 @@ let bootFailsafe=setTimeout(()=>{const boot=$('tdBoot');if(boot){console.warn('T
 function showBootOff(){clearTimeout(bootFailsafe);const boot=$('tdBoot');if(boot)boot.remove()}
 const KEY='tradedesk_v6_data';
 const defaults={trades:[],opportunities:[],strategies:[],campaigns:[],realRefs:[],days:{},risks:[],settings:{instruments:['MGC1!','MES1!','MNQ1!','CL1!','XAUUSD','BTCUSD'],instrumentSpecs:{'MGC1!':{name:'Micro Gold Futures',market:'CME',tickSize:0.1,tickValue:1,pointValue:10,currency:'USD',verified:true},'MES1!':{name:'Micro E-mini S&P 500',market:'CME',tickSize:0.25,tickValue:1.25,pointValue:5,currency:'USD',verified:true},'MNQ1!':{name:'Micro E-mini Nasdaq-100',market:'CME',tickSize:0.25,tickValue:0.5,pointValue:2,currency:'USD',verified:true},'CL1!':{name:'WTI Crude Oil Futures',market:'CME',tickSize:0.01,tickValue:10,pointValue:1000,currency:'USD',verified:true}},strategies:['London Structure V1','NY Reversal V1','Breakout / Retest','Pullback'],timeframes:['M5','M15','M30','H1','H4','D1'],confluences:['CHoCH','BOS','iBOS','Liquidity Sweep','FVG','Order Block','VWAP','Volume Profile','POC','Premium / Discount','High / Low de session'],errors:['Entrée anticipée','Sortie prématurée','Stop Loss déplacé','FOMO','Revenge trading','Mauvaise lecture du contexte','Non-respect du risque','Surtrading','Trade hors setup']}};
+let selectedBacktestMonth='all';
 let state=load(), currentPage='home', modalMode='', editingId=null, selectedDay=today(), calDate=new Date(), quickCampaignId=null, modalDirty=false;
 function load(){try{return Object.assign(structuredClone(defaults),JSON.parse(localStorage.getItem(KEY)||'{}'),{settings:Object.assign({},defaults.settings,JSON.parse(localStorage.getItem(KEY)||'{}').settings||{})})}catch(e){return structuredClone(defaults)}}
 let supabaseClient=null,supabaseSdkPromise=null,currentUser=null,cloudSaveTimer=null,cloudBusy=false,cloudDirty=false,cloudLoadPromise=null,authMode='login',authListener=null;
@@ -2141,7 +2142,7 @@ async function ensureSupabaseSdk(){
 async function getSupabaseClient(){
  if(supabaseClient)return supabaseClient;
  const sdk=await ensureSupabaseSdk();
- supabaseClient=sdk.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
+ supabaseClient=sdk.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
  return supabaseClient;
 }
 function withTimeout(promise,ms,label){
@@ -2917,7 +2918,7 @@ function renderBacktest(){
  const current=today().slice(0,7);$('opportunityTable').innerHTML=rows.length?`<div class="trade-month-list">${[...groups.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([k,v])=>{const st=stats(v),sum=v.reduce((a,x)=>a+Number(x.resultR||0),0),cls=sum>0?'positive':sum<0?'negative':'',open=k===current||(!groups.has(current)&&k===[...groups.keys()].sort().reverse()[0]);return `<details class="trade-month" ${open?'open':''}><summary><span class="trade-month-name">${esc(label(k))}</span><span class="trade-month-meta"><span>${v.length} position${v.length>1?'s':''}</span><span>${st.win===null?'—':fmt(st.win,0)+'%'} WR</span><strong class="${cls}">${sum>0?'+':''}${fmt(sum,2)}R</strong></span></summary><div class="trade-month-content">${v.map(card).join('')}</div></details>`}).join('')}</div>`:'<div class="empty">Aucune position ne correspond à ces filtres.</div>';
  bindOppActions();
 }
-let selectedBacktestMonth='all';$('btMonthSelect')?.addEventListener('change',e=>{selectedBacktestMonth=e.target.value;renderBacktest()});$('btLogMonthSelect')?.addEventListener('change',e=>{selectedBacktestMonth=e.target.value;renderBacktestLog()});['btPeriod','btInstrumentFilter','btSessionFilter','btSearch'].forEach(id=>$(id)?.addEventListener('input',renderBacktest));
+$('btMonthSelect')?.addEventListener('change',e=>{selectedBacktestMonth=e.target.value;renderBacktest()});$('btLogMonthSelect')?.addEventListener('change',e=>{selectedBacktestMonth=e.target.value;renderBacktestLog()});['btPeriod','btInstrumentFilter','btSessionFilter','btSearch'].forEach(id=>$(id)?.addEventListener('input',renderBacktest));
 function bindOppActions(){
  $('opportunityTable').querySelectorAll('[data-view-opp]').forEach(b=>b.onclick=()=>{
   const o=state.opportunities.find(x=>x.id===b.dataset.viewOpp);if(!o)return;
