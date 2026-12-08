@@ -2175,7 +2175,7 @@ const defaults={trades:[],opportunities:[],strategies:[],campaigns:[],realRefs:[
 let selectedBacktestMonth='all';
 let state=load(), currentPage='home', modalMode='', editingId=null, selectedDay=today(), calDate=new Date(), quickCampaignId=null, modalDirty=false;
 function load(){try{return Object.assign(structuredClone(defaults),JSON.parse(localStorage.getItem(KEY)||'{}'),{settings:Object.assign({},defaults.settings,JSON.parse(localStorage.getItem(KEY)||'{}').settings||{})})}catch(e){return structuredClone(defaults)}}
-let supabaseClient=null,supabaseSdkPromise=null,currentUser=null,cloudSaveTimer=null,cloudBusy=false,cloudDirty=false,cloudLoadPromise=null,authMode='login',authListener=null;
+let supabaseClient=null,supabaseSdkPromise=null,currentUser=null,cloudSaveTimer=null,cloudBusy=false,cloudDirty=false,cloudLoadPromise=null,authMode='login',authListener=null,authFlowVersion=0;
 const LEGACY_PIN_KEYS=['tradedesk_local_pin_v1','tradedesk_local_username_v1','tradedesk_pin_unlocked_v1'];
 function clearLegacyPin(){LEGACY_PIN_KEYS.forEach(k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)})}
 const SUPABASE_URL='https://nqlfzojgqavaatjllkgb.supabase.co';
@@ -2306,6 +2306,9 @@ async function handleAuthenticatedSession(session){
  catch(e){console.warn('TradeDesk récupération cloud:',e);showLocalMode('Cloud : erreur · '+(e?.message||'cause inconnue').slice(0,100))}
 }
 async function initCloudAuth(){
+ // Une tentative de connexion manuelle invalide cette vérification initiale,
+ // pour qu'une réponse getSession plus ancienne ne réaffiche pas le formulaire.
+ const initVersion=authFlowVersion;
  // Bloquer l’espace personnel tant que l’authentification n’a pas été vérifiée.
  $('authGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : vérification de la connexion…');
  ensureCloudRetry();
@@ -2319,11 +2322,13 @@ async function initCloudAuth(){
    });
   }
   const {data,error}=await withTimeout(client.auth.getSession(),8000,'Lecture de session trop longue');
+  if(authFlowVersion!==initVersion)return;
   if(error)throw error;
   clearLegacyPin();
   if(data?.session){currentUser=data.session.user;try{await loadCloudData()}catch(e){console.warn('TradeDesk cloud au démarrage:',e);showLocalMode('Cloud : erreur · '+(e?.message||'cause inconnue').slice(0,100))}}
   else{currentUser=null;$('authGate').style.display='flex';setCloudStatus('Cloud : connexion requise');}
  }catch(e){
+  if(authFlowVersion!==initVersion)return;
   console.warn('TradeDesk initialisation cloud:',e);
   // Ne jamais masquer l’écran de connexion si la session n’a pas pu être vérifiée.
   currentUser=null;$('authGate').style.display='flex';setAuthMode('login');showBootOff();
@@ -2339,6 +2344,8 @@ $('cloudLoginBtn').addEventListener('click',openCloudLogin);
 $('authToggle').onclick=()=>setAuthMode(authMode==='login'?'signup':'login');
 $('authForm').addEventListener('submit',async e=>{
  e.preventDefault();
+ // Priorité au login manuel : neutralise les réponses tardives de l'initialisation.
+ authFlowVersion++;
  try{await getSupabaseClient()}catch(sdkError){$('authError').textContent=sdkError.message||'Service de connexion indisponible.';return}
  const email=$('authEmail').value.trim(),password=$('authPassword').value;
  $('authSubmit').disabled=true;$('authError').textContent='';
