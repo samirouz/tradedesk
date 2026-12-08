@@ -2126,10 +2126,15 @@ function sessionExpiredSinceLastOpen(){const last=Number(localStorage.getItem(LA
 function clearLegacyPin(){['tradedesk_local_pin_v1','tradedesk_local_username_v1','tradedesk_pin_unlocked_v1'].forEach(k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)})}
 const SUPABASE_URL='https://nqlfzojgqavaatjllkgb.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_uQSq149Vn9zIaGomnoaPtQ_9_oSRBwu'; // Clé publishable uniquement — jamais secret/service_role
-function setCloudStatus(message,online=false){const el=$('cloudStatus');if(el){el.textContent=message;el.classList.toggle('online',online)}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast('Stockage presque plein : exporte tes données et réduis les captures.')}if(currentUser&&supabaseClient){cloudDirty=true;clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(syncToCloud,700)}}
-async function syncToCloud(){if(!currentUser||!supabaseClient||cloudBusy||!cloudDirty)return;cloudBusy=true;cloudDirty=false;setCloudStatus('Cloud : synchronisation…');try{const {error}=await supabaseClient.from('tradedesk_data').upsert({user_id:currentUser.id,data:state,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;setCloudStatus('Cloud : synchronisé',true)}catch(e){cloudDirty=true;setCloudStatus('Cloud : erreur de synchronisation');console.error('TradeDesk cloud sync:',e);toast('Synchronisation impossible. Vérifie ta connexion.')}finally{cloudBusy=false;if(cloudDirty)setTimeout(syncToCloud,1800)}}
-async function loadCloudData(){setCloudStatus('Cloud : chargement…');try{const {data,error}=await supabaseClient.from('tradedesk_data').select('data').eq('user_id',currentUser.id).maybeSingle();if(error)throw error;if(data?.data){state=Object.assign(structuredClone(defaults),data.data,{settings:Object.assign({},defaults.settings,data.data.settings||{})});localStorage.setItem(KEY,JSON.stringify(state));}else{state=structuredClone(defaults);const {error:insertError}=await supabaseClient.from('tradedesk_data').upsert({user_id:currentUser.id,data:state,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(insertError)throw insertError;}renderAll();nav('home');$('authGate').style.display='none';setCloudStatus('Cloud : synchronisé',true)}catch(e){console.error(e);setCloudStatus('Cloud : erreur');$('authError').textContent='Impossible de charger tes données cloud : '+(e.message||e);}}
+function setCloudStatus(message,online=false){const el=$('cloudStatus');if(el){el.textContent=message;el.classList.toggle('online',online)}const retry=$('cloudRetry');if(retry)retry.hidden=online||!supabaseClient}
+function ensureCloudRetry(){const host=document.querySelector('.side-bottom');if(!host||$('cloudRetry'))return;const b=document.createElement('button');b.type='button';b.id='cloudRetry';b.className='text-link';b.textContent='Reconnecter le cloud ↻';b.hidden=true;b.style.marginTop='8px';b.addEventListener('click',retryCloudConnection);host.insertBefore(b,host.querySelector('#signOutBtn'))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast('Stockage presque plein : exporte tes données et réduis les captures.')}if(currentUser&&supabaseClient){cloudDirty=true;clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(syncToCloud,900)}}
+async function syncToCloud(){if(!currentUser||!supabaseClient||cloudBusy||!cloudDirty)return;cloudBusy=true;cloudDirty=false;setCloudStatus('Cloud : synchronisation…');try{const {error}=await supabaseClient.from('tradedesk_data').upsert({user_id:currentUser.id,data:state,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;setCloudStatus('Cloud : synchronisé',true)}catch(e){cloudDirty=true;setCloudStatus('Cloud : hors ligne');console.error('TradeDesk cloud sync:',e)}finally{cloudBusy=false;if(cloudDirty)setTimeout(()=>syncToCloud(),5000)}}
+function hasLocalUserData(){return !!(state.trades?.length||state.opportunities?.length||state.strategies?.length||state.campaigns?.length||state.realRefs?.length||state.risks?.length||Object.keys(state.days||{}).length)}
+async function loadCloudData(){if(!currentUser||!supabaseClient)throw new Error('Session cloud absente');setCloudStatus('Cloud : récupération des données…');const {data,error}=await supabaseClient.from('tradedesk_data').select('data,updated_at').eq('user_id',currentUser.id).maybeSingle();if(error)throw error;if(data?.data){state=Object.assign(structuredClone(defaults),data.data,{settings:Object.assign({},defaults.settings,data.data.settings||{})});localStorage.setItem(KEY,JSON.stringify(state))}else{if(!hasLocalUserData())state=structuredClone(defaults);const {error:insertError}=await supabaseClient.from('tradedesk_data').upsert({user_id:currentUser.id,data:state,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(insertError)throw insertError;localStorage.setItem(KEY,JSON.stringify(state))}cloudDirty=false;renderAll();nav('home');$('authGate').style.display='none';setCloudStatus('Cloud : synchronisé',true)}
+function showLocalMode(message){$('authGate').style.display='none';showBootOff();setCloudStatus(message||'Cloud : hors ligne');ensureCloudRetry()}
+async function retryCloudConnection(){const b=$('cloudRetry');if(b){b.disabled=true;b.textContent='Connexion…'}try{if(!supabaseClient){const ok=await loadSupabaseSdk();if(!ok)throw new Error('Service de connexion indisponible');supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}})}const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(!data?.session){$('authGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : connexion requise');return}currentUser=data.session.user;await loadCloudData();markAppOpened()}catch(e){console.warn('TradeDesk cloud retry:',e);showLocalMode('Cloud : indisponible');toast('Connexion cloud impossible. Tes données locales restent accessibles.')}finally{if(b){b.disabled=false;b.textContent='Reconnecter le cloud ↻';b.hidden=!!(currentUser&&supabaseClient&&!cloudDirty)}}}
+
 function setAuthMode(mode){authMode=mode;$('authTitle').textContent=mode==='login'?'Connexion':'Créer mon compte';$('authDescription').textContent=mode==='login'?'Connecte-toi avec ton adresse e-mail et ton mot de passe.':'Crée ton compte TradeDesk avec ton adresse e-mail et un mot de passe.';$('authSubmit').textContent=mode==='login'?'Se connecter':'Créer mon compte';$('authToggle').textContent=mode==='login'?'Créer mon compte':'J’ai déjà un compte';$('authPassword').autocomplete=mode==='login'?'current-password':'new-password';$('authError').textContent=''}
 function loadSupabaseSdk(){
  if(window.supabase?.createClient)return Promise.resolve(true);
@@ -2142,58 +2147,8 @@ function loadSupabaseSdk(){
   next();
  });
 }
-async function initCloudAuth(){
- const boot=$('tdBoot');
- try{
-  const sdkReady=await loadSupabaseSdk();
-  if(!sdkReady||!window.supabase?.createClient)throw new Error('Le service de connexion cloud est indisponible.');
-  supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
-  const sessionResult=await Promise.race([
-   supabaseClient.auth.getSession(),
-   new Promise((_,reject)=>setTimeout(()=>reject(new Error('Délai de connexion dépassé')),6500))
-  ]);
-  let session=sessionResult?.data?.session;
-  if(session&&sessionExpiredSinceLastOpen()){
-   await supabaseClient.auth.signOut({scope:'local'});
-   session=null;currentUser=null;localStorage.removeItem(LAST_OPEN_KEY);
-   $('authError').textContent='Ta session a expiré après 2 heures sans ouverture. Reconnecte-toi.';
-  }
-  clearLegacyPin();
-  if(session){
-   currentUser=session.user;
-   markAppOpened();
-   try{await Promise.race([loadCloudData(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Cloud lent ou indisponible')),9000))]);}
-   catch(e){console.warn('TradeDesk démarrage hors ligne:',e);setCloudStatus('Cloud indisponible · données locales',false);$('authError').textContent='';}
-   showBootOff();return;
-  }
-  currentUser=null;
-  $('authGate').style.display='flex';
-  setCloudStatus('Cloud : connexion requise');
-  showBootOff();
- }catch(e){
-  console.warn('TradeDesk auth init:',e);
-  clearLegacyPin();
-  currentUser=null;
-  $('authGate').style.display='flex';
-  $('authError').textContent='Connexion cloud indisponible. Vérifie ta connexion puis réessaie.';
-  setCloudStatus('Cloud : connexion requise',false);
-  showBootOff();
- }
-}
-
-document.addEventListener('visibilitychange',async()=>{
- if(document.visibilityState==='hidden'){if(currentUser)markAppOpened();return}
- if(document.visibilityState!=='visible'||!currentUser)return;
- if(sessionExpiredSinceLastOpen()){
-  await syncToCloud();
-  if(supabaseClient)await supabaseClient.auth.signOut({scope:'local'});
-  currentUser=null;localStorage.removeItem(LAST_OPEN_KEY);
-  $('authGate').style.display='flex';setAuthMode('login');
-  $('authError').textContent='Ta session a expiré après 2 heures sans ouverture. Reconnecte-toi.';
-  setCloudStatus('Cloud : session expirée');
- }else markAppOpened();
-});
-window.addEventListener('pagehide',()=>{if(currentUser)markAppOpened()});
+async function initCloudAuth(){ensureCloudRetry();try{const sdkReady=await loadSupabaseSdk();if(!sdkReady||!window.supabase?.createClient)throw new Error('Service de connexion indisponible');supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});const {data,error}=await Promise.race([supabaseClient.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Délai de connexion dépassé')),12000))]);if(error)throw error;clearLegacyPin();if(data?.session){currentUser=data.session.user;markAppOpened();try{await loadCloudData()}catch(e){console.warn('TradeDesk cloud unavailable; local mode',e);showLocalMode('Cloud : hors ligne · données locales')}}else{currentUser=null;$('authGate').style.display='flex';setCloudStatus('Cloud : connexion requise');showBootOff()}supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user){currentUser=session.user;markAppOpened()}if(event==='SIGNED_OUT'){currentUser=null;localStorage.removeItem(LAST_OPEN_KEY);setCloudStatus('Cloud : déconnecté')}if(event==='TOKEN_REFRESHED'&&session?.user){currentUser=session.user;setCloudStatus('Cloud : session active',true)}})}catch(e){console.warn('TradeDesk auth init:',e);currentUser=null;showLocalMode('Cloud : indisponible · données locales');$('authError').textContent='Connexion cloud indisponible. Tu peux réessayer depuis le menu.'}}
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!currentUser||!supabaseClient)return;try{const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(data?.session){currentUser=data.session.user;markAppOpened()}else{currentUser=null;$('authGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : reconnexion requise')}}catch(e){setCloudStatus('Cloud : hors ligne');ensureCloudRetry()}});
 
 $('authToggle').onclick=()=>setAuthMode(authMode==='login'?'signup':'login');$('authForm').addEventListener('submit',async e=>{e.preventDefault();if(!supabaseClient){$('authError').textContent='Configuration Supabase manquante.';return}const email=$('authEmail').value.trim(),password=$('authPassword').value;$('authSubmit').disabled=true;$('authError').textContent='';try{if(authMode==='signup'){const {data,error}=await supabaseClient.auth.signUp({email,password});if(error)throw error;if(data.session){currentUser=data.user;markAppOpened();await loadCloudData()}else{$('authError').textContent='Compte créé. Vérifie ta boîte e-mail pour confirmer ton adresse, puis connecte-toi.'}}else{const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;markAppOpened();await loadCloudData()}}catch(err){$('authError').textContent=err.message||'Connexion impossible.'}finally{$('authSubmit').disabled=false}});
 $('signOutBtn')?.addEventListener('click',async()=>{if(!supabaseClient)return;await syncToCloud();await supabaseClient.auth.signOut({scope:'local'});currentUser=null;localStorage.removeItem(LAST_OPEN_KEY);clearLegacyPin();$('authGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : déconnecté')});
