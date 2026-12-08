@@ -146,6 +146,11 @@ body.privacy-on .home-hero .hero-chart svg{filter:blur(7px)}
 @media(max-width:700px){.econ-full-panel{padding:13px}.econ-intro{font-size:10px}.econ-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.econ-filters .btn{grid-column:1/-1}.econ-event{grid-template-columns:54px minmax(0,1fr) auto;gap:8px}.econ-event-title{font-size:11px}.econ-impact{font-size:8px;padding:4px 5px}}
 
 
+/* Fiche de trade — résultat calculé compact */
+.trade-result-compact{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px!important;margin:4px 0 12px!important}
+.trade-result-compact label{font-size:12px!important;color:var(--muted)}
+.trade-result-compact .auto-r-preview{font-size:16px!important;font-weight:750}
+.trade-entry-form>.execution-field-card.full{margin-top:4px}
 /* TradeDesk V8 — refonte de la page Trading uniquement */
 #page-trading .trade-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 0 18px}
 #page-trading .trade-head .eyebrow{margin-bottom:5px}
@@ -2519,7 +2524,7 @@ function openTradeForm(t=null){
  <div class="field full"><label>Captures TradingView (3 maximum)</label><input name="images" type="file" accept="image/*" multiple><small class="muted">${t?.images?.length||0}/3 capture(s) déjà enregistrée(s).</small></div>
  ${input('tvImportUrl','Lien TradingView (facultatif)',t?.chartUrl||'','url',{full:true})}
  </div>`;
- showModal(isEdit?'Modifier les informations du trade':'Nouvelle position',html,'trade',t?.id||null);
+ showModal(isEdit?'Modifier le trade':'Nouveau trade',html,'trade',t?.id||null);
  const f=$('modalFields');
  const num=n=>{const v=String(f.querySelector('[name='+n+']')?.value??'').trim().replace(',','.');return v===''?NaN:Number(v)};
  const hasStop=f.querySelector('[name=hasStop]'),stopField=$('tradeStopField'),riskField=$('tradeRiskField'),riskInput=f.querySelector('[name=riskUsd]'),riskSelect=f.querySelector('[name=riskId]'),customToggle=f.querySelector('[name=customRisk]'),customRiskInput=f.querySelector('[name=customRiskUsd]'),customToggleBox=$('tradeCustomRiskToggle'),customRiskBox=$('tradeCustomRiskField'),qtyInput=f.querySelector('[name=qty]');
@@ -2537,7 +2542,7 @@ function openTradeForm(t=null){
  const validExit=validBase&&Number.isFinite(exit)&&exit>0,pnl=validExit?(exit-e)*dir*qty*pv:NaN,result=validExit?pnl/risk:NaN;if(res)res.textContent=Number.isFinite(result)?(pnl>0?'+':'')+result.toFixed(2).replace('.',',')+' R':'—';
  }
  ['entry','stop','target','qty','exitPrice','direction','instrument','riskUsd'].forEach(n=>f.querySelector('[name='+n+']')?.addEventListener('input',()=>{syncCustomQty();calcTrade()}));
- ['direction','instrument'].forEach(n=>f.querySelector('[name='+n+']')?.addEventListener('change',()=>{syncCustomQty();calcTrade()}));beToggle?.addEventListener('change',calcTrade);syncStop();syncCustomQty();calcTrade();
+ ['direction','instrument'].forEach(n=>f.querySelector('[name='+n+']')?.addEventListener('change',()=>{syncCustomQty();calcTrade()}));syncStop();syncCustomQty();calcTrade();
  const refresh=()=>{const v=[...f.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);$('confluenceSummary').textContent=v.length?v.join(' · '):'Sélectionner les confluences'};
  f.querySelectorAll('[name=confluences]').forEach(x=>x.addEventListener('change',refresh));refresh();
  const refreshErr=()=>{const v=[...f.querySelectorAll('[name=errors]:checked')].map(x=>x.value);$('tradeErrorSummary').textContent=v.length?v.join(' · '):'Sélectionner les erreurs'};
