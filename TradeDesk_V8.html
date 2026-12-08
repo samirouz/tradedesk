@@ -2179,6 +2179,7 @@ async function flushCloudSync(){
  if(!cloudDirty)return;
  if(cloudBusy){await withTimeout(new Promise(resolve=>{const check=()=>cloudBusy?setTimeout(check,100):resolve() }),5000,'Synchronisation en attente');}
  if(cloudDirty)await syncToCloud();
+ if(cloudDirty)throw new Error('Synchronisation cloud non confirmée : tes données restent sur cet appareil.');
 }
 function hasDataObject(d){return !!(d?.trades?.length||d?.opportunities?.length||d?.strategies?.length||d?.campaigns?.length||d?.realRefs?.length||d?.risks?.length||Object.keys(d?.days||{}).length)}
 function hasLocalUserData(){return hasDataObject(state)}
@@ -2232,7 +2233,7 @@ async function initCloudAuth(){
   if(!authListener){
    authListener=client.auth.onAuthStateChange((event,session)=>{
     if(event==='SIGNED_OUT'){currentUser=null;setCloudStatus('Cloud : déconnecté');return}
-    if(event==='SIGNED_IN'&&session?.user){setTimeout(()=>handleAuthenticatedSession(session),0);return}
+    if(event==='SIGNED_IN'&&session?.user){if(currentUser?.id!==session.user.id)setTimeout(()=>handleAuthenticatedSession(session),0);return}
     if(event==='TOKEN_REFRESHED'&&session?.user){currentUser=session.user;setCloudStatus('Cloud : session active',true)}
    });
   }
