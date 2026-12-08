@@ -3085,5 +3085,11 @@ renderAll();nav('home');loadEconomicCalendar();setInterval(()=>loadEconomicCalen
 .journal-source-tag.backtest{background:#1b303e;color:#9bc9e7;border:1px solid #3c6177}
 #journalCount{font-size:11px;color:var(--muted)}
 @media(max-width:390px){.journal-switch button{font-size:10px;padding:10px 2px}}
+
+/* Journal unique — anciennes pages conservées en arrière-plan pour compatibilité */
+#page-backtest,#page-backtest-log{display:none!important}
+#page-trading .journal-switch{margin-top:4px;margin-bottom:16px}
+#page-trading .journal-switch button:focus-visible{outline:2px solid #83d9ca;outline-offset:2px}
+#page-trading .journal-source-tag{line-height:1.2}
 </style></body>
 </html>
