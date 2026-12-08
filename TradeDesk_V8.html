@@ -625,6 +625,49 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 .econ-learn{display:grid;gap:14px}.econ-learn-top{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.econ-learn-date{font-size:10px;color:var(--muted)}.econ-learn h3{font-size:18px;line-height:1.3;margin:0;color:var(--text)}.econ-learn section{padding-top:12px;border-top:1px solid var(--line)}.econ-learn h4{font-size:12px;margin:0 0 7px;color:var(--accent)}.econ-learn p{font-size:12px;line-height:1.65;color:#46534b;margin:0}.econ-learn-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0}.econ-learn-values>div{display:grid;gap:5px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#faf9f5;min-width:0}.econ-learn-values small{font-size:9px;color:var(--muted)}.econ-learn-values b{font-size:13px;overflow-wrap:anywhere}.econ-learn-note{background:#f5f3eb;border-radius:10px;padding:12px!important;border:0!important}
 #modalBg.detail-mode .form-actions{display:none!important}
 @media(max-width:700px){.econ-event{grid-template-columns:48px minmax(0,1fr) auto;gap:7px;padding:12px 1px}.econ-event-time{font-size:11px}.econ-event-title{font-size:11px}.econ-values{gap:4px}.econ-value{padding:5px 4px}.econ-value small{font-size:7px}.econ-value b{font-size:9px}.econ-learn p{font-size:12px}.econ-learn-values{gap:5px}.econ-learn-values>div{padding:7px 6px}.econ-learn-values b{font-size:11px}}
+
+/* Calendrier économique — contraste renforcé et filtres compacts en menus */
+#page-econ .econ-event-button{color:#eef4f1!important;background:transparent!important}
+#page-econ .econ-event-button:active{background:#20332f!important}
+#page-econ .econ-event-title{color:#f0f5f2!important;font-size:14px!important;font-weight:700!important}
+#page-econ .econ-event-time{color:#75d2c2!important;font-size:13px!important}
+#page-econ .econ-event-currency{color:#75d2c2!important;font-size:11px!important}
+#page-econ .econ-value{background:#f7f8f5!important;border:1px solid #cbd4ce!important;min-height:54px!important;padding:7px 8px!important}
+#page-econ .econ-value small{color:#52635a!important;font-size:10px!important;font-weight:600!important}
+#page-econ .econ-value b{color:#17251f!important;font-size:12px!important;font-weight:750!important;line-height:1.25!important}
+#page-econ .econ-value.forecast{background:#fff8e9!important;border-color:#dfc58e!important}
+#page-econ .econ-value.previous{background:#f1f4f7!important;border-color:#c4ced8!important}
+#page-econ .econ-value.actual{background:#eaf5ed!important;border-color:#b8d5c1!important}
+#page-econ .econ-learn-hint{color:#75d2c2!important;font-size:10px!important}
+#page-econ .econ-impact{font-size:10px!important;font-weight:700!important}
+#page-econ .econ-day{color:#aabbb3!important;font-size:11px!important}
+#page-econ .econ-dropdown{position:relative;min-width:0}
+#page-econ .econ-dropdown>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:12px 14px;border:1px solid #466058;border-radius:12px;background:#172a2d;color:#eef5f1;font-size:13px;cursor:pointer}
+#page-econ .econ-dropdown>summary::-webkit-details-marker{display:none}
+#page-econ .econ-dropdown>summary:after{content:"⌄";color:#78d0c0;font-size:19px;line-height:1}
+#page-econ .econ-dropdown>summary strong{margin-left:auto;color:#78d0c0;font-size:11px;font-weight:700;white-space:nowrap}
+#page-econ .econ-dropdown[open]>summary{border-color:#78bcae;border-radius:12px 12px 0 0}
+#page-econ .econ-dropdown-options{position:absolute;z-index:45;top:calc(100% - 1px);left:0;right:0;padding:12px;background:#172a2d;border:1px solid #466058;border-radius:0 0 12px 12px;box-shadow:0 16px 35px #0008;max-height:300px;overflow:auto}
+#page-econ .econ-dropdown-options .econ-select-all{display:flex;align-items:center;gap:9px;padding:8px 4px 11px;color:#eef5f1;font-size:12px;border-bottom:1px solid #344a45;margin-bottom:9px}
+#page-econ .econ-dropdown-options .econ-select-all input,#page-econ .econ-dropdown-options .econ-check input{width:18px;height:18px;min-width:18px;accent-color:#69c8b7}
+#page-econ .econ-dropdown-options .econ-checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#page-econ .econ-dropdown-options .econ-check{display:flex;align-items:center;gap:6px;min-height:38px;padding:7px 8px;border:1px solid #40564f;border-radius:9px;background:#203633;color:#eef5f1;font-size:11px}
+#page-econ .econ-filters-multi.econ-filter-menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;margin:18px 0}
+#page-econ .econ-filter-menu .econ-range{grid-column:1;display:grid;gap:6px;color:#aabbb3;font-size:11px}
+#page-econ .econ-filter-menu .econ-range select{min-height:52px;background:#172a2d!important;color:#eef5f1!important;border:1px solid #466058!important;border-radius:12px!important}
+#page-econ .econ-filter-menu>#econRefresh{grid-column:2;min-height:52px;background:#234b3d!important;color:#f4faf6!important;border:1px solid #46745f!important;border-radius:12px!important}
+#page-econ .econ-intro{background:#172a2d!important;border-color:#344d4a!important;color:#d4e0db!important;font-size:12px!important}
+@media(max-width:700px){
+ #page-econ .econ-filters-multi.econ-filter-menu{grid-template-columns:1fr 1fr;gap:9px}
+ #page-econ .econ-event{grid-template-columns:48px minmax(0,1fr);gap:9px;padding:15px 2px}
+ #page-econ .econ-event-side{grid-column:2;display:flex;align-items:center;justify-content:space-between;justify-items:initial}
+ #page-econ .econ-event-content{gap:9px}
+ #page-econ .econ-event-title{font-size:13px!important}
+ #page-econ .econ-values{gap:5px}
+ #page-econ .econ-value{min-height:52px!important;padding:6px 6px!important}
+ #page-econ .econ-value b{font-size:11px!important}
+ #page-econ .econ-dropdown-options .econ-checks{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 <style>
 /* TradeDesk V9 — interface inspirée des journaux de trading premium */
@@ -2014,13 +2057,15 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
  <div class="page-head"><div><h1>Calendrier économique</h1></div></div>
  <div class="panel econ-full-panel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>Événements économiques</h3><p class="muted" style="font-size:10px">Toutes les annonces · horaires de Paris</p></div><span class="status good">Source gratuite</span></div>
  <div class="econ-intro">Consulte les publications susceptibles de provoquer de la volatilité sur le GOLD : inflation, emploi, croissance et décisions des banques centrales. Les horaires sont convertis automatiquement en heure de Paris.</div>
- <div class="econ-filters econ-filters-multi">
-  <div class="econ-multi-group"><div class="econ-filter-title">Devises <label class="econ-select-all"><input type="checkbox" data-econ-all="currency" checked> Toutes</label></div><div class="econ-checks">
-   <label class="econ-check"><input type="checkbox" data-econ-currency="USD" checked><span>USD</span></label><label class="econ-check"><input type="checkbox" data-econ-currency="EUR" checked><span>EUR</span></label><label class="econ-check"><input type="checkbox" data-econ-currency="GBP" checked><span>GBP</span></label><label class="econ-check"><input type="checkbox" data-econ-currency="JPY" checked><span>JPY</span></label><label class="econ-check"><input type="checkbox" data-econ-currency="AUD" checked><span>AUD</span></label><label class="econ-check"><input type="checkbox" data-econ-currency="NZD" checked><span>NZD</span></label><label class="econ-check"><input type="checkbox" data-econ-currency="CAD" checked><span>CAD</span></label><label class="econ-check"><input type="checkbox" data-econ-currency="CHF" checked><span>CHF</span></label><label class="econ-check"><input type="checkbox" data-econ-currency="CNY" checked><span>CNY</span></label>
-  </div></div>
-  <div class="econ-multi-group"><div class="econ-filter-title">Importance <label class="econ-select-all"><input type="checkbox" data-econ-all="impact" checked> Toutes</label></div><div class="econ-checks">
-   <label class="econ-check"><input type="checkbox" data-econ-impact="high" checked><span>Fort</span></label><label class="econ-check"><input type="checkbox" data-econ-impact="medium" checked><span>Moyen</span></label><label class="econ-check"><input type="checkbox" data-econ-impact="low" checked><span>Faible</span></label><label class="econ-check"><input type="checkbox" data-econ-impact="holiday" checked><span>Fériés</span></label>
-  </div></div>
+ <div class="econ-filters econ-filters-multi econ-filter-menu">
+  <details class="econ-dropdown" id="econCurrencyDropdown"><summary><span>Devises</span><strong id="econCurrencySummary">Toutes</strong></summary><div class="econ-dropdown-options">
+   <label class="econ-select-all"><input type="checkbox" data-econ-all="currency" checked><span>Toutes les devises</span></label>
+   <div class="econ-checks"><label class="econ-check"><input type="checkbox" data-econ-currency="USD" checked><span>USD</span></label><label class="econ-check"><input type="checkbox" data-econ-currency="EUR" checked><span>EUR</span></label><label class="econ-check"><input type="checkbox" data-econ-currency="GBP" checked><span>GBP</span></label><label class="econ-check"><input type="checkbox" data-econ-currency="JPY" checked><span>JPY</span></label><label class="econ-check"><input type="checkbox" data-econ-currency="AUD" checked><span>AUD</span></label><label class="econ-check"><input type="checkbox" data-econ-currency="NZD" checked><span>NZD</span></label><label class="econ-check"><input type="checkbox" data-econ-currency="CAD" checked><span>CAD</span></label><label class="econ-check"><input type="checkbox" data-econ-currency="CHF" checked><span>CHF</span></label><label class="econ-check"><input type="checkbox" data-econ-currency="CNY" checked><span>CNY</span></label></div>
+  </div></details>
+  <details class="econ-dropdown" id="econImpactDropdown"><summary><span>Importance</span><strong id="econImpactSummary">Toutes</strong></summary><div class="econ-dropdown-options">
+   <label class="econ-select-all"><input type="checkbox" data-econ-all="impact" checked><span>Toutes les importances</span></label>
+   <div class="econ-checks"><label class="econ-check"><input type="checkbox" data-econ-impact="high" checked><span>Fort</span></label><label class="econ-check"><input type="checkbox" data-econ-impact="medium" checked><span>Moyen</span></label><label class="econ-check"><input type="checkbox" data-econ-impact="low" checked><span>Faible</span></label><label class="econ-check"><input type="checkbox" data-econ-impact="holiday" checked><span>Fériés</span></label></div>
+  </div></details>
   <label class="econ-range">Période<select id="econRange"><option value="1">Aujourd'hui</option><option value="2">2 jours</option><option value="7" selected>7 jours</option><option value="30">30 jours</option></select></label>
   <button class="btn" id="econRefresh" type="button">Actualiser</button>
  </div>
@@ -2363,11 +2408,12 @@ function renderEconomicHome(){const host=$('economicHomeList');if(!host)return;c
 $('economicHomeNext')?.addEventListener('click',()=>{economicHomeDayOffset=1;economicHomeExpanded=false;renderEconomicHome()});
 $('economicHomePrev')?.addEventListener('click',()=>{economicHomeDayOffset=0;economicHomeExpanded=false;renderEconomicHome()});
 function getEconomicMultiSelection(type){return [...document.querySelectorAll(type==='currency'?'[data-econ-currency]':'[data-econ-impact]')].filter(x=>x.checked).map(x=>type==='currency'?x.dataset.econCurrency:x.dataset.econImpact)}
+function updateEconomicDropdownLabels(){const currency=getEconomicMultiSelection('currency'),impact=getEconomicMultiSelection('impact');const c=$('econCurrencySummary'),i=$('econImpactSummary');if(c)c.textContent=currency.length===9?'Toutes':currency.length?currency.join(', '):'Aucune';if(i)i.textContent=impact.length===4?'Toutes':impact.length?impact.map(x=>({high:'Fort',medium:'Moyen',low:'Faible',holiday:'Fériés'}[x]||x)).join(', '):'Aucune'}
 function syncEconomicSelectAll(type){const boxes=[...document.querySelectorAll(type==='currency'?'[data-econ-currency]':'[data-econ-impact]')],all=document.querySelector('[data-econ-all="'+type+'"]');if(all)all.checked=boxes.length>0&&boxes.every(x=>x.checked)}
 function renderEconomicFullList(){const host=$('economicFullList');if(!host)return;const currencies=getEconomicMultiSelection('currency'),impacts=getEconomicMultiSelection('impact'),range=Number($('econRange')?.value||7),now=new Date(),end=new Date(now.getTime()+range*86400000);let rows=economicEvents.filter(e=>{const d=new Date(e.time);return d>=new Date(now.getTime()-6*3600000)&&d<=end&&currencies.includes(e.currency)&&impacts.includes(e.impact)});host.innerHTML=renderEconomicRows(rows,`Aucune annonce ne correspond à ces filtres sur cette période.`)}
 function renderEconomicFull(){renderEconomicFullList();loadEconomicCalendar()}
-document.querySelectorAll('[data-econ-currency],[data-econ-impact]').forEach(box=>box.addEventListener('change',()=>{const type=box.hasAttribute('data-econ-currency')?'currency':'impact';syncEconomicSelectAll(type);renderEconomicFullList()}));
-document.querySelectorAll('[data-econ-all]').forEach(box=>box.addEventListener('change',()=>{const type=box.dataset.econAll,selector=type==='currency'?'[data-econ-currency]':'[data-econ-impact]';document.querySelectorAll(selector).forEach(x=>x.checked=box.checked);renderEconomicFullList()}));
+document.querySelectorAll('[data-econ-currency],[data-econ-impact]').forEach(box=>box.addEventListener('change',()=>{const type=box.hasAttribute('data-econ-currency')?'currency':'impact';syncEconomicSelectAll(type);updateEconomicDropdownLabels();renderEconomicFullList()}));
+document.querySelectorAll('[data-econ-all]').forEach(box=>box.addEventListener('change',()=>{const type=box.dataset.econAll,selector=type==='currency'?'[data-econ-currency]':'[data-econ-impact]';document.querySelectorAll(selector).forEach(x=>x.checked=box.checked);updateEconomicDropdownLabels();renderEconomicFullList()}));
 $('econRange')?.addEventListener('change',renderEconomicFullList);
 if($('econRefresh'))$('econRefresh').onclick=()=>{if($('economicFullList'))$('economicFullList').innerHTML='<div class="empty">Actualisation…</div>';loadEconomicCalendar(true)};
 function renderHome(){const s=stats(state.trades),closed=closedTrades(state.trades),evaluated=state.trades.filter(t=>t.plan==='yes'||t.plan==='no'),yes=evaluated.filter(t=>t.plan==='yes').length,no=evaluated.length-yes,rate=evaluated.length?yes/evaluated.length*100:null,wins=closed.filter(t=>Number(t.resultR)>0).length,losses=closed.filter(t=>Number(t.resultR)<0).length;$('homeWin').textContent=s.win===null?'—':fmt(s.win,1)+'%';$('homePF').textContent=s.pf===null?'—':(s.pf==='∞'?'∞':fmt(s.pf,2));$('homeExp').textContent=s.exp===null?'—':(s.exp>0?'+':'')+fmt(s.exp,2)+' R';$('homeTotalR').textContent=(s.sum>0?'+':'')+fmt(s.sum,2)+' R';if($('homePlan'))$('homePlan').textContent=rate===null?'—':fmt(rate,1)+'%';$('homeCount').textContent=state.trades.length;$('homeDays').textContent=new Set(state.trades.map(t=>t.date)).size;$('homeWins').textContent=wins;$('homeLosses').textContent=losses;$('planDonut').style.setProperty('--pct',(s.win||0)+'%');$('planDonutText').textContent=s.win===null?'—':fmt(s.win,0)+'%';const period=$('homeChartPeriod')?.value||'all';const chartRows=closedTrades(state.trades).filter(t=>{const d=t.date||'';if(period==='all')return true;const n=new Date();if(period==='month')return d>=today().slice(0,8)+'01'&&d<=today();const cut=new Date();cut.setDate(cut.getDate()-Number(period)+1);return d>=cut.toISOString().slice(0,10)&&d<=today()});const chartSum=chartRows.reduce((a,t)=>a+Number(t.resultR||0),0);$('homeTotalR').textContent=(chartSum>0?'+':'')+fmt(chartSum,2)+' R';$('homeRangeLabel').textContent=period==='7'?'Résultat · 7 jours':period==='30'?'Résultat · 30 jours':period==='month'?'Résultat · 1 mois':'Résultat · depuis toujours';drawCurve($('homeCurve'),state.trades,period);let recent=state.trades.slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).slice(0,5);$('homeRecent').innerHTML=recent.length?table(recent,'trade',true):'<div class="empty">Aucune activité enregistrée.</div>'; $('homeRecent').querySelectorAll('[data-view-trade]').forEach(b=>b.onclick=()=>openTradeDetail(b.dataset.viewTrade));renderReviewReminder()}
