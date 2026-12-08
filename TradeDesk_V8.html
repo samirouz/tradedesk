@@ -719,9 +719,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #a9cbb4!important;bord
 .auth-box .eyebrow,.pin-box .eyebrow{color:#527b60!important}
 .pin-key{background:#f3f7f2!important;color:#234a32!important;border:1px solid #e1e9e0!important;border-radius:15px!important}
 .auth-error{color:#b64c4c}
-#tdBoot{position:fixed;inset:0;z-index:10001;background:#f4f5f1;display:grid;place-items:center;color:#315a40;font:700 12px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:2.5px}
-#tdBoot span{display:block;width:28px;height:28px;border:3px solid #dce8dd;border-top-color:#39734d;border-radius:50%;animation:tdspin .8s linear infinite;margin:0 auto 14px}
-@keyframes tdspin{to{transform:rotate(360deg)}}
+
 #tdLightbox{position:fixed;inset:0;z-index:10020;background:rgba(8,13,10,.96);display:none;align-items:center;justify-content:center;padding:18px;touch-action:pan-y}
 #tdLightbox.open{display:flex}
 #tdLightbox img{max-width:100%;max-height:calc(100dvh - 90px);object-fit:contain;border-radius:8px}
@@ -811,7 +809,7 @@ tbody tr:hover{background:#1b2630!important}
 .auth-box h1,.pin-box h1{color:#f5f7f4!important}.auth-box p,.pin-box p,.auth-box label{color:#aab8b0!important}
 .auth-box input,.pin-user{background:#101715!important;color:#f5f7f4!important;border-color:#3b4d44!important}
 .pin-key{background:#202d28!important;color:#f5f7f4!important;border-color:#34443e!important}
-#tdBoot{background:#090c10!important;color:var(--accent)!important}#tdBoot span{border-color:#293541!important;border-top-color:var(--accent)!important}
+
 #tdLightbox{background:rgba(3,6,9,.97)!important}
 @media(max-width:700px){.main{padding:16px 12px calc(112px + env(safe-area-inset-bottom))!important}.masthead{margin-bottom:18px!important}.page-head h1{font-size:25px!important}.panel{padding:13px!important}.metric{padding:12px!important}.session-card-time{font-size:18px!important}}
 </style>
@@ -1956,7 +1954,7 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 @media(max-width:520px){#modalBg.detail-mode .trade-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}#modalBg.detail-mode .trade-detail-data{min-height:68px!important;padding:11px!important}#modalBg.detail-mode .trade-detail-data strong{font-size:14px!important}}
 </style>
 </head>
-<body><div id="tdBoot"><div><span></span>TRADEDESK</div></div><div id="tdLightbox" role="dialog" aria-modal="true" aria-label="Capture du trade"><button id="tdLightboxClose" type="button" aria-label="Fermer">×</button><img id="tdLightboxImage" alt="Capture du trade"><div id="tdLightboxCaption"></div></div>
+<body><div id="tdLightbox" role="dialog" aria-modal="true" aria-label="Capture du trade"><button id="tdLightboxClose" type="button" aria-label="Fermer">×</button><img id="tdLightboxImage" alt="Capture du trade"><div id="tdLightboxCaption"></div></div>
 <div class="app">
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 <aside class="sidebar" id="sidebar"><div class="drawer-head"><strong>MENU</strong></div>
@@ -2113,8 +2111,8 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), today=()=>new Date().toLocaleDateString('en-CA');
-let bootFailsafe=setTimeout(()=>{const boot=$('tdBoot');if(boot){console.warn('TradeDesk : sécurité de démarrage activée.');boot.remove()}},15000);
-function showBootOff(){clearTimeout(bootFailsafe);const boot=$('tdBoot');if(boot)boot.remove()}
+// Écran de chargement supprimé : l'application s'affiche directement.
+function showBootOff(){}
 const KEY='tradedesk_v6_data';
 const defaults={trades:[],opportunities:[],strategies:[],campaigns:[],realRefs:[],days:{},risks:[],settings:{instruments:['MGC1!','MES1!','MNQ1!','CL1!','XAUUSD','BTCUSD'],instrumentSpecs:{'MGC1!':{name:'Micro Gold Futures',market:'CME',tickSize:0.1,tickValue:1,pointValue:10,currency:'USD',verified:true},'MES1!':{name:'Micro E-mini S&P 500',market:'CME',tickSize:0.25,tickValue:1.25,pointValue:5,currency:'USD',verified:true},'MNQ1!':{name:'Micro E-mini Nasdaq-100',market:'CME',tickSize:0.25,tickValue:0.5,pointValue:2,currency:'USD',verified:true},'CL1!':{name:'WTI Crude Oil Futures',market:'CME',tickSize:0.01,tickValue:10,pointValue:1000,currency:'USD',verified:true}},strategies:['London Structure V1','NY Reversal V1','Breakout / Retest','Pullback'],timeframes:['M5','M15','M30','H1','H4','D1'],confluences:['CHoCH','BOS','iBOS','Liquidity Sweep','FVG','Order Block','VWAP','Volume Profile','POC','Premium / Discount','High / Low de session'],errors:['Entrée anticipée','Sortie prématurée','Stop Loss déplacé','FOMO','Revenge trading','Mauvaise lecture du contexte','Non-respect du risque','Surtrading','Trade hors setup']}};
 let selectedBacktestMonth='all';
