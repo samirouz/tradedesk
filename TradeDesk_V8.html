@@ -2160,7 +2160,7 @@ async function loadCloudData(){
  console.warn('TradeDesk: no cloud backup for user',currentUser.id);
 }
 function showLocalMode(message){$('authGate').style.display='none';showBootOff();setCloudStatus(message||'Cloud : hors ligne');ensureCloudRetry()}
-async function retryCloudConnection(){const b=$('cloudRetry');if(b){b.disabled=true;b.textContent='Connexion…'}try{if(!supabaseClient)supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(!data?.session){$('authGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : connexion requise');return}currentUser=data.session.user;await loadCloudData();}catch(e){console.warn('TradeDesk cloud retry:',e);showLocalMode('Cloud : indisponible');toast('Connexion cloud impossible. Tes données locales restent accessibles.')}finally{if(b){b.disabled=false;b.textContent='Reconnecter le cloud ↻';b.hidden=!!(currentUser&&supabaseClient&&!cloudDirty)}}}
+async function retryCloudConnection(){const b=$('cloudRetry');if(b){b.disabled=true;b.textContent='Connexion…'}try{if(!supabaseClient)supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(!data?.session){$('authGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : connexion requise');return}currentUser=data.session.user;await loadCloudData();}catch(e){console.warn('TradeDesk cloud retry:',e);showLocalMode('Cloud : erreur · '+(e?.message||'cause inconnue').slice(0,110));toast('Connexion cloud impossible : '+(e?.message||'cause inconnue'))}finally{if(b){b.disabled=false;b.textContent='Reconnecter le cloud ↻';b.hidden=!!(currentUser&&supabaseClient&&!cloudDirty)}}}
 
 function setAuthMode(mode){authMode=mode;$('authTitle').textContent=mode==='login'?'Connexion':'Créer mon compte';$('authDescription').textContent=mode==='login'?'Connecte-toi avec ton adresse e-mail et ton mot de passe.':'Crée ton compte TradeDesk avec ton adresse e-mail et un mot de passe.';$('authSubmit').textContent=mode==='login'?'Se connecter':'Créer mon compte';$('authToggle').textContent=mode==='login'?'Créer mon compte':'J’ai déjà un compte';$('authPassword').autocomplete=mode==='login'?'current-password':'new-password';$('authError').textContent=''}
 async function initCloudAuth(){
@@ -2174,7 +2174,7 @@ async function initCloudAuth(){
   if(data?.session){
    currentUser=data.session.user;
    try{await Promise.race([loadCloudData(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Cloud lent ou indisponible')),8000))]);}
-   catch(e){console.warn('TradeDesk cloud indisponible, données locales conservées',e);showLocalMode('Cloud : hors ligne · données locales');}
+   catch(e){console.warn('TradeDesk cloud indisponible, données locales conservées',e);showLocalMode('Cloud : erreur · '+(e?.message||'cause inconnue').slice(0,110));}
   }else{
    currentUser=null;$('authGate').style.display='flex';setCloudStatus('Cloud : connexion requise');showBootOff();
   }
@@ -2185,7 +2185,7 @@ async function initCloudAuth(){
   });
  }catch(e){
   console.warn('TradeDesk auth init:',e);currentUser=null;
-  showLocalMode('Cloud : indisponible · données locales');
+  showLocalMode('Cloud : erreur · '+(e?.message||'cause inconnue').slice(0,110));
   $('authError').textContent='Connexion cloud indisponible. Tu peux réessayer depuis le menu.';
  }
 }
