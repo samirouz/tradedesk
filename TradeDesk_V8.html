@@ -2383,7 +2383,16 @@ function closedTrades(rows){return rows.filter(t=>!['Ouvert','En cours'].include
 function stats(rows){const c=closedTrades(rows),r=c.map(t=>Number(t.resultR)),wins=r.filter(x=>x>0),loss=r.filter(x=>x<0),gw=wins.reduce((a,b)=>a+b,0),gl=Math.abs(loss.reduce((a,b)=>a+b,0));return{count:rows.length,closed:c.length,win:c.length?wins.length/c.length*100:null,exp:c.length?r.reduce((a,b)=>a+b,0)/c.length:null,pf:gl?gw/gl:gw?'∞':null,sum:r.reduce((a,b)=>a+b,0)}}
 function drawCurve(el,rows,period='all'){let filtered=closedTrades(rows);const now=new Date(),todayStr=today();if(period==='7'||period==='30'){const days=Number(period),cut=new Date(now);cut.setDate(cut.getDate()-days+1);const min=cut.toISOString().slice(0,10);filtered=filtered.filter(t=>t.date>=min&&t.date<=todayStr)}else if(period==='month'){const min=todayStr.slice(0,8)+'01';filtered=filtered.filter(t=>t.date>=min&&t.date<=todayStr)}const ordered=filtered.slice().sort((a,b)=>(a.date+' '+(a.time||'')).localeCompare(b.date+' '+(b.time||'')));if(!ordered.length){el.innerHTML='<div class="chart-empty">La courbe apparaîtra après tes premiers trades clôturés.</div>';return}let v=0,vals=ordered.map(t=>v+=Number(t.resultR)),min=Math.min(0,...vals),max=Math.max(0,...vals),range=max-min||1,w=760,h=205,p=16,pts=vals.map((x,i)=>[p+(vals.length===1?(w-2*p)/2:i/(vals.length-1)*(w-2*p)),h-p-(x-min)/range*(h-2*p)]),d=pts.map((q,i)=>(i?'L':'M')+q[0]+','+q[1]).join(' ');el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Courbe de performance cumulée en R"><line x1="${p}" y1="${h-p}" x2="${w-p}" y2="${h-p}" stroke="#e2e7df"/><line x1="${p}" y1="${p}" x2="${w-p}" y2="${p}" stroke="#edf0e9" stroke-dasharray="3 5"/><path d="${d}" fill="none" stroke="#16834f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="${p}" y="12" fill="#78847d" font-size="11">${fmt(vals.at(-1))}R</text></svg>`}
 const ECON_API='https://showmytrades.com/api/public/calendar/v1';
+const ECON_CACHE_KEY='tradedesk_economic_calendar_v1';
 let economicEvents=[];let economicLastLoaded=0;let economicLoading=null;
+// Hydratation synchrone du cache local : les annonces s'affichent avant tout appel réseau.
+try{
+ const cached=JSON.parse(localStorage.getItem(ECON_CACHE_KEY)||'null');
+ if(cached&&Array.isArray(cached.events)){
+  economicEvents=cached.events.filter(e=>e&&e.time&&e.title).sort((a,b)=>new Date(a.time)-new Date(b.time));
+  economicLastLoaded=Number(cached.savedAt)||0;
+ }
+}catch(cacheReadError){console.warn('Cache économique illisible :',cacheReadError)}
 function parisDate(d=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
 function parisTime(iso){const d=new Date(iso);return new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hour12:false}).format(d)}
 function parisDayLabel(iso){const d=new Date(iso);return new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'long',day:'numeric',month:'long'}).format(d)}
