@@ -2336,9 +2336,21 @@ async function initCloudAuth(){
  }
 }
 document.addEventListener('visibilitychange',async()=>{
+ // iOS Safari peut émettre visibilitychange pendant l'autoremplissage ou
+ // le retour du clavier. Ne jamais rouvrir l'écran de connexion sur ce seul signal.
  if(document.visibilityState!=='visible'||!supabaseClient)return;
- try{const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(data?.session){currentUser=data.session.user}else{currentUser=null;$('authGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : reconnexion requise')}}
- catch(e){console.warn('TradeDesk reprise session:',e);setCloudStatus('Cloud : hors ligne');ensureCloudRetry()}
+ const checkVersion=authFlowVersion;
+ try{
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+  if(checkVersion!==authFlowVersion)return;
+  if(data?.session){
+   currentUser=data.session.user;
+   setCloudStatus('Cloud : session active',true);
+  }
+  // Si aucune session n'est retournée ici, ne rien changer à l'interface :
+  // seul le formulaire de connexion ou une déconnexion explicite contrôle l'accès.
+ }catch(e){console.warn('TradeDesk reprise session:',e);setCloudStatus('Cloud : vérification momentanément indisponible');ensureCloudRetry()}
 });
 $('cloudLoginBtn').addEventListener('click',openCloudLogin);
 $('authToggle').onclick=()=>setAuthMode(authMode==='login'?'signup':'login');
