@@ -2239,6 +2239,8 @@ async function handleAuthenticatedSession(session){
  catch(e){console.warn('TradeDesk récupération cloud:',e);showLocalMode('Cloud : erreur · '+(e?.message||'cause inconnue').slice(0,100))}
 }
 async function initCloudAuth(){
+ // Bloquer l’espace personnel tant que l’authentification n’a pas été vérifiée.
+ $('authGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : vérification de la connexion…');
  ensureCloudRetry();
  try{
   const client=await getSupabaseClient();
@@ -2254,7 +2256,12 @@ async function initCloudAuth(){
   clearLegacyPin();
   if(data?.session){currentUser=data.session.user;try{await loadCloudData()}catch(e){console.warn('TradeDesk cloud au démarrage:',e);showLocalMode('Cloud : erreur · '+(e?.message||'cause inconnue').slice(0,100))}}
   else{currentUser=null;$('authGate').style.display='flex';setCloudStatus('Cloud : connexion requise');}
- }catch(e){console.warn('TradeDesk initialisation cloud:',e);showLocalMode('Cloud : erreur · '+(e?.message||'cause inconnue').slice(0,100))}
+ }catch(e){
+  console.warn('TradeDesk initialisation cloud:',e);
+  // Ne jamais masquer l’écran de connexion si la session n’a pas pu être vérifiée.
+  currentUser=null;$('authGate').style.display='flex';setAuthMode('login');showBootOff();
+  setCloudStatus('Cloud : connexion requise · '+(e?.message||'service indisponible').slice(0,80));
+ }
 }
 document.addEventListener('visibilitychange',async()=>{
  if(document.visibilityState!=='visible'||!supabaseClient)return;
