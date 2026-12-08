@@ -2977,7 +2977,7 @@ let tdTouchStart=0;$('tdLightbox').addEventListener('touchstart',e=>{tdTouchStar
 function renderAll(){renderHome();renderTrading();renderBacktest();renderAnalytics();renderCalendar();renderRisk();renderSettings()}
 // Raccourcis de création
 
-renderAll();nav('home');loadEconomicCalendar();setInterval(()=>loadEconomicCalendar(true),15*60*1000);initCloudAuth();
+try{renderAll();nav('home')}catch(startError){console.error('TradeDesk affichage initial:',startError);showBootOff();const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}loadEconomicCalendar();setInterval(()=>loadEconomicCalendar(true),15*60*1000);initCloudAuth();
 })();
 </script>
 
