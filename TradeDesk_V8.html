@@ -2528,7 +2528,7 @@ async function loadEconomicCalendar(force=false){
  economicLoading=(async()=>{
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);
   try{
-   const response=await fetch(ECON_API+'?impact=all&days=30',{headers:{'Accept':'application/json'},cache:'default',signal:controller.signal});
+   const response=await fetch(ECON_API+'?impact=all&days=30',{headers:{'Accept':'application/json'},cache:'force-cache',signal:controller.signal});
    if(!response.ok)throw new Error('HTTP '+response.status);
    const data=await response.json();
    if(!Array.isArray(data.events))throw new Error('Format de réponse inattendu');
@@ -3102,7 +3102,7 @@ let tdTouchStart=0;$('tdLightbox').addEventListener('touchstart',e=>{tdTouchStar
 function renderAll(){renderHome();renderTrading();renderBacktest();renderAnalytics();renderCalendar();renderRisk();renderSettings()}
 // Raccourcis de création
 
-try{renderAll();nav('home');showBootOff()}catch(startError){console.error('TradeDesk affichage initial:',startError);showBootOff();const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}renderEconomicHome();loadEconomicCalendar();setInterval(()=>loadEconomicCalendar(true),15*60*1000);initCloudAuth();
+try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrier:',e)}loadEconomicCalendar();try{renderAll();nav('home');showBootOff()}catch(startError){console.error('TradeDesk affichage initial:',startError);showBootOff();const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}setInterval(()=>loadEconomicCalendar(true),15*60*1000);initCloudAuth();
 })();
 </script>
 
