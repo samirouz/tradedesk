@@ -2106,7 +2106,7 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 </div>
 <div class="global-controls"><button class="global-home" id="globalHomeBtn" type="button" aria-label="Retour à l'accueil" title="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg></button><button class="mobile-menu-toggle" id="mobileMenu" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
 
-<div class="auth-gate" id="authGate"><div class="auth-box"><div class="eyebrow">TRADEDESK · ESPACE PERSONNEL</div><h1 id="authTitle">Connexion</h1><p id="authDescription">Activation ou récupération du compte cloud TradeDesk.</p><form id="authForm"><label for="authEmail">Adresse e-mail</label><input id="authEmail" type="email" autocomplete="email" required placeholder="toi@exemple.com"><label for="authPassword">Mot de passe</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="8 caractères minimum"><div class="auth-actions"><button class="btn primary" id="authSubmit" type="submit">Se connecter</button><button class="auth-switch" id="authToggle" type="button">Créer mon compte</button></div></form><div class="auth-error" id="authError" role="status"></div></div></div>
+<div class="auth-gate" id="authGate" style="display:flex"><div class="auth-box"><div class="eyebrow">TRADEDESK · ESPACE PERSONNEL</div><h1 id="authTitle">Connexion</h1><p id="authDescription">Activation ou récupération du compte cloud TradeDesk.</p><form id="authForm"><label for="authEmail">Adresse e-mail</label><input id="authEmail" type="email" autocomplete="email" required placeholder="toi@exemple.com"><label for="authPassword">Mot de passe</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="8 caractères minimum"><div class="auth-actions"><button class="btn primary" id="authSubmit" type="submit">Se connecter</button><button class="auth-switch" id="authToggle" type="button">Créer mon compte</button></div></form><div class="auth-error" id="authError" role="status"></div></div></div>
 
 <div class="modal-bg" id="modalBg"><div class="modal"><div class="modal-head"><h2 id="modalTitle">Nouvel enregistrement</h2><button class="btn" id="modalClose">✕</button></div><form id="modalForm"><div id="modalFields"></div><div class="form-actions"><button type="button" class="btn" id="modalCancel">Annuler</button><button class="btn primary" type="submit">Enregistrer</button></div></form></div></div>
 <div class="toast" id="toast"></div>
@@ -2218,7 +2218,7 @@ async function loadCloudData(){
  })();
  try{return await cloudLoadPromise}finally{cloudLoadPromise=null}
 }
-function showLocalMode(message){$('authGate').style.display='none';showBootOff();setCloudStatus(message||'Cloud : hors ligne');ensureCloudRetry()}
+function showLocalMode(message){currentUser=null;$('authGate').style.display='flex';setAuthMode('login');showBootOff();setCloudStatus(message||'Cloud : hors ligne');ensureCloudRetry()}
 async function retryCloudConnection(){
  const b=$('cloudRetry');if(b){b.disabled=true;b.textContent='Connexion…'}
  try{
@@ -3114,7 +3114,7 @@ let tdTouchStart=0;$('tdLightbox').addEventListener('touchstart',e=>{tdTouchStar
 function renderAll(){renderHome();renderTrading();renderBacktest();renderAnalytics();renderCalendar();renderRisk();renderSettings()}
 // Raccourcis de création
 
-try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrier:',e)}loadEconomicCalendar();try{renderAll();nav('home');showBootOff()}catch(startError){console.error('TradeDesk affichage initial:',startError);showBootOff();const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}setInterval(()=>loadEconomicCalendar(true),15*60*1000);initCloudAuth();
+try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrier:',e)}loadEconomicCalendar();try{renderAll();nav('home');showBootOff()}catch(startError){console.error('TradeDesk affichage initial:',startError);showBootOff();const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}setInterval(()=>loadEconomicCalendar(true),15*60*1000);$('authGate').style.display='flex';initCloudAuth();
 })();
 </script>
 
