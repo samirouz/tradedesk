@@ -2071,6 +2071,20 @@ async function initCloudAuth(){
  }
 }
 
+document.addEventListener('visibilitychange',async()=>{
+ if(document.visibilityState==='hidden'){if(currentUser)markAppOpened();return}
+ if(document.visibilityState!=='visible'||!currentUser)return;
+ if(sessionExpiredSinceLastOpen()){
+  await syncToCloud();
+  if(supabaseClient)await supabaseClient.auth.signOut({scope:'local'});
+  currentUser=null;localStorage.removeItem(LAST_OPEN_KEY);
+  $('authGate').style.display='flex';setAuthMode('login');
+  $('authError').textContent='Ta session a expiré après 2 heures sans ouverture. Reconnecte-toi.';
+  setCloudStatus('Cloud : session expirée');
+ }else markAppOpened();
+});
+window.addEventListener('pagehide',()=>{if(currentUser)markAppOpened()});
+
 $('authToggle').onclick=()=>setAuthMode(authMode==='login'?'signup':'login');$('authForm').addEventListener('submit',async e=>{e.preventDefault();if(!supabaseClient){$('authError').textContent='Configuration Supabase manquante.';return}const email=$('authEmail').value.trim(),password=$('authPassword').value;$('authSubmit').disabled=true;$('authError').textContent='';try{if(authMode==='signup'){const {data,error}=await supabaseClient.auth.signUp({email,password});if(error)throw error;if(data.session){currentUser=data.user;markAppOpened();await loadCloudData()}else{$('authError').textContent='Compte créé. Vérifie ta boîte e-mail pour confirmer ton adresse, puis connecte-toi.'}}else{const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;markAppOpened();await loadCloudData()}}catch(err){$('authError').textContent=err.message||'Connexion impossible.'}finally{$('authSubmit').disabled=false}});
 $('signOutBtn')?.addEventListener('click',async()=>{if(!supabaseClient)return;await syncToCloud();await supabaseClient.auth.signOut({scope:'local'});currentUser=null;localStorage.removeItem(LAST_OPEN_KEY);clearLegacyPin();$('authGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : déconnecté')});
 
