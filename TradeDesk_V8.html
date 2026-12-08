@@ -2197,7 +2197,7 @@ async function ensureSupabaseSdk(){
 async function getSupabaseClient(){
  if(supabaseClient)return supabaseClient;
  const sdk=await ensureSupabaseSdk();
- supabaseClient=sdk.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
+ supabaseClient=sdk.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage}});
  return supabaseClient;
 }
 function withTimeout(promise,ms,label){
@@ -2351,7 +2351,7 @@ $('authForm').addEventListener('submit',async e=>{
    const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;
    currentUser=data.user;await loadCloudData();
   }
- }catch(err){$('authError').textContent=err.message||'Connexion impossible.';setCloudStatus('Cloud : erreur · '+(err.message||'connexion impossible').slice(0,100))}
+ }catch(err){console.error('TradeDesk connexion / récupération cloud:',err);$('authError').textContent=(err?.message||'Connexion impossible.')+' — Réessaie sans fermer la page.';setCloudStatus('Cloud : erreur · '+(err.message||'connexion impossible').slice(0,100));if(currentUser?.id){try{const {data:sessionData}=await supabaseClient.auth.getSession();if(sessionData?.session){currentUser=sessionData.session.user;}}catch(sessionError){console.warn('Vérification session après erreur:',sessionError)}}}
  finally{$('authSubmit').disabled=false}
 });
 $('signOutBtn')?.addEventListener('click',async()=>{
