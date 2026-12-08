@@ -1964,7 +1964,7 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
  <div class="nav-label">ESPACE</div>
  <nav class="nav">
   <button data-page="home" class="active"><span class="ico">⌂</span>Accueil</button>
-  <button data-page="trading"><span class="ico">↗</span>Journal de trading</button>
+  <button data-page="trading"><span class="ico">↗</span>Journal</button>
   
   <button data-page="calendar"><span class="ico">▦</span>Calendrier</button>
  </nav>
@@ -2044,7 +2044,7 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 
 <section class="page" id="page-analytics">
  <div class="page-head"><div><div class="eyebrow">LABORATOIRE DE STRATÉGIES</div><h1>Analytics</h1></div></div>
- <div class="analytics-controls panel"><label>Source des données<select id="analyticsSource"><option value="backtest">Backtest</option><option value="trading">Trading réel clôturé</option></select></label><label>Période<select id="analyticsPeriod"><option value="all">Tout l’historique</option><option value="30">30 derniers jours</option><option value="90">90 derniers jours</option><option value="year">Cette année</option></select></label></div>
+ <div class="analytics-controls panel"><label>Source des données<select id="analyticsSource"><option value="all">Tous · réel + backtest</option><option value="backtest">Backtest</option><option value="trading">Trading réel clôturé</option></select></label><label>Période<select id="analyticsPeriod"><option value="all">Tout l’historique</option><option value="30">30 derniers jours</option><option value="90">90 derniers jours</option><option value="year">Cette année</option></select></label></div>
  <div class="analytics-kpis" id="analyticsKpis"></div>
  <div class="panel analytics-curve-panel"><div class="section-title"><div><h2>Performance cumulée</h2><p>Résultat cumulé en R, trade après trade.</p></div></div><div id="analyticsCurve" class="analytics-curve"></div></div>
  <div class="analytics-quality" id="analyticsQuality"></div>
@@ -2899,8 +2899,9 @@ function saveOpportunity(f){
 }
 
 function analyticsRows(){
- const source=$('analyticsSource')?.value||'backtest',period=$('analyticsPeriod')?.value||'all';
- let rows=source==='trading'?closedTrades(state.trades):state.opportunities.filter(o=>o.resultR!==''&&o.resultR!==null&&o.resultR!==undefined&&Number.isFinite(Number(o.resultR)));
+ const source=$('analyticsSource')?.value||'all',period=$('analyticsPeriod')?.value||'all';
+ const realRows=closedTrades(state.trades),backtestRows=state.opportunities.filter(o=>o.status!=='refused'&&o.resultR!==''&&o.resultR!==null&&o.resultR!==undefined&&Number.isFinite(Number(o.resultR)));
+ let rows=source==='trading'?realRows:source==='all'?[...realRows,...backtestRows]:backtestRows;
  const now=today();let cut='';if(period==='30'||period==='90'){const d=new Date();d.setDate(d.getDate()-Number(period)+1);cut=d.toLocaleDateString('en-CA')}else if(period==='year')cut=now.slice(0,4)+'-01-01';
  if(cut)rows=rows.filter(x=>(x.date||'')>=cut&&(x.date||'')<=now);
  return rows.slice().sort((a,b)=>((a.date||'')+' '+(a.time||'')).localeCompare((b.date||'')+' '+(b.time||'')));
@@ -2909,7 +2910,7 @@ function analyticsMetricRows(rows){const vals=rows.map(x=>Number(x.resultR)).fil
 function analyticsGroup(rows,dimension){const groups=new Map();rows.forEach(r=>{let values=dimension==='confluences'?(Array.isArray(r.confluences)?r.confluences:[]):dimension==='error'?(Array.isArray(r.errors)?r.errors:(r.error&&r.error!=='Aucune'?[r.error]:[])):dimension==='weekday'?[r.date?new Date(r.date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long'}):'Non renseigné']:dimension==='confluenceCombo'?[(Array.isArray(r.confluences)&&r.confluences.length?r.confluences.slice().sort().join(' + '):'Aucune confluence')]:[r[dimension]||'Non renseigné'];values.forEach(v=>{const k=String(v||'Non renseigné').trim();if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)})});return [...groups.entries()].map(([name,items])=>({name,...analyticsMetricRows(items)})).sort((a,b)=>(b.exp??-Infinity)-(a.exp??-Infinity));}
 function analyticsTable(title,desc,rows,dimension){const data=analyticsGroup(rows,dimension);if(!data.length)return `<section class="analytics-section"><h2>${title}</h2><p>${desc}</p><div class="empty">Pas encore de données.</div></section>`;return `<section class="analytics-section"><h2>${title}</h2><p>${desc}</p><div class="analytics-table-wrap"><table class="analytics-table"><thead><tr><th>Condition</th><th>Trades</th><th>Winrate</th><th>Expectancy</th><th>PF</th></tr></thead><tbody>${data.map(x=>`<tr><td>${esc(x.name)}${x.n<5?'<span class="analytics-sample">Faible n</span>':''}</td><td>${x.n}</td><td>${x.win===null?'—':fmt(x.win,0)+'%'}</td><td class="${x.exp>0?'best':''}">${x.exp===null?'—':(x.exp>0?'+':'')+fmt(x.exp,2)+'R'}</td><td>${x.pf===null?'—':x.pf==='∞'?'∞':fmt(x.pf,2)}</td></tr>`).join('')}</tbody></table></div></section>`}
 function renderAnalytics(){
- const rows=analyticsRows(),m=analyticsMetricRows(rows),source=$('analyticsSource')?.value||'backtest';
+ const rows=analyticsRows(),m=analyticsMetricRows(rows),source=$('analyticsSource')?.value||'all';
  $('analyticsKpis').innerHTML=[['Trades analysés',m.n,'Positions clôturées avec R valide'],['Winrate',m.win===null?'—':fmt(m.win,1)+'%','Trades gagnants / trades clôturés'],['Expectancy',m.exp===null?'—':(m.exp>0?'+':'')+fmt(m.exp,2)+'R','R moyen par trade'],['Profit Factor',m.pf===null?'—':m.pf==='∞'?'∞':fmt(m.pf,2),'Gains bruts / pertes brutes'],['Résultat cumulé', (m.sum>0?'+':'')+fmt(m.sum,2)+'R','Somme des résultats en R'],['Drawdown max',fmt(m.maxDD,2)+'R','Baisse maximale depuis un sommet']].map(x=>`<article class="analytics-kpi"><span>${x[0]}</span><strong>${x[1]}</strong><small>${x[2]}</small></article>`).join('');
  drawCurve($('analyticsCurve'),rows,'all');
  $('analyticsQuality').innerHTML=m.n<5?`Échantillon encore trop faible : ${m.n} trade(s). Attends au moins 5 observations pour commencer à comparer, et idéalement 30 à 100 pour des conclusions plus solides.`:m.n<30?`Échantillon exploratoire : ${m.n} trades. Les tendances sont indicatives ; évite de modifier ta stratégie sur ces seuls résultats.`:`Échantillon de ${m.n} trades. Les résultats restent historiques : valide toute amélioration sur une nouvelle période non utilisée pour construire la stratégie.`;
