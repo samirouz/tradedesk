@@ -2285,7 +2285,7 @@ async function loadCloudData(){
  })();
  try{return await cloudLoadPromise}finally{cloudLoadPromise=null}
 }
-function showLocalMode(message){currentUser=null;$('authGate').style.display='flex';setAuthMode('login');showBootOff();setCloudStatus(message||'Cloud : hors ligne');ensureCloudRetry()}
+function showLocalMode(message){currentUser=null;$('authGate').style.display='none';showBootOff();if(currentPage!=='home')nav('home');else{renderAll()}setCloudStatus(message||'Cloud : hors ligne');ensureCloudRetry();toast('Connexion au compte réussie, mais lecture du cloud impossible. Tes données locales sont conservées. '+(message||''))}
 async function retryCloudConnection(){
  const b=$('cloudRetry');if(b){b.disabled=true;b.textContent='Connexion…'}
  try{
@@ -2351,7 +2351,7 @@ $('authForm').addEventListener('submit',async e=>{
    const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;
    currentUser=data.user;await loadCloudData();
   }
- }catch(err){console.error('TradeDesk connexion / récupération cloud:',err);$('authError').textContent=(err?.message||'Connexion impossible.')+' — Réessaie sans fermer la page.';setCloudStatus('Cloud : erreur · '+(err.message||'connexion impossible').slice(0,100));if(currentUser?.id){try{const {data:sessionData}=await supabaseClient.auth.getSession();if(sessionData?.session){currentUser=sessionData.session.user;}}catch(sessionError){console.warn('Vérification session après erreur:',sessionError)}}}
+ }catch(err){console.error('TradeDesk connexion / récupération cloud:',err);let sessionValid=false;try{const {data:sessionData}=await supabaseClient.auth.getSession();if(sessionData?.session){currentUser=sessionData.session.user;sessionValid=true}}catch(sessionError){console.warn('Vérification session après erreur:',sessionError)}if(sessionValid){showLocalMode('Cloud : connecté, mais récupération impossible · '+(err?.message||'erreur inconnue').slice(0,100))}else{$('authError').textContent=(err?.message||'Connexion impossible.')+' — Vérifie tes identifiants.';setCloudStatus('Cloud : erreur · '+(err.message||'connexion impossible').slice(0,100))}}
  finally{$('authSubmit').disabled=false}
 });
 $('signOutBtn')?.addEventListener('click',async()=>{
