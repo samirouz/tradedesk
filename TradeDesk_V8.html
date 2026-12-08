@@ -2011,7 +2011,7 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
  </div></div>
  <div class="trade-history-head"><h2 id="journalHistoryTitle">Historique complet</h2><span class="muted" id="journalCount"></span></div>
  <div id="tradeTable" class="trade-cards"><div class="empty">Aucune activité enregistrée.</div></div>
- <div class="trade-export-bottom"><button class="btn trade-export" id="tradeExport">Exporter CSV</button></div>
+ <div class="trade-export-bottom"><button class="btn trade-export" id="tradeExport">Exporter les trades réels</button></div>
 </section>
 
 <section class="page" id="page-trade-log">
@@ -2238,6 +2238,7 @@ if('scrollRestoration' in history)history.scrollRestoration='auto';history.repla
 function closeMobileNav(){document.body.classList.remove('nav-open');$('sidebar').classList.remove('open');$('sidebarBackdrop').classList.remove('open');$('mobileMenu').setAttribute('aria-expanded','false')}
 function toggleMobileNav(){const open=!$('sidebar').classList.contains('open');$('sidebar').classList.toggle('open',open);$('sidebarBackdrop').classList.toggle('open',open);document.body.classList.toggle('nav-open',open);$('mobileMenu').setAttribute('aria-expanded',String(open))}
 function nav(page,fromHistory=false){
+ if(page==='backtest'||page==='backtest-log')page='trading';
  if(!page||!$('page-'+page))return;
  if(page===currentPage&&!$('modalBg').classList.contains('open'))return;
  if($('modalBg').classList.contains('open')){closeModal();if($('modalBg').classList.contains('open'))return}
@@ -2476,7 +2477,7 @@ function renderUnifiedJournal(){
 document.querySelectorAll('[data-journal-filter]').forEach(b=>b.addEventListener('click',()=>{journalFilter=b.dataset.journalFilter;renderUnifiedJournal()}));
 ['tradePeriod','tradeInstrument','tradeSession','tradeSearch'].forEach(id=>$(id)?.addEventListener('input',renderUnifiedJournal));
 $('newTrade').onclick=openUnifiedNew;
-function renderTrading(){
+function renderTradingLegacy(){
  state.trades.forEach(tradeLedger);
  const cut=dateCut($('tradePeriod').value),inst=$('tradeInstrument').value,sess=$('tradeSession').value,q=$('tradeSearch').value.toLowerCase();
  let rows=state.trades.filter(t=>(!cut||t.date>=cut)&&(!inst||t.instrument===inst)&&(!sess||t.session===sess)&&(!q||`${t.instrument} ${t.account} ${t.session} ${t.notes}`.toLowerCase().includes(q))).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
@@ -2493,6 +2494,7 @@ function renderTrading(){
  $('tradeInstrument').innerHTML='<option value="">Tous les instruments</option>'+state.settings.instruments.map(x=>`<option ${x===inst?'selected':''}>${esc(x)}</option>`).join('');
  $('tradeTable').querySelectorAll('[data-view-trade]').forEach(b=>b.onclick=()=>openTradeDetail(b.dataset.viewTrade));
 }
+function renderTrading(){return renderUnifiedJournal()}
 $('openTradeLog').onclick=()=>nav('trade-log');
 
 function tradeSpecFor(ticker){const custom=state.settings.instrumentSpecs?.[ticker]||{};const points={MGC:10,"MGC1!":10,MES:5,"MES1!":5,MNQ:2,"MNQ1!":2,ES:50,"ES1!":50,NQ:20,"NQ1!":20,CL:1000,"CL1!":1000},ticks={MGC:.1,"MGC1!":.1,MES:.25,"MES1!":.25,MNQ:.25,"MNQ1!":.25,ES:.25,"ES1!":.25,NQ:.25,"NQ1!":.25,CL:.01,"CL1!":.01};return{pointValue:Number(custom.pointValue)||points[ticker]||0,tickSize:Number(custom.tickSize)||ticks[ticker]||0}}
