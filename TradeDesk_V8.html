@@ -2119,7 +2119,7 @@ const KEY='tradedesk_v6_data';
 const defaults={trades:[],opportunities:[],strategies:[],campaigns:[],realRefs:[],days:{},risks:[],settings:{instruments:['MGC1!','MES1!','MNQ1!','CL1!','XAUUSD','BTCUSD'],instrumentSpecs:{'MGC1!':{name:'Micro Gold Futures',market:'CME',tickSize:0.1,tickValue:1,pointValue:10,currency:'USD',verified:true},'MES1!':{name:'Micro E-mini S&P 500',market:'CME',tickSize:0.25,tickValue:1.25,pointValue:5,currency:'USD',verified:true},'MNQ1!':{name:'Micro E-mini Nasdaq-100',market:'CME',tickSize:0.25,tickValue:0.5,pointValue:2,currency:'USD',verified:true},'CL1!':{name:'WTI Crude Oil Futures',market:'CME',tickSize:0.01,tickValue:10,pointValue:1000,currency:'USD',verified:true}},strategies:['London Structure V1','NY Reversal V1','Breakout / Retest','Pullback'],timeframes:['M5','M15','M30','H1','H4','D1'],confluences:['CHoCH','BOS','iBOS','Liquidity Sweep','FVG','Order Block','VWAP','Volume Profile','POC','Premium / Discount','High / Low de session'],errors:['Entrée anticipée','Sortie prématurée','Stop Loss déplacé','FOMO','Revenge trading','Mauvaise lecture du contexte','Non-respect du risque','Surtrading','Trade hors setup']}};
 let state=load(), currentPage='home', modalMode='', editingId=null, selectedDay=today(), calDate=new Date(), quickCampaignId=null, modalDirty=false;
 function load(){try{return Object.assign(structuredClone(defaults),JSON.parse(localStorage.getItem(KEY)||'{}'),{settings:Object.assign({},defaults.settings,JSON.parse(localStorage.getItem(KEY)||'{}').settings||{})})}catch(e){return structuredClone(defaults)}}
-let supabaseClient=null,supabaseSdkPromise=null,currentUser=null,cloudSaveTimer=null,cloudBusy=false,cloudDirty=false,authMode='login',authListener=null;
+let supabaseClient=null,supabaseSdkPromise=null,currentUser=null,cloudSaveTimer=null,cloudBusy=false,cloudDirty=false,cloudLoadPromise=null,authMode='login',authListener=null;
 const LEGACY_PIN_KEYS=['tradedesk_local_pin_v1','tradedesk_local_username_v1','tradedesk_pin_unlocked_v1'];
 function clearLegacyPin(){LEGACY_PIN_KEYS.forEach(k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)})}
 const SUPABASE_URL='https://nqlfzojgqavaatjllkgb.supabase.co';
@@ -2129,8 +2129,11 @@ async function ensureSupabaseSdk(){
  if(supabaseSdkPromise)return supabaseSdkPromise;
  supabaseSdkPromise=new Promise((resolve,reject)=>{
   const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.async=true;
-  script.onload=()=>window.supabase?.createClient?resolve(window.supabase):reject(new Error('Bibliothèque Supabase invalide'));
-  script.onerror=()=>{supabaseSdkPromise=null;reject(new Error('Chargement de la bibliothèque Supabase impossible'))};
+  let settled=false;
+  const finish=(error,sdk)=>{if(settled)return;settled=true;clearTimeout(timer);if(error){supabaseSdkPromise=null;reject(error)}else resolve(sdk)};
+  const timer=setTimeout(()=>{script.remove();finish(new Error('Chargement de Supabase trop long. Le mode local reste disponible.'))},10000);
+  script.onload=()=>window.supabase?.createClient?finish(null,window.supabase):finish(new Error('Bibliothèque Supabase invalide'));
+  script.onerror=()=>finish(new Error('Chargement de la bibliothèque Supabase impossible'));
   document.head.appendChild(script);
  });
  return supabaseSdkPromise;
@@ -2181,30 +2184,38 @@ async function flushCloudSync(){
  if(cloudDirty)await syncToCloud();
  if(cloudDirty)throw new Error('Synchronisation cloud non confirmée : tes données restent sur cet appareil.');
 }
-function hasDataObject(d){return !!(d?.trades?.length||d?.opportunities?.length||d?.strategies?.length||d?.campaigns?.length||d?.realRefs?.length||d?.risks?.length||Object.keys(d?.days||{}).length)}
+function hasDataObject(d){if(!d||typeof d!=='object'||Array.isArray(d))return false;return Object.entries(d).some(([key,value])=>key!=='settings'&&(Array.isArray(value)?value.length>0:value&&typeof value==='object'?Object.keys(value).length>0:value!==null&&value!==''))}
 function hasLocalUserData(){return hasDataObject(state)}
 function getTradeDataCounts(d){return {trades:d?.trades?.length||0,backtests:d?.opportunities?.length||0}}
 async function loadCloudData(){
- if(!currentUser||!supabaseClient)throw new Error('Session cloud absente');
- setCloudStatus('Cloud : récupération des données…');
- const result=await withTimeout(supabaseClient.from('tradedesk_data').select('data,updated_at').eq('user_id',currentUser.id).maybeSingle(),12000,'Lecture Supabase trop longue');
- const {data,error}=result;
- if(error)throw new Error('Lecture cloud : '+(error.message||error.code||'erreur inconnue'));
- if(data?.data&&hasDataObject(data.data)){
-  state=Object.assign(structuredClone(defaults),data.data,{settings:Object.assign({},defaults.settings,data.data.settings||{})});
-  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){console.warn('TradeDesk : cache local non actualisé',e)}
-  cloudDirty=false;renderAll();nav('home');$('authGate').style.display='none';
-  const c=getTradeDataCounts(state);setCloudStatus('Cloud : synchronisé · '+c.trades+' trades / '+c.backtests+' backtests',true);
-  return;
- }
- if(hasLocalUserData()){
-  setCloudStatus('Cloud : restauration de la sauvegarde locale…');
-  await withTimeout(writeCloudSnapshot(),12000,'Écriture Supabase trop longue');
-  cloudDirty=false;$('authGate').style.display='none';showBootOff();
-  const c=getTradeDataCounts(state);setCloudStatus('Cloud : synchronisé · '+c.trades+' trades / '+c.backtests+' backtests',true);
-  return;
- }
- $('authGate').style.display='none';showBootOff();setCloudStatus('Cloud : prêt · aucune donnée distante',true);
+ if(cloudLoadPromise)return cloudLoadPromise;
+ cloudLoadPromise=(async()=>{
+  if(!currentUser||!supabaseClient)throw new Error('Session cloud absente');
+  setCloudStatus('Cloud : récupération des données…');
+  const result=await withTimeout(supabaseClient.from('tradedesk_data').select('data,updated_at').eq('user_id',currentUser.id).maybeSingle(),20000,'Lecture Supabase trop longue');
+  const {data,error}=result;
+  if(error)throw new Error('Lecture cloud : '+(error.message||error.code||'erreur inconnue'));
+  let cloudState=data?.data;
+  if(typeof cloudState==='string'){
+   try{cloudState=JSON.parse(cloudState)}catch(parseError){throw new Error('Les données cloud ne sont pas au format JSON attendu. Aucune donnée locale n’a été remplacée.')}
+  }
+  if(cloudState&&hasDataObject(cloudState)){
+   state=Object.assign(structuredClone(defaults),cloudState,{settings:Object.assign({},defaults.settings,cloudState.settings||{})});
+   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){console.warn('TradeDesk : cache local non actualisé',e)}
+   cloudDirty=false;renderAll();nav('home');$('authGate').style.display='none';showBootOff();
+   const c=getTradeDataCounts(state);setCloudStatus('Cloud : synchronisé · '+c.trades+' trades / '+c.backtests+' backtests',true);
+   return;
+  }
+  if(hasLocalUserData()){
+   setCloudStatus('Cloud : restauration de la sauvegarde locale…');
+   await withTimeout(writeCloudSnapshot(),20000,'Écriture Supabase trop longue');
+   cloudDirty=false;$('authGate').style.display='none';showBootOff();
+   const c=getTradeDataCounts(state);setCloudStatus('Cloud : synchronisé · '+c.trades+' trades / '+c.backtests+' backtests',true);
+   return;
+  }
+  $('authGate').style.display='none';showBootOff();setCloudStatus('Cloud : prêt · aucune donnée distante',true);
+ })();
+ try{return await cloudLoadPromise}finally{cloudLoadPromise=null}
 }
 function showLocalMode(message){$('authGate').style.display='none';showBootOff();setCloudStatus(message||'Cloud : hors ligne');ensureCloudRetry()}
 async function retryCloudConnection(){
@@ -2352,14 +2363,7 @@ function sessions(){const now=new Date(),fmtParis=new Intl.DateTimeFormat('fr-FR
 setInterval(sessions,1000);sessions();
 function closedTrades(rows){return rows.filter(t=>!['Ouvert','En cours'].includes(t.status)&&t.resultR!==''&&t.resultR!==null&&t.resultR!==undefined&&Number.isFinite(Number(t.resultR)))}
 function stats(rows){const c=closedTrades(rows),r=c.map(t=>Number(t.resultR)),wins=r.filter(x=>x>0),loss=r.filter(x=>x<0),gw=wins.reduce((a,b)=>a+b,0),gl=Math.abs(loss.reduce((a,b)=>a+b,0));return{count:rows.length,closed:c.length,win:c.length?wins.length/c.length*100:null,exp:c.length?r.reduce((a,b)=>a+b,0)/c.length:null,pf:gl?gw/gl:gw?'∞':null,sum:r.reduce((a,b)=>a+b,0)}}
-function drawCurve(el,rows,period='all'){let filtered=closedTrades(rows);const now=new Date(),todayStr=today();if(period==='7'||period==='30'){const days=Number(period),cut=new Date(now);cut.setDate(cut.getDate()-days+1);const min=cut.toISOString().slice(0,10);filtered=filtered.filter(t=>t.date>=min&&t.date<=todayStr)}else if(period==='month'){const min=todayStr.slice(0,8)+'01';filtered=filtered.filter(t=>t.date>=min&&t.date<=todayStr)}const ordered=filtered.slice().sort((a,b)=>(a.date+' '+(a.time||'')).localeCompare(b.date+' '+(b.time||'')));if(!ordered.length){el.innerHTML='<div class="chart-empty">La courbe apparaîtra après tes premiers trades clôturés.</div>';return}let v=0,vals=ordered.map(t=>v+=Number(t.resultR)),min=Math.min(0,...vals),max=Math.max(0,...vals),range=max-min||1,w=760,h=205,p=16,pts=vals.map((x,i)=>[p+(vals.length===1?(w-2*p)/2:i/(vals.length-1)*(w-2*p)),h-p-(x-min)/range*(h-2*p)]),d=pts.map((q,i)=>(i?'L':'M')+q[0]+','+q[1]).join(' ');el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Courbe de performance cumulée en R"><line x1="${p}" y1="${h-p}" x2="${w-p}" y2="${h-p}" stroke="#e2e7df"/><line x1="${p}" y1="${p}" x2="${w-p}" y2="${p}" stroke="#edf0e9" stroke-dasharray="3 5"/><path d="${d}" fill="none" stroke="#16834f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="${p}" y="12" fill="#78847d" foconst ECON_API='https://showmytrades.com/api/public/calendar/v1';
-const ECON_CACHE_KEY='tradedesk_economic_calendar_cache_v1';
-let economicEvents=[],economicLastLoaded=0,economicLoading=null;
-try{
- const cached=JSON.parse(localStorage.getItem(ECON_CACHE_KEY)||'null');
- if(Array.isArray(cached?.events)){economicEvents=cached.events;economicLastLoaded=Number(cached.savedAt)||0}
-}catch(e){console.warn('Cache annonces économiques illisible',e)}
-hor="end" fill="#a8c0b1" font-size="11">${fmt(vals.at(-1))}R</text></svg>`}
+function drawCurve(el,rows,period='all'){let filtered=closedTrades(rows);const now=new Date(),todayStr=today();if(period==='7'||period==='30'){const days=Number(period),cut=new Date(now);cut.setDate(cut.getDate()-days+1);const min=cut.toISOString().slice(0,10);filtered=filtered.filter(t=>t.date>=min&&t.date<=todayStr)}else if(period==='month'){const min=todayStr.slice(0,8)+'01';filtered=filtered.filter(t=>t.date>=min&&t.date<=todayStr)}const ordered=filtered.slice().sort((a,b)=>(a.date+' '+(a.time||'')).localeCompare(b.date+' '+(b.time||'')));if(!ordered.length){el.innerHTML='<div class="chart-empty">La courbe apparaîtra après tes premiers trades clôturés.</div>';return}let v=0,vals=ordered.map(t=>v+=Number(t.resultR)),min=Math.min(0,...vals),max=Math.max(0,...vals),range=max-min||1,w=760,h=205,p=16,pts=vals.map((x,i)=>[p+(vals.length===1?(w-2*p)/2:i/(vals.length-1)*(w-2*p)),h-p-(x-min)/range*(h-2*p)]),d=pts.map((q,i)=>(i?'L':'M')+q[0]+','+q[1]).join(' ');el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Courbe de performance cumulée en R"><line x1="${p}" y1="${h-p}" x2="${w-p}" y2="${h-p}" stroke="#e2e7df"/><line x1="${p}" y1="${p}" x2="${w-p}" y2="${p}" stroke="#edf0e9" stroke-dasharray="3 5"/><path d="${d}" fill="none" stroke="#16834f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="${p}" y="12" fill="#78847d" font-size="11" font-size="11">${fmt(vals.at(-1))}R</text></svg>`}
 const ECON_API='https://showmytrades.com/api/public/calendar/v1';
 let economicEvents=[];let economicLastLoaded=0;let economicLoading=null;
 function parisDate(d=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
