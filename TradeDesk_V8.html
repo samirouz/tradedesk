@@ -2110,7 +2110,6 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 
 <div class="modal-bg" id="modalBg"><div class="modal"><div class="modal-head"><h2 id="modalTitle">Nouvel enregistrement</h2><button class="btn" id="modalClose">✕</button></div><form id="modalForm"><div id="modalFields"></div><div class="form-actions"><button type="button" class="btn" id="modalCancel">Annuler</button><button class="btn primary" type="submit">Enregistrer</button></div></form></div></div>
 <div class="toast" id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), today=()=>new Date().toLocaleDateString('en-CA');
@@ -2132,10 +2131,22 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toa
 async function syncToCloud(){if(!currentUser||!supabaseClient||cloudBusy||!cloudDirty)return;cloudBusy=true;cloudDirty=false;setCloudStatus('Cloud : synchronisation…');try{const {error}=await supabaseClient.from('tradedesk_data').upsert({user_id:currentUser.id,data:state,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;setCloudStatus('Cloud : synchronisé',true)}catch(e){cloudDirty=true;setCloudStatus('Cloud : erreur de synchronisation');console.error('TradeDesk cloud sync:',e);toast('Synchronisation impossible. Vérifie ta connexion.')}finally{cloudBusy=false;if(cloudDirty)setTimeout(syncToCloud,1800)}}
 async function loadCloudData(){setCloudStatus('Cloud : chargement…');try{const {data,error}=await supabaseClient.from('tradedesk_data').select('data').eq('user_id',currentUser.id).maybeSingle();if(error)throw error;if(data?.data){state=Object.assign(structuredClone(defaults),data.data,{settings:Object.assign({},defaults.settings,data.data.settings||{})});localStorage.setItem(KEY,JSON.stringify(state));}else{state=structuredClone(defaults);const {error:insertError}=await supabaseClient.from('tradedesk_data').upsert({user_id:currentUser.id,data:state,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(insertError)throw insertError;}renderAll();nav('home');$('authGate').style.display='none';setCloudStatus('Cloud : synchronisé',true)}catch(e){console.error(e);setCloudStatus('Cloud : erreur');$('authError').textContent='Impossible de charger tes données cloud : '+(e.message||e);}}
 function setAuthMode(mode){authMode=mode;$('authTitle').textContent=mode==='login'?'Connexion':'Créer mon compte';$('authDescription').textContent=mode==='login'?'Connecte-toi avec ton adresse e-mail et ton mot de passe.':'Crée ton compte TradeDesk avec ton adresse e-mail et un mot de passe.';$('authSubmit').textContent=mode==='login'?'Se connecter':'Créer mon compte';$('authToggle').textContent=mode==='login'?'Créer mon compte':'J’ai déjà un compte';$('authPassword').autocomplete=mode==='login'?'current-password':'new-password';$('authError').textContent=''}
+function loadSupabaseSdk(){
+ if(window.supabase?.createClient)return Promise.resolve(true);
+ return new Promise(resolve=>{
+  let settled=false,index=0;
+  const urls=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];
+  const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);resolve(ok)};
+  const next=()=>{if(index>=urls.length){finish(false);return}const script=document.createElement('script');script.src=urls[index++];script.async=true;script.onload=()=>finish(!!window.supabase?.createClient);script.onerror=next;document.head.appendChild(script)};
+  const timer=setTimeout(()=>finish(!!window.supabase?.createClient),9000);
+  next();
+ });
+}
 async function initCloudAuth(){
  const boot=$('tdBoot');
  try{
-  if(!window.supabase?.createClient)throw new Error('Le service cloud ne répond pas.');
+  const sdkReady=await loadSupabaseSdk();
+  if(!sdkReady||!window.supabase?.createClient)throw new Error('Le service de connexion cloud est indisponible.');
   supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
   const sessionResult=await Promise.race([
    supabaseClient.auth.getSession(),
