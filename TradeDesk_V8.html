@@ -717,6 +717,33 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 #modalBg.econ-detail .econ-learn-values>div:has(small:first-child){background:#1b3037!important}
 #modalBg.econ-detail .econ-learn-values>div:has(small:first-child) small{color:#a7bbbe!important}
 #modalBg.econ-detail .econ-learn-values>div:has(small:first-child) b{color:#f0f5f4!important}
+
+/* Calendrier économique — harmonisation finale avec les cartes de l'accueil */
+#page-econ .econ-intro{display:none!important}
+#page-econ .econ-full-panel>.row .status{display:none!important}
+#page-econ .econ-filters-multi.econ-filter-menu{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px!important;align-items:start!important}
+#page-econ .econ-dropdown{position:relative!important;min-width:0!important}
+#page-econ .econ-dropdown>summary{min-height:54px!important;padding:12px 14px!important;border:1px solid #344a52!important;border-radius:13px!important;background:#17262d!important;color:#eaf1f1!important}
+#page-econ .econ-dropdown[open]>summary{border-radius:13px 13px 0 0!important}
+#page-econ .econ-dropdown-options{position:absolute!important;z-index:100!important;top:calc(100% - 1px)!important;left:0!important;right:0!important;width:auto!important;max-height: min(55vh,390px)!important;overflow-y:auto!important;padding:10px 12px!important;background:#142329!important;border:1px solid #3b555e!important;border-radius:0 0 13px 13px!important;box-shadow:0 14px 28px #0009!important}
+#page-econ .econ-dropdown-options .econ-select-all{display:flex!important;align-items:center!important;gap:10px!important;padding:10px 5px!important;margin:0 0 5px!important;border:0!important;border-bottom:1px solid #344a52!important;border-radius:0!important;background:transparent!important;color:#eaf1f1!important;font-size:12px!important}
+#page-econ .econ-dropdown-options .econ-checks{display:flex!important;flex-direction:column!important;gap:0!important}
+#page-econ .econ-dropdown-options .econ-check{display:flex!important;align-items:center!important;gap:11px!important;min-height:42px!important;padding:8px 5px!important;border:0!important;border-bottom:1px solid #293d44!important;border-radius:0!important;background:transparent!important;color:#dce7e7!important;font-size:13px!important;font-weight:500!important}
+#page-econ .econ-dropdown-options .econ-check:last-child{border-bottom:0!important}
+#page-econ .econ-dropdown-options .econ-check:has(input:checked){background:transparent!important;color:#83d9ca!important;font-weight:700!important}
+#page-econ .econ-dropdown-options input{width:19px!important;height:19px!important;min-width:19px!important;margin:0!important;accent-color:#70cbbb!important}
+#page-econ .econ-filter-menu .econ-range{grid-column:1!important;display:grid!important;gap:6px!important}
+#page-econ .econ-filter-menu #econRefresh{grid-column:2!important;width:100%!important;min-height:52px!important;margin:22px 0 0!important}
+@media(max-width:520px){#page-econ .econ-filters-multi.econ-filter-menu{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:9px!important}#page-econ .econ-dropdown>summary{padding:10px 9px!important;font-size:12px!important}#page-econ .econ-dropdown>summary strong{font-size:10px!important}}
+/* La fiche annonce reprend exactement la palette sombre et les valeurs colorées de l'accueil */
+#modalBg.detail-mode .econ-learn-values{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+#modalBg.detail-mode .econ-learn-values>div{display:grid!important;align-content:start!important;gap:5px!important;min-width:0!important;min-height:58px!important;padding:8px!important;border:1px solid #38505a!important;border-radius:9px!important;background:#1a2a32!important}
+#modalBg.detail-mode .econ-learn-values>div:has(small:first-child){background:#1a2a32!important}
+#modalBg.detail-mode .econ-learn-values small{color:#a9bdc1!important;font-size:10px!important;font-weight:600!important}
+#modalBg.detail-mode .econ-learn-values b{color:#83d9ca!important;font-size:13px!important;font-weight:750!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+#modalBg.detail-mode .econ-learn-values>div:has(small:first-child) b{color:#83d9ca!important}
+#modalBg.detail-mode .econ-learn p{color:#b9c9cc!important}
+#modalBg.detail-mode .econ-learn h4{color:#83d9ca!important}
 </style>
 <style>
 /* TradeDesk V9 — interface inspirée des journaux de trading premium */
@@ -2103,8 +2130,7 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 
 <section class="page" id="page-econ">
  <div class="page-head"><div><h1>Calendrier économique</h1></div></div>
- <div class="panel econ-full-panel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>Événements économiques</h3><p class="muted" style="font-size:10px">Toutes les annonces · horaires de Paris</p></div><span class="status good">Source gratuite</span></div>
- <div class="econ-intro">Consulte les publications susceptibles de provoquer de la volatilité sur le GOLD : inflation, emploi, croissance et décisions des banques centrales. Les horaires sont convertis automatiquement en heure de Paris.</div>
+ <div class="panel econ-full-panel"><div class="row" style="justify-content:flex-start;align-items:center"><h3>Événements économiques</h3></div>
  <div class="econ-filters econ-filters-multi econ-filter-menu">
   <details class="econ-dropdown" id="econCurrencyDropdown"><summary><span>Devises</span><strong id="econCurrencySummary">Choisir</strong></summary><div class="econ-dropdown-options">
    <label class="econ-select-all"><input type="checkbox" data-econ-all="currency"><span>Toutes les devises</span></label>
