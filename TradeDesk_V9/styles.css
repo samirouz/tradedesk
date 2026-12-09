@@ -1896,3 +1896,11 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 
 /* Journal — onglets Trading / Backtest : même typographie et même taille */
 #page-trading .journal-switch button[data-journal-filter]{font-family:inherit!important;font-size:14px!important;font-weight:650!important;text-transform:uppercase!important;letter-spacing:.04em!important;}
+
+/* Bibliothèque — réorganisation manuelle des listes sur mobile et desktop */
+.settings-sort-row{display:flex;align-items:center;gap:8px;min-width:0}
+.settings-sort-row>input{flex:1;min-width:0}
+.settings-sort-actions{display:flex;align-items:center;gap:5px;flex:none}
+.settings-sort-actions .btn{min-width:34px;padding:7px 8px;border-radius:9px}
+.settings-sort-actions .btn:disabled{opacity:.28;cursor:default}
+@media(max-width:520px){.settings-sort-row{gap:5px}.settings-sort-actions{gap:4px}.settings-sort-actions .btn{min-width:32px;padding:7px 6px}}
