@@ -135,7 +135,23 @@
 
 <section class="page" id="page-analytics">
  <div class="page-head"><div><div class="eyebrow">LABORATOIRE DE STRATÉGIES</div><h1>Analytics</h1></div></div>
- <div class="analytics-controls panel"><label>Source des données<select id="analyticsSource"><option value="all">Tous · réel + backtest</option><option value="backtest">Backtest</option><option value="trading">Trading réel clôturé</option></select></label><label>Période<select id="analyticsPeriod"><option value="all">Tout l’historique</option><option value="30">30 derniers jours</option><option value="90">90 derniers jours</option><option value="year">Cette année</option></select></label></div>
+ <div class="analytics-controls panel"><label>Source des données<select id="analyticsSource"><option value="all">Tous</option><option value="backtest">Backtest</option><option value="trading">Trading réel clôturé</option></select></label><label>Période<select id="analyticsPeriod"><option value="all">Tout l’historique</option><option value="30">30 derniers jours</option><option value="90">90 derniers jours</option><option value="year">Cette année</option></select></label></div>
+ <section class="panel analytics-comparator">
+  <div class="section-title"><div><h2>Comparateur de configurations</h2><p>Classe les conditions selon leurs résultats historiques.</p></div></div>
+  <label class="analytics-compare-label">Comparer par
+   <select id="analyticsCompareDimension">
+    <option value="confluenceCombo">Combinaison de confluences</option>
+    <option value="confluences">Confluence</option>
+    <option value="instrument">Instrument</option>
+    <option value="session">Session</option>
+    <option value="timeframe">Timeframe</option>
+    <option value="market">État du marché</option>
+    <option value="bias">Biais du marché</option>
+   </select>
+  </label>
+  <div id="analyticsComparatorResults"></div>
+  <p id="analyticsComparatorNote" class="analytics-compare-note"></p>
+ </section>
  <div class="analytics-kpis" id="analyticsKpis"></div>
  <div class="panel analytics-curve-panel"><div class="section-title"><div><h2>Performance cumulée</h2><p>Résultat cumulé en R, trade après trade.</p></div></div><div id="analyticsCurve" class="analytics-curve"></div></div>
  <div class="analytics-quality" id="analyticsQuality"></div>
@@ -216,7 +232,7 @@
 
 <div class="modal-bg" id="modalBg"><div class="modal"><div class="modal-head"><h2 id="modalTitle">Nouvel enregistrement</h2><button type="button" class="btn" id="modalClose">✕</button></div><form id="modalForm"><div id="modalFields"></div><div class="form-actions"><button type="button" class="btn" id="modalCancel">Annuler</button><button class="btn primary" type="submit">Enregistrer</button></div></form></div></div>
 <div class="toast" id="toast"></div>
-<script src="./app.js?v=full-v8-20-drag-preview" defer></script>
+<script src="./app.js?v=analytics-comparator-v1" defer></script>
 
 <style id="tradedesk-economic-visual-refresh">
 /* Calendrier économique — palette pétrole / turquoise TradeDesk */
