@@ -2184,3 +2184,25 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
  #page-trading .journal-add-row .trade-new{min-height:43px!important;padding:9px 16px!important;font-size:13px!important}
  #page-trading .journal-filter-toggle{min-height:43px!important;padding:0 14px!important}
 }
+
+/* Journal toolbar: Filtres à gauche, Ajouter à droite, sur une ligne */
+#page-trading .journal-action-row{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:space-between!important;gap:12px!important;width:100%!important;
+ margin:14px 0 16px!important;
+}
+#page-trading .journal-action-row .journal-filter-tools,
+#page-trading .journal-action-row .journal-add-row{
+ display:flex!important;align-items:center!important;flex:0 0 auto!important;
+ width:auto!important;min-width:0!important;margin:0!important;padding:0!important;
+}
+#page-trading .journal-action-row .journal-filter-tools{order:0!important;justify-content:flex-start!important}
+#page-trading .journal-action-row .journal-add-row{order:1!important;justify-content:flex-end!important}
+#page-trading .journal-action-row .trade-new,
+#page-trading .journal-action-row .journal-filter-toggle{
+ min-height:44px!important;height:44px!important;margin:0!important;
+ padding:0 18px!important;border-radius:14px!important;font-size:14px!important;
+ white-space:nowrap!important;width:auto!important;
+}
+#page-trading .journal-action-row .journal-filter-panel{position:absolute;z-index:20;top:calc(100% + 8px);left:0}
+#page-trading .journal-action-row .journal-filter-tools{position:relative}
