@@ -2450,3 +2450,23 @@ button,.btn{touch-action:manipulation}
 .settings-crypto-block{margin:22px 0 6px;padding:16px;border:1px solid var(--border,#dfe6e1);border-radius:16px;background:var(--panel,#fff)}
 .settings-crypto-heading{display:grid;gap:5px;margin-bottom:12px}.settings-crypto-heading strong{font-size:14px}.settings-crypto-heading small,.crypto-favorites-head small,.crypto-favorite-row small{color:var(--muted,#7b8983);font-size:11px;line-height:1.45}
 .crypto-favorites-list{display:grid;gap:0}.crypto-favorites-head{display:grid;gap:3px;padding:9px 0 12px}.crypto-favorite-row{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 2px;border-top:1px solid var(--border,#e5ebe7);cursor:pointer}.crypto-favorite-row input{width:19px;height:19px;accent-color:#28785c;flex:none}.crypto-favorite-row>span:nth-of-type(1){display:grid;gap:3px;flex:1}.crypto-favorite-row>span strong{font-size:13px}.crypto-favorite-check{color:#2b8a68;font-size:17px;opacity:.35}.crypto-favorite-row:has(input:checked) .crypto-favorite-check{opacity:1}
+
+
+/* Trade detail — risk sizing audit */
+.trade-risk-audit{margin-top:16px!important;padding-top:16px!important;border-top:1px solid #2b4149!important}
+.trade-risk-audit .trade-detail-section-head h3{color:#eaf2f1!important}
+.trade-risk-audit .trade-detail-section-head>span{color:#91a5aa!important}
+.trade-risk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.trade-risk-card{display:grid;align-content:start;gap:6px;min-width:0;padding:13px 12px;border:1px solid #344a52;border-radius:13px;background:#15242b}
+.trade-risk-card>span{color:#a7b9bd;font-size:11px;font-weight:650;line-height:1.35}
+.trade-risk-card strong{font-size:19px;font-weight:800;letter-spacing:-.4px;line-height:1.2;overflow-wrap:anywhere;color:#eaf2f1}
+.trade-risk-card small{font-size:9px;line-height:1.4;color:#91a5aa}
+.trade-risk-card.planned{background:#172a31;border-color:#36515b}
+.trade-risk-card.planned strong{color:#83d9ca}
+.trade-risk-card.safe{background:#142b25;border-color:#326b54}
+.trade-risk-card.safe strong{color:#79d6a5}
+.trade-risk-card.danger{background:#301e24;border-color:#87434b}
+.trade-risk-card.danger strong{color:#ff858b}
+.trade-risk-card.neutral{background:#17242b;border-color:#344a52}
+.trade-risk-note{margin:11px 1px 0!important;color:#91a5aa!important;font-size:10px!important;line-height:1.55!important}
+@media(max-width:380px){.trade-risk-grid{gap:7px}.trade-risk-card{padding:11px 9px}.trade-risk-card strong{font-size:17px}.trade-risk-card>span{font-size:10px}}
