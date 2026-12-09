@@ -2070,14 +2070,13 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
    <div class="eyebrow">ESPACE PERSONNEL SÉCURISÉ</div>
    <h1 id="authTitle">Connexion</h1>
    <p id="authDescription">Connecte-toi pour retrouver ton espace et tes données synchronisées.</p>
-   <form id="authForm" novalidate onsubmit="document.getElementById('authDiagnostic').textContent='Diagnostic : événement submit HTML détecté'">
+   <form id="authForm" novalidate>
     <div class="auth-field"><label for="authEmail">Adresse e-mail</label><input id="authEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Adresse e-mail"></div>
     <div class="auth-field"><label for="authPassword">Mot de passe</label><input id="authPassword" name="password" type="password" autocomplete="current-password" required placeholder="Mot de passe"></div>
-    <button class="btn primary auth-submit" id="authSubmit" type="submit" onclick="document.getElementById('authDiagnostic').textContent='Diagnostic : clic détecté'">Se connecter</button>
+    <button class="btn primary auth-submit" id="authSubmit" type="submit">Se connecter</button>
     <button class="auth-switch" id="authToggle" type="button">Créer mon compte</button>
    </form>
    <div class="auth-error" id="authError" role="status" aria-live="polite"></div>
-    <div id="authDiagnostic" class="auth-error" role="status" aria-live="polite" style="white-space:pre-wrap;margin-top:10px;font-size:11px;color:#aab0b8">Diagnostic : prêt</div>
    <div class="auth-security">Connexion privée · Synchronisation cloud</div>
   </div>
  </div>
@@ -2088,8 +2087,6 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), today=()=>new Date().toLocaleDateString('en-CA');
-window.addEventListener('error',e=>{const d=document.getElementById('authDiagnostic');if(d)d.textContent='Diagnostic : erreur JavaScript · '+(e.message||'inconnue')+' · ligne '+(e.lineno||'?')});
-window.addEventListener('unhandledrejection',e=>{const d=document.getElementById('authDiagnostic');if(d)d.textContent='Diagnostic : erreur asynchrone · '+(e.reason?.message||String(e.reason||'inconnue'))});
 // Écran de chargement supprimé : l'application s'affiche directement.
 function showBootOff(){}
 const KEY='tradedesk_v6_data';
@@ -2115,7 +2112,7 @@ function load(){
  }catch(e){localDataCorrupt=true;console.error('TradeDesk : lecture locale impossible, écriture bloquée pour protéger les données.',e);return structuredClone(defaults)}
 }
 
-function authDiag(message){const el=$('authDiagnostic');if(el)el.textContent='Diagnostic : '+message;console.info('[TradeDesk auth] '+message)}
+function authDiag(message){console.info('[TradeDesk auth] '+message)}
 function setCloudStatus(message,online=true){const el=$('cloudStatus');if(el){el.textContent=message;el.classList.toggle('online',!!online)}}
 
 let supabaseClient=null,supabaseSdkPromise=null,currentUser=null,cloudSaveTimer=null,cloudBusy=false,cloudDirty=false,cloudLoadPromise=null,cloudWriteAllowed=false,authMode='login',authListener=null,authFlowVersion=0;let authSubmitInProgress=false;
@@ -2273,6 +2270,29 @@ async function handleAuthenticatedSession(session){
  currentUser=session.user;
  try{await loadCloudData()}
  catch(e){console.warn('TradeDesk récupération cloud:',e);showLocalMode('Cloud : erreur · '+(e?.message||'cause inconnue').slice(0,100))}
+}
+async function initCloudBackground(){
+ // TradeDesk démarre immédiatement en mode local. Le cloud est restauré en arrière-plan
+ // uniquement si une session Supabase existe déjà sur cet appareil.
+ setCloudStatus('Mode local · données enregistrées sur cet appareil',true);
+ try{
+  const client=await withTimeout(getSupabaseClient(),10000,'Initialisation du cloud trop longue');
+  const {data,error}=await withTimeout(client.auth.getSession(),8000,'Lecture de session trop longue');
+  if(error)throw error;
+  if(!data?.session?.user){
+   currentUser=null;cloudWriteAllowed=false;
+   setCloudStatus('Mode local · connexion cloud à réactiver ultérieurement',true);
+   return;
+  }
+  currentUser=data.session.user;
+  await loadCloudData();
+  const c=getTradeDataCounts(state);
+  setCloudStatus('Cloud synchronisé · '+c.trades+' trades / '+c.backtests+' backtests',true);
+ }catch(e){
+  currentUser=null;cloudWriteAllowed=false;
+  setCloudStatus('Mode local · cloud indisponible, données conservées sur cet appareil',true);
+  console.warn('TradeDesk : restauration cloud en arrière-plan indisponible ; mode local conservé.',e);
+ }
 }
 async function initCloudAuth(){
  // Une tentative de connexion manuelle invalide cette vérification initiale,
@@ -3246,7 +3266,7 @@ let tdTouchStart=0;$('tdLightbox').addEventListener('touchstart',e=>{tdTouchStar
 function renderAll(){renderHome();renderTrading();renderAnalytics();renderCalendar();renderRisk();renderSettings()}
 // Raccourcis de création
 
-try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrier:',e)}loadEconomicCalendar();try{renderAll();nav('home');showBootOff()}catch(startError){console.error('TradeDesk affichage initial:',startError);showBootOff();const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}setInterval(()=>loadEconomicCalendar(true),15*60*1000);$('authGate').style.display='flex';initCloudAuth();
+try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrier:',e)}loadEconomicCalendar();try{renderAll();nav('home');showBootOff()}catch(startError){console.error('TradeDesk affichage initial:',startError);showBootOff();const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}setInterval(()=>loadEconomicCalendar(true),15*60*1000);setCloudStatus('Mode local · données enregistrées sur cet appareil',true);$('cloudLoginBtn').hidden=true;$('signOutBtn').hidden=true;initCloudBackground();
 })();
 </script>
 
@@ -3378,7 +3398,7 @@ try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrie
 .auth-error{min-height:0;margin:12px 0 0;padding:0;color:#ffaaa2;font-size:13px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
 .auth-error:not(:empty){padding:11px 12px;border:1px solid #754943;border-radius:11px;background:#351f20}
 .auth-security{text-align:center;margin-top:22px;color:#70867d;font-size:10px;letter-spacing:.5px}
-@media(max-width:430px){.auth-gate{padding:22px 18px!important}.auth-box{padding:26px 20px 20px!important}.auth-box h1{font-size:29px}}</style><style id="tradedesk-economic-consistent-controls">
+@media(max-width:430px){.auth-gate{padding:22px 18px!important}.auth-box{padding:26px 20px 20px!important}.auth-box h1{font-size:29px}}</style><style id="tradedesk-login-paused">#authGate{display:none!important;visibility:hidden!important;pointer-events:none!important}.side-bottom #cloudLoginBtn,.side-bottom #signOutBtn,.side-bottom #cloudRetry{display:none!important}</style><style id="tradedesk-economic-consistent-controls">
 #page-econ .econ-event-button{display:block!important;width:100%!important;padding:0!important;border:0!important;border-bottom:1px solid #263a42!important;border-radius:0!important;background:transparent!important;color:inherit!important;text-align:left!important;cursor:pointer!important;transition:background .15s ease!important}
 #page-econ .econ-event-button:hover,#page-econ .econ-event-button:focus-visible{background:#172a31!important;outline:none!important}
 #page-econ .econ-event-button:active{background:#1b3338!important}
