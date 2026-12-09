@@ -1118,7 +1118,7 @@ async function loadEconomicCalendar(force=false){
  economicLoading=(async()=>{
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);
   try{
-   const response=await fetch(ECON_API+'?impact=all&days=30',{headers:{'Accept':'application/json','Cache-Control':'no-cache'},cache:'no-store',signal:controller.signal});
+   const response=await fetch(ECON_API+'?impact=all&days=30',{headers:{'Accept':'application/json'},cache:'no-store',signal:controller.signal});
    if(!response.ok)throw new Error('HTTP '+response.status);
    const data=await response.json();
    if(!Array.isArray(data.events))throw new Error('Format de réponse inattendu');
