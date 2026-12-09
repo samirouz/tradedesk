@@ -178,27 +178,32 @@ async function loadCloudData(){
   const result=await withTimeout(supabaseClient.from('tradedesk_data').select('data,updated_at').eq('user_id',currentUser.id).maybeSingle(),20000,'Lecture Supabase trop longue');
   const {data,error}=result;
   if(error){authDiag('Échec lecture cloud : '+(error.message||error.code||'erreur inconnue'));throw new Error('Lecture cloud : '+(error.message||error.code||'erreur inconnue'))}
-  authDiag('Lecture cloud réussie');
+  authDiag('Lecture Supabase réussie · '+(data?'sauvegarde cloud trouvée':'aucune ligne cloud'));
   let cloudState=data?.data;
   if(typeof cloudState==='string'){
    try{cloudState=JSON.parse(cloudState)}catch(parseError){throw new Error('Les données cloud ne sont pas au format JSON attendu. Aucune donnée locale n’a été remplacée.')}
   }
-  if(cloudState!==null&&cloudState!==undefined&&!validateTradeDeskData(cloudState))throw new Error('La sauvegarde cloud a un format inattendu. Aucune donnée n’a été modifiée.');
-  if(cloudState&&hasDataObject(cloudState)){
-   state=mergeCloudAndLocal(state,cloudState);
-   if(!validateTradeDeskData(state))throw new Error('Fusion locale/cloud invalide : aucune sauvegarde effectuée.');
+  if(data){
+   if(cloudState===null||cloudState===undefined||!validateTradeDeskData(cloudState))throw new Error('La ligne cloud existe mais son contenu est vide ou invalide. Aucune donnée locale ou distante n’a été écrasée.');
+   // Le cloud est la source de vérité entre navigateurs. Ne jamais fusionner
+   // les anciennes listes locales d’un navigateur avec la sauvegarde distante.
+   state=mergeCloudAndLocal(defaults,cloudState);
+   if(!validateTradeDeskData(state))throw new Error('La sauvegarde cloud a un format inattendu. Aucune donnée locale n’a été remplacée.');
    localDataCorrupt=false;
-   await withTimeout(writeCloudSnapshot(),20000,'Synchronisation des données fusionnées trop longue');
    try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){console.warn('TradeDesk : cache local non actualisé',e)}
    cloudDirty=false;cloudWriteAllowed=true;renderAll();nav('home');$('cloudAuthGate').style.display='none';showBootOff();
    const c=getTradeDataCounts(state);setCloudStatus('Cloud : synchronisé · '+c.trades+' trades / '+c.backtests+' backtests',true);
+   authDiag('Restauration cloud autoritaire terminée');
    return;
   }
-  if(localDataCorrupt)throw new Error('La sauvegarde locale est illisible et aucune sauvegarde cloud exploitable n’a été trouvée. Aucune donnée n’a été écrasée.');
+  // Aucun enregistrement cloud : initialiser le cloud depuis les données locales
+  // uniquement lors de la toute première création de la sauvegarde.
+  if(localDataCorrupt)throw new Error('Aucune sauvegarde cloud trouvée et les données locales sont illisibles. Aucune écriture effectuée.');
   if(hasLocalUserData()){
-   setCloudStatus('Cloud : restauration de la sauvegarde locale…');
+   setCloudStatus('Cloud : première sauvegarde de cet appareil…');
    await withTimeout(writeCloudSnapshot(),20000,'Écriture Supabase trop longue');
-   cloudDirty=false;cloudWriteAllowed=true;$('cloudAuthGate').style.display='none';showBootOff();
+   cloudDirty=false;cloudWriteAllowed=true;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+   $('cloudAuthGate').style.display='none';showBootOff();
    const c=getTradeDataCounts(state);setCloudStatus('Cloud : synchronisé · '+c.trades+' trades / '+c.backtests+' backtests',true);
    return;
   }
@@ -206,6 +211,7 @@ async function loadCloudData(){
  })();
  try{return await cloudLoadPromise}finally{cloudLoadPromise=null}
 }
+
 function showLocalMode(message){$('cloudAuthGate').style.display='none';showBootOff();if(currentPage!=='home')nav('home');else{renderAll()}setCloudStatus(message||'Cloud : synchronisation indisponible');ensureCloudRetry();toast('Compte connecté. Le tableau de bord reste accessible ; synchronisation cloud indisponible. '+(message||''))}
 async function retryCloudConnection(){
  const b=$('cloudRetry');if(b){b.disabled=true;b.textContent='Connexion…'}
