@@ -1,10 +1,6 @@
 
 (()=>{'use strict';
 const $=id=>document.getElementById(id), today=()=>new Date().toLocaleDateString('en-CA');
-// Écran de chargement supprimé : l'application s'affiche directement.
-function showBootOff(){
- // L’écran d’authentification est le verrou d’accès : ne jamais déverrouiller ici.
-}
 const KEY='tradedesk_v6_data';
 const CLOUD_CLEAR_PENDING_KEY=KEY+'_cloud_clear_pending';
 let cloudClearAuthorized=localStorage.getItem(CLOUD_CLEAR_PENDING_KEY)==='1';
@@ -31,8 +27,6 @@ function load(){
 }
 
 function authDiag(message){console.info('[TradeDesk auth] '+message)}
-function setCloudStatus(message,online=true){const el=$('cloudStatus');if(el){el.textContent=message;el.classList.toggle('online',!!online)}}
-
 let supabaseClient=null,supabaseSdkPromise=null,supabaseClientPromise=null,currentUser=null,cloudSaveTimer=null,cloudBusy=false,cloudDirty=false,cloudLoadPromise=null,cloudWriteAllowed=false,authMode='login',authListener=null,authFlowVersion=0;let authSubmitInProgress=false;
 const LEGACY_PIN_KEYS=['tradedesk_local_pin_v1','tradedesk_local_username_v1','tradedesk_pin_unlocked_v1'];
 function clearLegacyPin(){LEGACY_PIN_KEYS.forEach(k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)})}
@@ -96,7 +90,7 @@ async function openCloudLogin(){
  gate.style.display='flex';
  gate.style.zIndex='10030';
  setAuthMode('login');
- showBootOff();
+ 
  $('authError').textContent='Préparation de la connexion…';
  try{
   await getSupabaseClient();
@@ -199,7 +193,7 @@ async function loadCloudData(){
    if(!validateTradeDeskData(state))throw new Error('La sauvegarde cloud a un format inattendu. Aucune donnée locale n’a été remplacée.');
    localDataCorrupt=false;
    try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){console.warn('TradeDesk : cache local non actualisé',e)}
-   cloudDirty=false;cloudWriteAllowed=true;renderAll();nav('home');$('cloudAuthGate').style.display='none';showBootOff();
+   cloudDirty=false;cloudWriteAllowed=true;renderAll();nav('home');$('cloudAuthGate').style.display='none';
    const c=getTradeDataCounts(state);setCloudStatus('Cloud : synchronisé · '+c.trades+' trades / '+c.backtests+' backtests',true);
    authDiag('Restauration cloud autoritaire terminée');
    return;
@@ -211,11 +205,11 @@ async function loadCloudData(){
    setCloudStatus('Cloud : première sauvegarde de cet appareil…');
    await withTimeout(writeCloudSnapshot(),20000,'Écriture Supabase trop longue');
    cloudDirty=false;cloudWriteAllowed=true;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
-   $('cloudAuthGate').style.display='none';showBootOff();
+   $('cloudAuthGate').style.display='none';
    const c=getTradeDataCounts(state);setCloudStatus('Cloud : synchronisé · '+c.trades+' trades / '+c.backtests+' backtests',true);
    return;
   }
-  cloudWriteAllowed=true;$('cloudAuthGate').style.display='none';showBootOff();setCloudStatus('Cloud : prêt · aucune donnée distante',true);
+  cloudWriteAllowed=true;$('cloudAuthGate').style.display='none';setCloudStatus('Cloud : prêt · aucune donnée distante',true);
  })();
  try{return await cloudLoadPromise}finally{cloudLoadPromise=null}
 }
@@ -296,13 +290,13 @@ async function initCloudAuth(){
   if(authFlowVersion!==initVersion)return;
   if(error)throw error;
   clearLegacyPin();
-  if(data?.session){currentUser=data.session.user;try{await loadCloudData()}catch(e){console.warn('TradeDesk cloud au démarrage:',e);cloudWriteAllowed=false;$('cloudAuthGate').style.display='flex';setAuthMode('login');showBootOff();$('authError').textContent='Session reconnue, mais récupération des données cloud impossible : '+(e?.message||'erreur inconnue')+'. Réessaie de te connecter ou recharge la page.';setCloudStatus('Cloud : session détectée · synchronisation en échec',false);ensureCloudRetry()}}
+  if(data?.session){currentUser=data.session.user;try{await loadCloudData()}catch(e){console.warn('TradeDesk cloud au démarrage:',e);cloudWriteAllowed=false;$('cloudAuthGate').style.display='flex';setAuthMode('login');$('authError').textContent='Session reconnue, mais récupération des données cloud impossible : '+(e?.message||'erreur inconnue')+'. Réessaie de te connecter ou recharge la page.';setCloudStatus('Cloud : session détectée · synchronisation en échec',false);ensureCloudRetry()}}
   else{currentUser=null;cloudWriteAllowed=false;$('cloudAuthGate').style.display='flex';setCloudStatus('Cloud : connexion requise');}
  }catch(e){
   if(authFlowVersion!==initVersion)return;
   console.warn('TradeDesk initialisation cloud:',e);
   // Ne jamais masquer l’écran de connexion si la session n’a pas pu être vérifiée.
-  currentUser=null;cloudWriteAllowed=false;$('cloudAuthGate').style.display='flex';setAuthMode('login');showBootOff();
+  currentUser=null;cloudWriteAllowed=false;$('cloudAuthGate').style.display='flex';setAuthMode('login');
   setCloudStatus('Cloud : connexion requise · '+(e?.message||'service indisponible').slice(0,80));
  }
 }
@@ -1441,32 +1435,6 @@ async function resetTradingData(){
   setCloudStatus('Cloud : suppression non confirmée',false);toast('Suppression cloud non confirmée. Ne recharge pas la page avant de vérifier.');
  }finally{if(b){b.disabled=false;b.textContent='Réinitialiser les données de trading'}}
 }
-function openTradeExport(){
- const months=[...new Set(state.trades.map(t=>(t.date||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort().reverse();
- const years=[...new Set(months.map(x=>x.slice(0,4)))].sort().reverse();
- const monthOptions=months.length?months.map(m=>{const [y,mo]=m.split('-');return `<option value="${m}">${new Date(Number(y),Number(mo)-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</option>`}).join(''):'<option value="">Aucun mois disponible</option>';
- const yearOptions=years.length?years.map(y=>`<option value="${y}">${y}</option>`).join(''):'<option value="">Aucune année disponible</option>';
- const html=`<div class="form-grid">
- ${select('exportScope','Période à exporter',['Tout l’historique','Mois précis','Période personnalisée','Année'], 'Tout l’historique',true)}
- <div class="field full export-month-field hidden"><label>Mois</label><select name="exportMonth">${monthOptions}</select></div>
- <div class="field full export-year-field hidden"><label>Année</label><select name="exportYear">${yearOptions}</select></div>
- <div class="field export-date-field hidden"><label>Du</label><input type="date" name="exportFrom"></div>
- <div class="field export-date-field hidden"><label>Au</label><input type="date" name="exportTo"></div>
- <p class="muted full" style="font-size:12px;margin:0">L’export concerne uniquement tes trades réels. Tes données dans TradeDesk ne seront ni modifiées ni supprimées.</p>
- </div>`;
- showModal('Exporter mes trades',html,'tradeExport');
- const form=$('modalFields'),scope=form.querySelector('[name=exportScope]');
- const update=()=>{form.querySelector('.export-month-field').classList.toggle('hidden',scope.value!=='Mois précis');form.querySelector('.export-year-field').classList.toggle('hidden',scope.value!=='Année');form.querySelectorAll('.export-date-field').forEach(x=>x.classList.toggle('hidden',scope.value!=='Période personnalisée'))};
- scope.addEventListener('change',update);update();$('modalForm').querySelector('button[type=submit]').textContent='Exporter CSV';
-}
-function runTradeExport(form){
- const data=new FormData(form),scope=data.get('exportScope');let rows=state.trades.slice(),suffix='tout';
- if(scope==='Mois précis'){const m=data.get('exportMonth');if(!m){toast('Aucun mois disponible');return}rows=rows.filter(t=>(t.date||'').startsWith(m));suffix=m}
- else if(scope==='Année'){const y=data.get('exportYear');if(!y){toast('Aucune année disponible');return}rows=rows.filter(t=>(t.date||'').startsWith(y+'-'));suffix=y}
- else if(scope==='Période personnalisée'){const from=data.get('exportFrom'),to=data.get('exportTo');if(!from||!to){toast('Choisis les deux dates');return}if(from>to){toast('La date de début doit précéder la date de fin');return}rows=rows.filter(t=>t.date>=from&&t.date<=to);suffix=from+'_au_'+to}
- closeModal();exportCSV(rows,`journal-trading-${suffix}.csv`);
-}
-$('tradeExport').onclick=openTradeExport;
 function openLegacyBacktestInUnifiedForm(o){
  const exit=o.btOutcome==='SL touché'?(o.movedToBE?o.entry:o.stop):o.btOutcome==='Sortie manuelle'?(o.btExitPrice??o.finalExitPrice):(o.target||o.btExitPrice||o.finalExitPrice);
  const mapped={...o,journalSource:'backtest',finalExitPrice:exit??'',notes:o.reason||o.notes||'',initialEntry:o.entry,qty:o.qty||1};
@@ -1761,7 +1729,7 @@ let tdTouchStart=0;$('tdLightbox').addEventListener('touchstart',e=>{tdTouchStar
 function renderAll(){renderHome();renderTrading();renderAnalytics();renderCalendar();renderRisk();renderSettings()}
 // Raccourcis de création
 
-try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrier:',e)}loadEconomicCalendar();try{renderAll();nav('home');showBootOff()}catch(startError){console.error('TradeDesk affichage initial:',startError);showBootOff();const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}const refreshEconomicSources=()=>{if(document.hidden)return;const now=Date.now();if(!economicLoading&&now-economicLastLoaded>=15*60*1000)loadEconomicCalendar(true);else refreshBiquoteActuals()};
+try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrier:',e)}loadEconomicCalendar();try{renderAll();nav('home');showBootOff()}catch(startError){console.error('TradeDesk affichage initial:',startError);const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}const refreshEconomicSources=()=>{if(document.hidden)return;const now=Date.now();if(!economicLoading&&now-economicLastLoaded>=15*60*1000)loadEconomicCalendar(true);else refreshBiquoteActuals()};
 setInterval(refreshEconomicSources,30*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshEconomicSources()});
 window.addEventListener('focus',refreshEconomicSources);
