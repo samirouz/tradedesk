@@ -533,10 +533,10 @@ function frenchEconomicTitle(title){
   'federal funds rate':'Taux directeur de la Réserve fédérale (Fed)',
   'fed interest rate decision':'Décision de la Fed sur les taux directeurs',
   'fomc meeting minutes':'Compte rendu de la réunion du FOMC',
-  'fed chair warsh speaks':'Discours de Kevin Warsh, président de la Fed',
-  "fed's warsh speech":"Discours de Kevin Warsh, président de la Fed",
-  'fed chair powell speaks':'Discours de Jerome Powell, gouverneur de la Fed',
-  "fed's powell speech":"Discours de Jerome Powell, gouverneur de la Fed",
+  'fed chair warsh speaks':'Discours de Kevin Warsh (Réserve fédérale américaine)',
+  "fed's warsh speech":"Discours de Kevin Warsh (Réserve fédérale américaine)",
+  'fed chair powell speaks':'Intervention de Jerome Powell (Réserve fédérale américaine)',
+  "fed's powell speech":"Intervention de Jerome Powell (Réserve fédérale américaine)",
   "fed's hammack speech":"Discours de Beth Hammack, membre de la Fed",
   "fed's barkin speech":"Discours de Thomas Barkin, membre de la Fed",
   'hammack speech':'Discours de Beth Hammack, membre de la Fed',
@@ -557,9 +557,9 @@ function frenchEconomicTitle(title){
   'business inventories':'Stocks des entreprises'
  };
  if(exact[key])return exact[key];
- if(/lagarde.*speech|speech.*lagarde/.test(key))return 'Discours de Christine Lagarde, présidente de la BCE';
- if(/warsh.*speech|speech.*warsh/.test(key))return 'Discours de Kevin Warsh, président de la Fed';
- if(/powell.*speech|speech.*powell/.test(key))return 'Discours de Jerome Powell, gouverneur de la Fed';
+ if(/lagarde.*speech|speech.*lagarde/.test(key))return 'Intervention de Christine Lagarde (BCE)';
+ if(/warsh.*speech|speech.*warsh/.test(key))return 'Intervention de Kevin Warsh (Réserve fédérale américaine)';
+ if(/powell.*speech|speech.*powell/.test(key))return 'Intervention de Jerome Powell (Réserve fédérale américaine)';
  if(/fomc.*(rate|decision)|(rate|decision).*fomc/.test(key))return 'Décision de la Fed sur les taux directeurs';
  if(/jobless claims/.test(key))return /continuing/.test(key)?'Inscriptions hebdomadaires au chômage (continuing claims)':'Nouvelles inscriptions hebdomadaires au chômage';
  if(/consumer price index/.test(key))return /core/.test(key)?'Inflation sous-jacente (Core CPI)':'Indice des prix à la consommation (CPI)';
@@ -567,19 +567,19 @@ function frenchEconomicTitle(title){
  if(/adp employment change/.test(key))return /4.?week|four.?week/.test(key)?'Variation moyenne sur 4 semaines de l’emploi privé ADP':'Variation de l’emploi privé ADP';
  if(/retail sales control group/.test(key))return 'Ventes au détail — groupe de contrôle';
  if(/retail sales/.test(key))return /ex.?auto|less.?auto|excluding.?auto/.test(key)?'Ventes au détail hors automobiles':'Ventes au détail';
- if(/musalem/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours d’Alberto Musalem, membre de la Fed';
- if(/hammack/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours de Beth Hammack, membre de la Fed';
- if(/barkin/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours de Thomas Barkin, membre de la Fed';
- if(/williams/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours de John Williams, membre de la Fed';
- if(/waller/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours de Christopher Waller, membre de la Fed';
- if(/jefferson/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours de Philip Jefferson, membre de la Fed';
- if(/bowman/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours de Michelle Bowman, membre de la Fed';
- if(/goolsbee/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours d’Austan Goolsbee, membre de la Fed';
- if(/bostic/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours de Raphael Bostic, membre de la Fed';
- if(/daly/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours de Mary Daly, membre de la Fed';
- if(/kashkari/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours de Neel Kashkari, membre de la Fed';
- if(/warsh/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours de Kevin Warsh, président de la Fed';
- if(/powell/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours de Jerome Powell, gouverneur de la Fed';
+ if(/musalem/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Intervention d’Alberto Musalem (Réserve fédérale américaine)';
+ if(/hammack/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Intervention de Beth Hammack (Réserve fédérale américaine)';
+ if(/barkin/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Intervention de Thomas Barkin (Réserve fédérale américaine)';
+ if(/williams/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Intervention de John Williams (Réserve fédérale américaine)';
+ if(/waller/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Intervention de Christopher Waller (Réserve fédérale américaine)';
+ if(/jefferson/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Intervention de Philip Jefferson (Réserve fédérale américaine)';
+ if(/bowman/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Intervention de Michelle Bowman (Réserve fédérale américaine)';
+ if(/goolsbee/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Intervention d’Austan Goolsbee (Réserve fédérale américaine)';
+ if(/bostic/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Intervention de Raphael Bostic (Réserve fédérale américaine)';
+ if(/daly/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Intervention de Mary Daly (Réserve fédérale américaine)';
+ if(/kashkari/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Intervention de Neel Kashkari (Réserve fédérale américaine)';
+ if(/warsh/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Intervention de Kevin Warsh (Réserve fédérale américaine)';
+ if(/powell/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Intervention de Jerome Powell (Réserve fédérale américaine)';
  if(/fed.?s? .*speech|speech.*fed|federal reserve.*speech/.test(key))return 'Intervention d’un membre de la Réserve fédérale';
  if(/employment cost index/.test(key))return 'Indice du coût de l’emploi';
  if(/private payrolls/.test(key))return 'Créations d’emplois dans le secteur privé';
@@ -625,8 +625,8 @@ function frenchEconomicTitle(title){
  if(/weekly.*jobless/.test(key))return 'Inscriptions hebdomadaires au chômage';
  if(/speech|speaks|testimony/.test(key))return 'Discours ou audition d’un responsable de banque centrale';
  if(/fed|federal reserve/.test(key))return 'Annonce de la Fed — intitulé à vérifier';
- if(!raw||/^(publication économique américaine|publication de la réserve fédérale américaine|publication économique)$/i.test(raw))return 'Indicateur américain non identifié';
- return raw;
+ if(!raw||/^(publication économique américaine|publication de la réserve fédérale américaine|publication économique)$/i.test(raw))return 'Indicateur économique non identifié';
+ return 'Intitulé source à vérifier : '+raw;
 }
 function renderEconomicRows(rows,emptyText){if(!rows.length)return `<div class="empty">${emptyText}</div>`;let last='';return rows.map(e=>{const day=parisDate(new Date(e.time)),idx=economicEvents.indexOf(e);const heading=day!==last?`<div class="econ-day">${esc(parisDayLabel(e.time))}</div>`:'';last=day;const values=`<div class="econ-values">${e.forecast?'<span class="econ-value forecast"><small>Prévision</small><b>'+esc(e.forecast)+'</b></span>':''}${e.previous?'<span class="econ-value previous"><small>Précédent</small><b>'+esc(e.previous)+'</b></span>':''}<span class="econ-value actual"><small>Réel</small><b>${e.actual?esc(e.actual):'En attente'}</b></span></div>`;const status=e.status==='tentative'?'Horaire à confirmer':e.status==='moved'?'Horaire modifié':'';return `${heading}<button type="button" class="econ-event-button" data-econ-detail="${idx}" aria-label="Comprendre l’annonce ${esc(frenchEconomicTitle(e.title))}"><span class="econ-event"><span class="econ-event-time-wrap"><time class="econ-event-time">${parisTime(e.time)}</time><span class="econ-event-currency">${esc(e.currency||'—')}</span></span><span class="econ-event-content"><span class="econ-event-title">${esc(frenchEconomicTitle(e.title))}</span>${values}${status?`<span class="econ-event-status">${status}</span>`:''}</span><span class="econ-event-side"><span class="econ-impact ${esc(e.impact)}">${econImpactLabel(e.impact)}</span></span></span></button>`}).join('')}
 function economicLearningContent(e){
@@ -679,6 +679,13 @@ function economicLearningContent(e){
   higher='Décision ou communication plus restrictive que prévu : dollar et rendements peuvent monter, ce qui exerce souvent une pression baissière sur l’or.';
   lower='Décision ou communication plus accommodante que prévu : dollar et rendements peuvent baisser, ce qui peut soutenir l’or.';
   relation='DXY, obligations américaines (surtout 2 ans), EUR/USD, USD/JPY, indices US et GOLD (XAUUSD/MGC).';
+ }else if(is(/interest rate decision|rate announcement|policy rate decision|monetary policy decision|cash rate decision/)){
+  goldType='other';
+  what='Cette publication annonce la décision de politique monétaire de la banque centrale concernée, notamment le taux directeur ou le taux cible. Elle peut aussi être accompagnée d’un communiqué expliquant l’évaluation de l’inflation, de l’activité et des risques.';
+  compare='Compare le taux annoncé au consensus et à la décision précédente, puis lis le communiqué : les indications sur les prochaines réunions, le vote et les risques peuvent compter davantage que le mouvement immédiat. Une décision déjà anticipée peut provoquer peu de réaction.';
+  higher='Un taux supérieur au consensus ou un message plus restrictif peut soutenir la devise et les rendements de ce pays. L’effet sur le GOLD n’est pas mécanique : il dépend surtout des conséquences sur le dollar et les rendements américains.';
+  lower='Un taux inférieur au consensus ou un message plus accommodant peut peser sur la devise et les rendements de ce pays. L’effet sur le GOLD reste indirect et dépend du dollar, des rendements américains et du contexte global.';
+  relation='La devise et les obligations du pays émetteur, ainsi que ses indices boursiers. Pour l’or, surveille surtout la réaction du dollar américain et des rendements réels US.';
  }else if(is(/core.*cpi|core consumer price/)){
   goldType='inflation';
   what='Le Core CPI mesure l’évolution des prix à la consommation aux États-Unis en excluant l’alimentation et l’énergie, plus volatiles. Il sert à suivre la tendance sous-jacente de l’inflation.';
@@ -709,8 +716,8 @@ function economicLearningContent(e){
   relation='DXY, rendements US, EUR/USD et GOLD (XAUUSD/MGC).';
  }else if(is(/core.*ppi|core producer price/)){
   goldType='inflation';
-  what='Le Core PPI mesure l’évolution des prix reçus par les producteurs, hors composantes alimentaires et énergétiques volatiles. Il renseigne sur les pressions de coûts en amont.';
-  compare='Compare le réel au consensus en MoM et YoY. Les composantes peuvent alimenter les coûts des entreprises et parfois se transmettre aux prix à la consommation, sans correspondance mécanique.';
+  what='Le Core PPI désigne une mesure sous-jacente des prix reçus par les producteurs. Les composantes exclues dépendent de la série publiée : vérifie l’intitulé exact (par exemple hors alimentation, énergie et/ou services commerciaux) avant de comparer les chiffres.';
+  compare='Compare le réel au consensus sur la même série et la même unité (MoM ou YoY). Vérifie précisément la définition de la série sous-jacente et ses composantes : le PPI ne se transmet pas mécaniquement au CPI.';
   higher='Core PPI supérieur aux attentes : pressions de coûts plus fortes, risque d’inflation persistante et de taux plus élevés ; biais souvent défavorable à l’or.';
   lower='Core PPI inférieur aux attentes : pressions de coûts plus faibles ; peut détendre les anticipations de taux et soutenir l’or.';
   relation='DXY, rendements US, anticipations d’inflation et GOLD (XAUUSD/MGC).';
@@ -832,6 +839,12 @@ function economicLearningContent(e){
   lower='Un ton plus accommodant que prévu peut affaiblir la devise et les rendements, ce qui peut soutenir l’or.';
   relation='Devise concernée, obligations souveraines et actifs directement liés aux propos. L’or réagit surtout si le discours modifie les anticipations de taux US.';
  }
+ const genericWhat='Cette publication apporte une information précise sur l’économie. Son interprétation dépend de la série mesurée : il faut comparer le chiffre publié à sa prévision et aux révisions des périodes précédentes.';
+ const unsupportedExplanation=what===genericWhat;
+ if(unsupportedExplanation){
+  what='L’intitulé reçu ne correspond pas à une fiche pédagogique validée dans TradeDesk. Pour éviter de t’induire en erreur, l’application ne va pas deviner ce que mesure cette publication.';
+  compare='Vérifie le nom complet, l’organisme émetteur, la période mesurée et l’unité sur la source officielle. Tant que ces éléments ne sont pas identifiés, ne tire aucune conclusion à partir du réel, du précédent ou de la prévision.';
+ }
  const actual=e.actual,forecast=e.forecast,previous=e.previous;
  let goldSummary='En attente du réel ou de la prévision : aucun biais directionnel fiable ne peut encore être déduit.';
  const number=value=>{if(value===null||value===undefined||String(value).trim()==='')return null;const m=String(value).replace(/,/g,'').match(/[-+]?\d+(?:\.\d+)?/);return m?Number(m[0]):null};
@@ -843,9 +856,14 @@ function economicLearningContent(e){
  }else if(goldType==='fed_speech'){
   goldSummary='Pas de chiffre directionnel : il faut analyser les propos exacts et les nouvelles indications de politique monétaire.';
  }
- return {what,compare,relation:map[e.currency]||relation,gold:{summary:goldSummary,higher,lower,known:actualN!==null&&forecastN!==null&&goldType!=='other'}};
+ if(goldType==='other'){
+  goldSummary=unsupportedExplanation?'Aucune lecture directionnelle du GOLD : l’indicateur n’est pas encore identifié et sa fiche n’est pas validée.':'Aucun biais directionnel fiable sur le GOLD ne peut être déduit de cette publication seule.';
+  higher='Pas de scénario automatique. Une surprise à la hausse sur cet indicateur ne permet pas, à elle seule, de prévoir le sens du GOLD.';
+  lower='Pas de scénario automatique. Une surprise à la baisse sur cet indicateur ne permet pas, à elle seule, de prévoir le sens du GOLD.';
+ }
+ return {what,compare,relation:map[e.currency]||relation,gold:{summary:goldSummary,higher,lower,supported:goldType!=='other',known:actualN!==null&&forecastN!==null&&goldType!=='other'}};
 }
-function openEconomicExplanation(index){const e=economicEvents[Number(index)];if(!e)return;const x=economicLearningContent(e),title=frenchEconomicTitle(e.title),value=(v)=>v?esc(v):'—',status=e.actual?'Publié':'Pas encore publié';showModal('Comprendre cette annonce',`<div class="econ-learn"><div class="econ-learn-top"><span class="econ-pill">${esc(e.currency||'Devise inconnue')}</span><span class="econ-impact ${esc(e.impact)}">${econImpactLabel(e.impact)}</span><span class="econ-learn-date">${esc(parisDayLabel(e.time))} · ${parisTime(e.time)} · ${status}</span></div><h3>${esc(title)}</h3><section><h4>En clair, c’est quoi ?</h4><p>${esc(x.what)}</p></section><section><h4>Comment lire les chiffres ?</h4><div class="econ-learn-values">${e.forecast?'<div class="econ-value forecast"><small>Prévision</small><b>'+value(e.forecast)+'</b></div>':''}${e.previous?'<div class="econ-value previous"><small>Précédent</small><b>'+value(e.previous)+'</b></div>':''}<div class="econ-value actual"><small>Réel</small><b>${value(e.actual||'En attente')}</b></div></div><p>${esc(x.compare)}</p></section><section><h4>Quels marchés peuvent réagir ?</h4><p>${esc(x.relation)}</p></section><section><h4>Réaction potentielle du GOLD (XAUUSD / MGC)</h4><p>${esc(x.gold.summary)}</p><p><strong>Si le réel sort au-dessus des attentes :</strong> ${esc(x.gold.higher)}</p><p><strong>Si le réel sort en dessous des attentes :</strong> ${esc(x.gold.lower)}</p><p class="econ-learn-note">Lecture macro indicative, pas un signal d’achat/vente. La réaction dépend aussi des rendements réels, du dollar, du positionnement et du contexte de marché.</p></section></div>`,'econ-detail');$('modalBg').querySelector('.form-actions').style.display='none'}
+function openEconomicExplanation(index){const e=economicEvents[Number(index)];if(!e)return;const x=economicLearningContent(e),title=frenchEconomicTitle(e.title),value=(v)=>v?esc(v):'—',status=e.actual?'Publié':'Pas encore publié';showModal('Comprendre cette annonce',`<div class="econ-learn"><div class="econ-learn-top"><span class="econ-pill">${esc(e.currency||'Devise inconnue')}</span><span class="econ-impact ${esc(e.impact)}">${econImpactLabel(e.impact)}</span><span class="econ-learn-date">${esc(parisDayLabel(e.time))} · ${parisTime(e.time)} · ${status}</span></div><h3>${esc(title)}</h3><section><h4>En clair, c’est quoi ?</h4><p>${esc(x.what)}</p></section><section><h4>Comment lire les chiffres ?</h4><div class="econ-learn-values">${e.forecast?'<div class="econ-value forecast"><small>Prévision</small><b>'+value(e.forecast)+'</b></div>':''}${e.previous?'<div class="econ-value previous"><small>Précédent</small><b>'+value(e.previous)+'</b></div>':''}<div class="econ-value actual"><small>Réel</small><b>${value(e.actual||'En attente')}</b></div></div><p>${esc(x.compare)}</p></section><section><h4>Quels marchés peuvent réagir ?</h4><p>${esc(x.relation)}</p></section><section><h4>Réaction potentielle du GOLD (XAUUSD / MGC)</h4><p>${esc(x.gold.summary)}</p>${x.gold.supported?`<p><strong>Si le réel sort au-dessus des attentes :</strong> ${esc(x.gold.higher)}</p><p><strong>Si le réel sort en dessous des attentes :</strong> ${esc(x.gold.lower)}</p>`:''}<p class="econ-learn-note">Lecture macro indicative, pas un signal d’achat/vente. Le sens de réaction dépend aussi des rendements réels, du dollar, du positionnement et du contexte de marché.</p></section></div>`,'econ-detail');$('modalBg').querySelector('.form-actions').style.display='none'}
 document.addEventListener('click',ev=>{const trigger=ev.target.closest('[data-econ-detail]');if(trigger){ev.preventDefault();openEconomicExplanation(trigger.dataset.econDetail)}});
 // Source secondaire gratuite : complète uniquement les valeurs réelles manquantes.
 // Le calendrier principal et son affichage restent inchangés.
@@ -1013,6 +1031,19 @@ function updateEconomicDropdownLabels(){const currency=getEconomicMultiSelection
 function syncEconomicSelectAll(type){const boxes=[...document.querySelectorAll(type==='currency'?'[data-econ-currency]':'[data-econ-impact]')],all=document.querySelector('[data-econ-all="'+type+'"]');if(all)all.checked=boxes.length>0&&boxes.every(x=>x.checked)}
 function renderEconomicFullList(){const host=$('economicFullList');if(!host)return;const currencies=getEconomicMultiSelection('currency'),impacts=getEconomicMultiSelection('impact'),range=Number($('econRange')?.value||7),now=new Date(),end=new Date(now.getTime()+range*86400000);let rows=economicEvents.filter(e=>{const d=new Date(e.time);return d>=new Date(now.getTime()-6*3600000)&&d<=end&&currencies.includes(e.currency)&&impacts.includes(e.impact)});host.innerHTML=renderEconomicRows(rows,`Aucune annonce ne correspond à ces filtres sur cette période.`)}
 function renderEconomicFull(){renderEconomicFullList();loadEconomicCalendar()}
+// Actualisation automatique : vérification secondaire rapprochée autour des publications,
+// calendrier principal au plus toutes les 60 secondes. Pause lorsque l’onglet est masqué.
+setInterval(()=>{
+ if(document.hidden)return;
+ const now=Date.now();
+ if(economicEvents.some(e=>{const t=Date.parse(e.time);return Number.isFinite(t)&&t>=now-3*60*60*1000&&t<=now+60*60*1000&&(!e.actual||!String(e.actual).trim())}))refreshBiquoteActuals();
+ if(!economicLoading&&now-economicLastLoaded>=60*1000)loadEconomicCalendar(true);
+},30*1000);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)return;
+ if(Date.now()-economicLastLoaded>=60*1000)loadEconomicCalendar(true);
+ else refreshBiquoteActuals();
+});
 document.querySelectorAll('[data-econ-currency],[data-econ-impact]').forEach(box=>box.addEventListener('change',()=>{const type=box.hasAttribute('data-econ-currency')?'currency':'impact';syncEconomicSelectAll(type);updateEconomicDropdownLabels();renderEconomicFullList()}));
 document.querySelectorAll('[data-econ-all]').forEach(box=>box.addEventListener('change',()=>{const type=box.dataset.econAll,selector=type==='currency'?'[data-econ-currency]':'[data-econ-impact]';document.querySelectorAll(selector).forEach(x=>x.checked=box.checked);updateEconomicDropdownLabels();renderEconomicFullList()}));
 syncEconomicSelectAll('currency');syncEconomicSelectAll('impact');updateEconomicDropdownLabels();renderEconomicFullList();
