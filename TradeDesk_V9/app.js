@@ -1141,8 +1141,8 @@ function openOpportunityForm(campaignId='',o=null,quick=false){
 }
 
 
-function analyticsRows(){
- const source=$('analyticsSource')?.value||'all',period=$('analyticsPeriod')?.value||'all';
+function analyticsRows(sourceOverride=null){
+ const source=sourceOverride||$('analyticsSource')?.value||'all',period=$('analyticsPeriod')?.value||'all';
  const realRows=closedTrades(state.trades),backtestRows=state.opportunities.filter(o=>o.status!=='refused'&&o.resultR!==''&&o.resultR!==null&&o.resultR!==undefined&&Number.isFinite(Number(o.resultR)));
  let rows=source==='trading'?realRows:source==='all'?[...realRows,...backtestRows]:backtestRows;
  const now=today();let cut='';if(period==='30'||period==='90'){const d=new Date();d.setDate(d.getDate()-Number(period)+1);cut=d.toLocaleDateString('en-CA')}else if(period==='year')cut=now.slice(0,4)+'-01-01';
@@ -1159,7 +1159,25 @@ function renderAnalytics(){
  $('analyticsQuality').innerHTML=m.n<5?`Échantillon encore trop faible : ${m.n} trade(s). Attends au moins 5 observations pour commencer à comparer, et idéalement 30 à 100 pour des conclusions plus solides.`:m.n<30?`Échantillon exploratoire : ${m.n} trades. Les tendances sont indicatives ; évite de modifier ta stratégie sur ces seuls résultats.`:`Échantillon de ${m.n} trades. Les résultats restent historiques : valide toute amélioration sur une nouvelle période non utilisée pour construire la stratégie.`;
  const dims=[['Sessions','Comparaison des horaires de marché.','session'],['Timeframes','Identifier les unités de temps les plus performantes.','timeframe'],['Instruments','Comparer les marchés testés.','instrument'],['Biais du marché','Haussier, baissier ou neutre.','bias'],['États du marché','Tendance, range, expansion, etc.','market'],['Confluences','Résultat des trades contenant chaque confluence.','confluences'],['Jour de la semaine','Comparer les résultats selon le jour de prise de position.','weekday'],['Combinaisons de confluences','Comparer les associations de confluences observées ensemble.','confluenceCombo'],['Erreurs','Résultats associés aux erreurs identifiées.','error']];
  $('analyticsBreakdowns').innerHTML=dims.map(x=>analyticsTable(x[0],x[1],rows,x[2])).join('');
+ renderSetupComparator();
 }
+function renderSetupComparator(){
+ const dimension=$('analyticsCompareDimension')?.value||'confluenceCombo';
+ const source=$('analyticsSource')?.value||'all';
+ const labelMap={confluenceCombo:'Combinaison de confluences',confluences:'Confluence',instrument:'Instrument',session:'Session',timeframe:'Timeframe',market:'État du marché',bias:'Biais du marché'};
+ const build=(kind)=>analyticsGroup(analyticsRows(kind),dimension);
+ const total=analyticsGroup(analyticsRows(),dimension);
+ const real=source==='all'?build('trading'):null;
+ const bt=source==='all'?build('backtest'):null;
+ const fmtMetric=v=>v===null||v===undefined?'—':(v>0?'+':'')+fmt(v,2)+'R';
+ const cell=(x)=>x?'<td>'+x.n+'</td><td>'+(x.win===null?'—':fmt(x.win,0)+'%')+'</td><td class="'+(x.exp>0?'best':'')+'">'+fmtMetric(x.exp)+'</td><td>'+(x.pf===null?'—':x.pf==='∞'?'∞':fmt(x.pf,2))+'</td>':'<td colspan="4" class="analytics-no-sample">—</td>';
+ const lookup=(arr,name)=>arr?.find(x=>x.name===name);
+ const html=total.length?'<div class="analytics-table-wrap"><table class="analytics-table analytics-compare-table"><thead><tr><th>'+labelMap[dimension]+'</th>'+(source==='all'?'<th colspan="4">Trading</th><th colspan="4">Backtest</th>':'<th>Trades</th><th>Winrate</th><th>Expectancy</th><th>PF</th>')+'</tr>'+(source==='all'?'<tr><th></th><th>N</th><th>Win %</th><th>Exp.</th><th>PF</th><th>N</th><th>Win %</th><th>Exp.</th><th>PF</th></tr>':'')+'</thead><tbody>'+total.map(x=>'<tr><td>'+esc(x.name)+(x.n<5?'<span class="analytics-sample">Faible n</span>':'')+'</td>'+(source==='all'?cell(lookup(real,x.name))+cell(lookup(bt,x.name)):cell(x))+'</tr>').join('')+'</tbody></table></div>':'<div class="empty">Pas encore assez de trades clôturés avec un résultat en R.</div>';
+ $('analyticsComparatorResults').innerHTML=html;
+ const count=total.reduce((n,x)=>n+x.n,0);
+ $('analyticsComparatorNote').textContent=count+' observations · Classement par expectancy moyenne en R. Les groupes de moins de 5 trades restent indicatifs ; compare aussi la taille des échantillons.';
+}
+$('analyticsCompareDimension')?.addEventListener('change',renderSetupComparator);
 $('analyticsSource')?.addEventListener('change',renderAnalytics);$('analyticsPeriod')?.addEventListener('change',renderAnalytics);
 
 function renderCalendar(){let y=calDate.getFullYear(),m=calDate.getMonth();$('calMonth').textContent=calDate.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});let html=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(x=>`<div class="cal-head">${x}</div>`).join(''),start=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();for(let i=0;i<start;i++)html+='<div></div>';for(let d=1;d<=days;d++){let key=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,tr=state.trades.filter(t=>t.date===key),n=tr.length,pnl=tr.reduce((a,t)=>a+Number(t.pnl||0),0),review=state.days[key]?.reviewText;html+=`<button type="button" class="cal-day ${key===today()?'today':''} ${key===selectedDay?'selected':''}" data-day="${key}">${d}${n?`<span class="cal-dot cal-count">● ${n} trade${n>1?'s':''}</span><span class="cal-pnl ${pnl>0?'positive':pnl<0?'negative':''}">${pnl>0?'+':''}${Math.round(pnl).toLocaleString('fr-FR')} $</span>`:''}${n&&review?'<span class="cal-dot">Review ✓</span>':''}</button>`}$('calendarGrid').innerHTML=html;$('calendarGrid').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedDay=b.dataset.day;renderCalendar()});renderDayDetail()}
