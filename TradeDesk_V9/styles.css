@@ -2128,3 +2128,10 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
   padding:10px 18px!important;font-size:13px!important;border-radius:12px!important
  }
 }
+
+#settings-library .settings-sort-row{display:flex;align-items:center;gap:7px}
+#settings-library .settings-drag-handle{flex:0 0 34px;width:34px;height:42px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);color:var(--muted);font-size:21px;touch-action:none;cursor:grab}
+#settings-library .settings-sort-row input{min-width:0;flex:1}
+#settings-library .settings-sort-actions{display:flex;gap:5px}
+#settings-library .settings-sort-actions .btn{min-width:36px;padding:8px 9px}
+#settings-library #errorList .settings-sort-row{margin-bottom:8px}
