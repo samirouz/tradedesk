@@ -2070,10 +2070,10 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
    <div class="eyebrow">ESPACE PERSONNEL SÉCURISÉ</div>
    <h1 id="authTitle">Connexion</h1>
    <p id="authDescription">Connecte-toi pour retrouver ton espace et tes données synchronisées.</p>
-   <form id="authForm" novalidate>
+   <form id="authForm" novalidate onsubmit="document.getElementById('authDiagnostic').textContent='Diagnostic : événement submit HTML détecté'">
     <div class="auth-field"><label for="authEmail">Adresse e-mail</label><input id="authEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Adresse e-mail"></div>
     <div class="auth-field"><label for="authPassword">Mot de passe</label><input id="authPassword" name="password" type="password" autocomplete="current-password" required placeholder="Mot de passe"></div>
-    <button class="btn primary auth-submit" id="authSubmit" type="submit">Se connecter</button>
+    <button class="btn primary auth-submit" id="authSubmit" type="submit" onclick="document.getElementById('authDiagnostic').textContent='Diagnostic : clic détecté'">Se connecter</button>
     <button class="auth-switch" id="authToggle" type="button">Créer mon compte</button>
    </form>
    <div class="auth-error" id="authError" role="status" aria-live="polite"></div>
@@ -2088,6 +2088,8 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), today=()=>new Date().toLocaleDateString('en-CA');
+window.addEventListener('error',e=>{const d=document.getElementById('authDiagnostic');if(d)d.textContent='Diagnostic : erreur JavaScript · '+(e.message||'inconnue')+' · ligne '+(e.lineno||'?')});
+window.addEventListener('unhandledrejection',e=>{const d=document.getElementById('authDiagnostic');if(d)d.textContent='Diagnostic : erreur asynchrone · '+(e.reason?.message||String(e.reason||'inconnue'))});
 // Écran de chargement supprimé : l'application s'affiche directement.
 function showBootOff(){}
 const KEY='tradedesk_v6_data';
