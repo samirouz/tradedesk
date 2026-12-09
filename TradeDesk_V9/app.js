@@ -260,7 +260,7 @@ async function initCloudAuth(){
   if(authFlowVersion!==initVersion)return;
   if(error)throw error;
   clearLegacyPin();
-  if(data?.session){currentUser=data.session.user;try{await loadCloudData()}catch(e){console.warn('TradeDesk cloud au démarrage:',e);showLocalMode('Cloud : erreur · '+(e?.message||'cause inconnue').slice(0,100))}}
+  if(data?.session){currentUser=data.session.user;try{await loadCloudData()}catch(e){console.warn('TradeDesk cloud au démarrage:',e);cloudWriteAllowed=false;$('authGate').style.display='flex';setAuthMode('login');showBootOff();$('authError').textContent='Session reconnue, mais récupération des données cloud impossible : '+(e?.message||'erreur inconnue')+'. Réessaie de te connecter ou recharge la page.';setCloudStatus('Cloud : session détectée · synchronisation en échec',false);ensureCloudRetry()}}
   else{currentUser=null;cloudWriteAllowed=false;$('authGate').style.display='flex';setCloudStatus('Cloud : connexion requise');}
  }catch(e){
   if(authFlowVersion!==initVersion)return;
