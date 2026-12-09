@@ -88,7 +88,7 @@ function withTimeout(promise,ms,label){
 async function openCloudLogin(){
  // Afficher le formulaire immédiatement : ne pas attendre le SDK ni déclencher
  // l'autoremplissage iOS avant que le formulaire soit visible.
- const gate=$('authGate');
+ const gate=$('cloudAuthGate');
  gate.style.display='flex';
  gate.style.zIndex='10030';
  setAuthMode('login');
@@ -103,7 +103,7 @@ async function openCloudLogin(){
 }
 function setCloudStatus(message,online=false){
  const el=$('cloudStatus');if(el){el.textContent=message;el.classList.toggle('online',online)}
- const login=$('cloudLoginBtn'),logout=$('signOutBtn');
+ const login=$('cloudConnectBtn'),logout=$('signOutBtn');
  if(login)login.style.display=currentUser?'none':'block';
  if(logout)logout.style.display=currentUser?'block':'none';
  const retry=$('cloudRetry');if(retry)retry.hidden=online;
@@ -176,7 +176,7 @@ async function loadCloudData(){
    localDataCorrupt=false;
    await withTimeout(writeCloudSnapshot(),20000,'Synchronisation des données fusionnées trop longue');
    try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){console.warn('TradeDesk : cache local non actualisé',e)}
-   cloudDirty=false;cloudWriteAllowed=true;renderAll();nav('home');$('authGate').style.display='none';showBootOff();
+   cloudDirty=false;cloudWriteAllowed=true;renderAll();nav('home');$('cloudAuthGate').style.display='none';showBootOff();
    const c=getTradeDataCounts(state);setCloudStatus('Cloud : synchronisé · '+c.trades+' trades / '+c.backtests+' backtests',true);
    return;
   }
@@ -184,21 +184,21 @@ async function loadCloudData(){
   if(hasLocalUserData()){
    setCloudStatus('Cloud : restauration de la sauvegarde locale…');
    await withTimeout(writeCloudSnapshot(),20000,'Écriture Supabase trop longue');
-   cloudDirty=false;cloudWriteAllowed=true;$('authGate').style.display='none';showBootOff();
+   cloudDirty=false;cloudWriteAllowed=true;$('cloudAuthGate').style.display='none';showBootOff();
    const c=getTradeDataCounts(state);setCloudStatus('Cloud : synchronisé · '+c.trades+' trades / '+c.backtests+' backtests',true);
    return;
   }
-  cloudWriteAllowed=true;$('authGate').style.display='none';showBootOff();setCloudStatus('Cloud : prêt · aucune donnée distante',true);
+  cloudWriteAllowed=true;$('cloudAuthGate').style.display='none';showBootOff();setCloudStatus('Cloud : prêt · aucune donnée distante',true);
  })();
  try{return await cloudLoadPromise}finally{cloudLoadPromise=null}
 }
-function showLocalMode(message){$('authGate').style.display='none';showBootOff();if(currentPage!=='home')nav('home');else{renderAll()}setCloudStatus(message||'Cloud : synchronisation indisponible');ensureCloudRetry();toast('Compte connecté. Le tableau de bord reste accessible ; synchronisation cloud indisponible. '+(message||''))}
+function showLocalMode(message){$('cloudAuthGate').style.display='none';showBootOff();if(currentPage!=='home')nav('home');else{renderAll()}setCloudStatus(message||'Cloud : synchronisation indisponible');ensureCloudRetry();toast('Compte connecté. Le tableau de bord reste accessible ; synchronisation cloud indisponible. '+(message||''))}
 async function retryCloudConnection(){
  const b=$('cloudRetry');if(b){b.disabled=true;b.textContent='Connexion…'}
  try{
   const client=await getSupabaseClient(),{data,error}=await withTimeout(client.auth.getSession(),8000,'Session Supabase trop longue');
   if(error)throw error;
-  if(!data?.session){currentUser=null;$('authGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : connexion requise');return}
+  if(!data?.session){currentUser=null;$('cloudAuthGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : connexion requise');return}
   currentUser=data.session.user;await loadCloudData();
  }catch(e){console.warn('TradeDesk cloud retry:',e);showLocalMode('Cloud : erreur · '+(e?.message||'cause inconnue').slice(0,100));toast(e?.message||'Connexion cloud impossible')}
  finally{if(b){b.disabled=false;b.textContent='Reconnecter le cloud ↻';b.hidden=!!(currentUser&&supabaseClient&&!cloudDirty)}}
@@ -240,7 +240,7 @@ async function initCloudAuth(){
  // pour qu'une réponse getSession plus ancienne ne réaffiche pas le formulaire.
  const initVersion=authFlowVersion;
  // Bloquer l’espace personnel tant que l’authentification n’a pas été vérifiée.
- $('authGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : vérification de la connexion…');
+ $('cloudAuthGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : vérification de la connexion…');
  ensureCloudRetry();
  try{
   const client=await getSupabaseClient();
@@ -260,13 +260,13 @@ async function initCloudAuth(){
   if(authFlowVersion!==initVersion)return;
   if(error)throw error;
   clearLegacyPin();
-  if(data?.session){currentUser=data.session.user;try{await loadCloudData()}catch(e){console.warn('TradeDesk cloud au démarrage:',e);cloudWriteAllowed=false;$('authGate').style.display='flex';setAuthMode('login');showBootOff();$('authError').textContent='Session reconnue, mais récupération des données cloud impossible : '+(e?.message||'erreur inconnue')+'. Réessaie de te connecter ou recharge la page.';setCloudStatus('Cloud : session détectée · synchronisation en échec',false);ensureCloudRetry()}}
-  else{currentUser=null;cloudWriteAllowed=false;$('authGate').style.display='flex';setCloudStatus('Cloud : connexion requise');}
+  if(data?.session){currentUser=data.session.user;try{await loadCloudData()}catch(e){console.warn('TradeDesk cloud au démarrage:',e);cloudWriteAllowed=false;$('cloudAuthGate').style.display='flex';setAuthMode('login');showBootOff();$('authError').textContent='Session reconnue, mais récupération des données cloud impossible : '+(e?.message||'erreur inconnue')+'. Réessaie de te connecter ou recharge la page.';setCloudStatus('Cloud : session détectée · synchronisation en échec',false);ensureCloudRetry()}}
+  else{currentUser=null;cloudWriteAllowed=false;$('cloudAuthGate').style.display='flex';setCloudStatus('Cloud : connexion requise');}
  }catch(e){
   if(authFlowVersion!==initVersion)return;
   console.warn('TradeDesk initialisation cloud:',e);
   // Ne jamais masquer l’écran de connexion si la session n’a pas pu être vérifiée.
-  currentUser=null;cloudWriteAllowed=false;$('authGate').style.display='flex';setAuthMode('login');showBootOff();
+  currentUser=null;cloudWriteAllowed=false;$('cloudAuthGate').style.display='flex';setAuthMode('login');showBootOff();
   setCloudStatus('Cloud : connexion requise · '+(e?.message||'service indisponible').slice(0,80));
  }
 }
@@ -305,7 +305,7 @@ async function checkSessionOnResume(){
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkSessionOnResume()});
 window.addEventListener('pageshow',()=>checkSessionOnResume());
 window.addEventListener('online',()=>checkSessionOnResume());
-$('cloudLoginBtn').addEventListener('click',openCloudLogin);
+$('cloudConnectBtn').addEventListener('click',openCloudLogin);
 $('authToggle').onclick=()=>setAuthMode(authMode==='login'?'signup':'login');
 $('authForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -365,7 +365,7 @@ $('signOutBtn')?.addEventListener('click',async()=>{
  if(!supabaseClient)return;
  try{await flushCloudSync();await supabaseClient.auth.signOut({scope:'local'})}
  catch(e){toast('Déconnexion annulée : synchronisation non confirmée. '+(e?.message||''));return}
- currentUser=null;clearLegacyPin();$('authGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : déconnecté');
+ currentUser=null;clearLegacyPin();$('cloudAuthGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : déconnecté');
 });
 
 function uid(){return 'td_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)}
