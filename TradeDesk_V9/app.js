@@ -876,11 +876,11 @@ function economicLearningContent(e){
 function openEconomicExplanation(index){
  const e=economicEvents[Number(index)];if(!e)return;
  const x=economicLearningContent(e),title=frenchEconomicTitle(e.title);
- const short=(text,max=145)=>{
+ const firstSentence=(text)=>{
   const raw=String(text||'').replace(/\\s+/g,' ').trim();
-  if(raw.length<=max)return raw;
-  const cut=raw.slice(0,max-1),space=cut.lastIndexOf(' ');
-  return (space>max*0.65?cut.slice(0,space):cut)+'…';
+  if(!raw)return '';
+  const match=raw.match(/^.*?[.!?](?=\\s|$)/);
+  return match?match[0]:raw;
  };
  const value=(v)=>v?esc(v):'—';
  const status=e.actual?'Publié':'En attente';
@@ -891,16 +891,15 @@ function openEconomicExplanation(index){
     '<div class="econ-value actual"><small>Réel</small><b>'+value(e.actual||'En attente')+'</b></div></div>'
   :'<p class="econ-learn-muted">Aucun chiffre disponible pour le moment.</p>';
  const gold=x.gold.supported
-  ?'<div class="econ-learn-gold"><p><strong>Au-dessus des attentes :</strong> '+esc(short(x.gold.higher,105))+'</p><p><strong>En dessous :</strong> '+esc(short(x.gold.lower,105))+'</p></div>'
-  :'<p class="econ-learn-muted">'+esc(short(x.gold.summary,145))+'</p>';
+  ?'<div class="econ-learn-gold"><p><strong>Au-dessus :</strong> '+esc(firstSentence(x.gold.higher))+'</p><p><strong>En dessous :</strong> '+esc(firstSentence(x.gold.lower))+'</p></div>'
+  :'<p class="econ-learn-muted">'+esc(firstSentence(x.gold.summary))+'</p>';
  showModal('Comprendre cette annonce',
   '<div class="econ-learn econ-learn-compact">'+
    '<div class="econ-learn-top"><span class="econ-pill">'+esc(e.currency||'—')+'</span><span class="econ-impact '+esc(e.impact)+'">'+econImpactLabel(e.impact)+'</span><span class="econ-learn-date">'+esc(parisDayLabel(e.time))+' · '+parisTime(e.time)+' · '+status+'</span></div>'+
    '<h3>'+esc(title)+'</h3>'+
-   '<section><h4>En bref</h4><p>'+esc(short(x.what,155))+'</p></section>'+
-   '<section><h4>Les chiffres</h4>'+values+(e.forecast&&e.actual?'<p class="econ-learn-muted">'+esc(short(x.compare,120))+'</p>':'')+'</section>'+
+   '<section><h4>En bref</h4><p>'+esc(firstSentence(x.what))+'</p></section>'+
+   '<section><h4>Les chiffres</h4>'+values+(e.forecast&&e.actual?'<p class="econ-learn-muted">'+esc(firstSentence(x.compare))+'</p>':'')+'</section>'+
    '<section><h4>Impact possible sur le Gold</h4>'+gold+'</section>'+
-   '<p class="econ-learn-note">Repère rapide, pas un signal d’achat ou de vente.</p>'+
   '</div>','econ-detail');
  $('modalBg').querySelector('.form-actions').style.display='none';
 }
