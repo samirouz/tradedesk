@@ -654,6 +654,7 @@ let biquoteLoading=null;
 let biquoteLastLoaded=0;
 function economicEventKey(title){
  const s=String(title||'').toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9]+/g,' ').trim();
+ if(!s||/^(publication economique americaine|publication de la reserve federale americaine|publication economique)$/.test(s))return '';
  if(/core.*(cpi|consumer price)|core inflation/.test(s))return 'core_cpi';
  if(/(cpi|consumer price index|inflation rate)/.test(s))return 'cpi';
  if(/core.*(ppi|producer price)/.test(s))return 'core_ppi';
@@ -681,21 +682,15 @@ function economicEventKey(title){
  if(/business inventories/.test(s))return 'business_inventories';
  return s.replace(/\b(mom|yoy|qoq|sa|saar|advance|preliminary|final)\b/g,'').replace(/\s+/g,' ').trim();
 }
-function formatBiquoteActual(e){
- const raw=e.actual;
- if(raw===null||raw===undefined||String(raw).trim()==='')return '';
- const n=Number(raw);
- if(!Number.isFinite(n))return String(raw);
- const digits=Number.isInteger(e.digits)?Math.max(0,Math.min(4,e.digits)):((n%1===0)?0:2);
- const value=n.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits});
- const multiplier=String(e.multiplier||'').toLowerCase();
- const unit=String(e.unit||'').toLowerCase();
- if(multiplier==='thousands')return value+'K';
- if(multiplier==='millions')return value+'M';
- if(multiplier==='billions')return value+'B';
- if(unit==='percent'||unit==='%')return value+'%';
- if(unit==='basis points')return value+' bps';
- return value;
+function economicComparableValue(value){
+ if(value===null||value===undefined||String(value).trim()==='')return null;
+ const raw=String(value).replace(/,/g,'').trim();
+ const m=raw.match(/[-+]?\d+(?:\.\d+)?/);
+ return m?Number(m[0]):null;
+}
+function economicValuesMatch(a,b){
+ const x=economicComparableValue(a),y=economicComparableValue(b);
+ return x!==null&&y!==null&&Math.abs(x-y)<=Math.max(0.0001,Math.abs(x)*0.00001);
 }
 async function refreshBiquoteActuals(){
  if(!economicEvents.length)return false;
@@ -723,13 +718,24 @@ async function refreshBiquoteActuals(){
     const eventTime=Date.parse(event.time);
     if(!Number.isFinite(eventTime))continue;
     const key=economicEventKey(event.title);
-    if(!key)continue;
+    const generic=!key;
     const candidates=feed.filter(item=>{
      if(!item||item.actual===null||item.actual===undefined||String(item.actual).trim()==='')return false;
      if(String(item.currency||'').toUpperCase()!==String(event.currency||'').toUpperCase())return false;
      if(item.timeMode&&item.timeMode!=='exact')return false;
      const itemTime=Date.parse(item.time);
-     return Number.isFinite(itemTime)&&Math.abs(itemTime-eventTime)<=4*60*60*1000&&economicEventKey(item.name)===key;
+     // Les annonces à la même heure sont nombreuses : on exige une heure quasi identique.
+     if(!Number.isFinite(itemTime)||Math.abs(itemTime-eventTime)>15*60*1000)return false;
+     if(!generic)return economicEventKey(item.name)===key;
+     // Les titres génériques sont rapprochés uniquement avec leurs valeurs précédentes/prévues.
+     const previousKnown=event.previous!==null&&event.previous!==undefined&&String(event.previous).trim()!=='';
+     const forecastKnown=event.forecast!==null&&event.forecast!==undefined&&String(event.forecast).trim()!=='';
+     const previousMatch=previousKnown&&economicValuesMatch(event.previous,item.previous);
+     const forecastMatch=forecastKnown&&economicValuesMatch(event.forecast,item.forecast);
+     if(previousKnown&&forecastKnown)return previousMatch&&forecastMatch;
+     if(previousKnown)return previousMatch;
+     if(forecastKnown)return forecastMatch;
+     return false;
     });
     if(candidates.length!==1)continue;
     const actual=formatBiquoteActual(candidates[0]);
@@ -772,6 +778,7 @@ async function loadEconomicCalendar(force=false){
    economicLastLoaded=Date.now();
    try{localStorage.setItem(ECON_CACHE_KEY,JSON.stringify({savedAt:economicLastLoaded,events:economicEvents}))}catch(cacheError){console.warn('Cache annonces non enregistré',cacheError)}
    renderEconomicHome();if($('page-econ').classList.contains('active'))renderEconomicFullList();
+   refreshBiquoteActuals();
    return economicEvents;
   }catch(err){
    console.error('Calendrier économique indisponible',err);
