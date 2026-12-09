@@ -82,13 +82,14 @@ function setCloud(text,ok=false){$('cloudState').textContent=text;$('cloudState'
 function showLogin(){ $('loginView').classList.remove('hidden');$('journalView').classList.add('hidden') }
 function showJournal(){ $('loginView').classList.add('hidden');$('journalView').classList.remove('hidden') }
 function normalizeRoot(root){
+ if(typeof root==='string'){try{root=JSON.parse(root)}catch{root={}}}
  if(!root||typeof root!=='object'||Array.isArray(root))root={};
  return {...root,trades:Array.isArray(root.trades)?root.trades:[],opportunities:Array.isArray(root.opportunities)?root.opportunities:[],strategies:Array.isArray(root.strategies)?root.strategies:[],campaigns:Array.isArray(root.campaigns)?root.campaigns:[],realRefs:Array.isArray(root.realRefs)?root.realRefs:[],days:root.days&&typeof root.days==='object'?root.days:{},risks:Array.isArray(root.risks)?root.risks:[],settings:root.settings&&typeof root.settings==='object'?root.settings:{}};
 }
 async function withTimeout(p,ms,label){let timer;return Promise.race([p,new Promise((_,reject)=>timer=setTimeout(()=>reject(new Error(label)),ms))]).finally(()=>clearTimeout(timer))}
 async function init(){
  if(!window.supabase?.createClient){$('loginError').textContent='Le service de connexion ne s’est pas chargé. Recharge la page.';return}
- supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.sessionStorage}});
+ supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage}});
  supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;data=null;showLogin()}});
  const {data:sessionData,error}=await withTimeout(supabase.auth.getSession(),10000,'Lecture de session trop longue.');
  if(error)throw error;
@@ -107,8 +108,10 @@ async function persist(){
  const {data:latest,error:readError}=await withTimeout(supabase.from('tradedesk_data').select('data').eq('user_id',user.id).maybeSingle(),15000,'Relecture de sécurité trop longue.');
  if(readError)throw new Error('Relecture avant sauvegarde : '+readError.message);
  const latestRoot=normalizeRoot(latest?.data);
- // Conserver toutes les sections (backtests, réglages, calendrier, etc.) présentes dans la base.
- const merged={...latestRoot,...data};
+ // Le journal V9 ne modifie que les trades. Les nouveaux trades arrivés depuis un autre appareil sont conservés.
+ const byId=new Map((latestRoot.trades||[]).map(t=>[t.id,t]));
+ for(const t of (data.trades||[]))byId.set(t.id,t);
+ const merged={...latestRoot,trades:[...byId.values()]};
  const {error}=await withTimeout(supabase.from('tradedesk_data').upsert({user_id:user.id,data:merged,updated_at:new Date().toISOString()},{onConflict:'user_id'}),15000,'Écriture Supabase trop longue.');
  if(error)throw new Error('Écriture cloud : '+error.message);
  data=merged;setCloud('CLOUD · SYNCHRONISÉ',true);
