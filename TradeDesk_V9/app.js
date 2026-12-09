@@ -907,6 +907,11 @@ function economicEventKey(title){
  if(/trade balance/.test(s))return 'trade_balance';
  if(/consumer confidence/.test(s))return 'consumer_confidence';
  if(/business inventories/.test(s))return 'business_inventories';
+ if(/eia.*distillate.*stocks|distillate.*stocks/.test(s))return 'eia_distillate_stocks';
+ if(/eia.*gasoline.*stocks|gasoline.*stocks/.test(s))return 'eia_gasoline_stocks';
+ if(/eia.*heating oil.*stocks|heating oil.*stocks/.test(s))return 'eia_heating_oil_stocks';
+ if(/eia.*crude.*stocks|crude oil inventories|crude oil stocks/.test(s))return 'eia_crude_oil_stocks';
+ if(/natural gas storage|natural gas inventories/.test(s))return 'eia_natural_gas_storage';
  return s.replace(/\b(mom|yoy|qoq|sa|saar|advance|preliminary|final)\b/g,'').replace(/\s+/g,' ').trim();
 }
 function economicComparableValue(value){
