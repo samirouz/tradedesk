@@ -1226,7 +1226,35 @@ $('newTrade').onclick=openUnifiedNew;
 function renderTrading(){return renderUnifiedJournal()}
 $('openTradeLog').onclick=()=>nav('trade-log');
 
-function tradeSpecFor(ticker){const custom=state.settings.instrumentSpecs?.[ticker]||{};const points={MGC:10,"MGC1!":10,MES:5,"MES1!":5,MNQ:2,"MNQ1!":2,ES:50,"ES1!":50,NQ:20,"NQ1!":20,CL:1000,"CL1!":1000},ticks={MGC:.1,"MGC1!":.1,MES:.25,"MES1!":.25,MNQ:.25,"MNQ1!":.25,ES:.25,"ES1!":.25,NQ:.25,"NQ1!":.25,CL:.01,"CL1!":.01};return{pointValue:Number(custom.pointValue)||points[ticker]||0,tickSize:Number(custom.tickSize)||ticks[ticker]||0}}
+let hyperliquidMarkets=[],hyperliquidMarketsPromise=null;
+function isCryptoPerp(ticker){return typeof ticker==='string'&&ticker.endsWith('-PERP')}
+function cryptoCoin(ticker){return isCryptoPerp(ticker)?ticker.slice(0,-5):''}
+async function loadHyperliquidMarkets(){
+ if(hyperliquidMarkets.length)return hyperliquidMarkets;
+ if(hyperliquidMarketsPromise)return hyperliquidMarketsPromise;
+ hyperliquidMarketsPromise=(async()=>{
+  const response=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'meta'}),cache:'no-store'});
+  if(!response.ok)throw new Error('Hyperliquid indisponible ('+response.status+').');
+  const data=await response.json(),universe=Array.isArray(data?.universe)?data.universe:[];
+  hyperliquidMarkets=universe.filter(x=>x&&typeof x.name==='string'&&Number.isInteger(Number(x.szDecimals))).map(x=>({coin:x.name,ticker:x.name+'-PERP',szDecimals:Number(x.szDecimals),maxLeverage:Number(x.maxLeverage)||null}));
+  if(!hyperliquidMarkets.length)throw new Error('Aucun marché perpétuel reçu.');
+  return hyperliquidMarkets;
+ })().catch(error=>{hyperliquidMarketsPromise=null;throw error});
+ return hyperliquidMarketsPromise;
+}
+function tradeSpecFor(ticker){const custom=state.settings.instrumentSpecs?.[ticker]||{};const points={MGC:10,"MGC1!":10,MES:5,"MES1!":5,MNQ:2,"MNQ1!":2,ES:50,"ES1!":50,NQ:20,"NQ1!":20,CL:1000,"CL1!":1000},ticks={MGC:.1,"MGC1!":.1,MES:.25,"MES1!":.25,MNQ:.25,"MNQ1!":.25,ES:.25,"ES1!":.25,NQ:.25,"NQ1!":.25,CL:.01,"CL1!":.01};if(isCryptoPerp(ticker)){const market=hyperliquidMarkets.find(x=>x.ticker===ticker);return{pointValue:1,tickSize:0,cryptoPerp:true,szDecimals:market?.szDecimals??6,venue:'Hyperliquid'}}return{pointValue:Number(custom.pointValue)||points[ticker]||0,tickSize:Number(custom.tickSize)||ticks[ticker]||0,cryptoPerp:false}}
+function attachCryptoMarketsToForm(form){
+ const instrument=form.querySelector('[name=instrument]');if(!instrument)return;
+ const add=markets=>{const current=instrument.value;markets.forEach(m=>{if(!instrument.querySelector('option[value="'+m.ticker+'"]')){const option=document.createElement('option');option.value=m.ticker;option.textContent=m.coin+' · Perp';instrument.appendChild(option)}});if(isCryptoPerp(current))instrument.value=current;syncCryptoEntryFields(form);instrument.dispatchEvent(new Event('change',{bubbles:true}))};
+ const sync=()=>syncCryptoEntryFields(form);instrument.addEventListener('change',sync);
+ const current=instrument.value;if(isCryptoPerp(current)&&!instrument.querySelector('option[value="'+current+'"]')){const option=document.createElement('option');option.value=current;option.textContent=cryptoCoin(current)+' · Perp';instrument.appendChild(option)}
+ loadHyperliquidMarkets().then(add).catch(error=>{console.warn('TradeDesk Hyperliquid markets:',error);if(!isCryptoPerp(instrument.value))toast('Marchés crypto indisponibles pour le moment. Les autres instruments restent disponibles.')});
+}
+function syncCryptoEntryFields(form){
+ const instrument=form.querySelector('[name=instrument]'),qty=form.querySelector('[name=qty]');if(!instrument||!qty)return;
+ const crypto=isCryptoPerp(instrument.value),market=hyperliquidMarkets.find(x=>x.ticker===instrument.value),label=qty.closest('.field,.execution-field-card')?.querySelector('label');
+ qty.step=crypto?(market?String(1/Math.pow(10,market.szDecimals)):'any'):'1';if(label)label.textContent=crypto?'Quantité ('+cryptoCoin(instrument.value)+')':'Contrats';
+}
 function tradeLedger(t){
  const pv=tradeSpecFor(t.instrument).pointValue,dir=t.direction==='Short'?-1:1;
  if(!Array.isArray(t.events)||!t.events.length){
@@ -1264,7 +1292,7 @@ function openTradeForm(t=null,source='real'){
  const html=`<div class="form-grid trade-entry-form"><input type="hidden" name="journalSource" value="${source}">
  <div class="form-section-title full">Position initiale</div>
  <div class="trade-date-time">${input('date','Date',t?.date||today(),'date',{required:true})}${input('time','Heure',t?.time||new Date().toTimeString().slice(0,5),'time')}</div>
- ${select('instrument','Instrument',state.settings.instruments,t?.instrument||state.settings.instruments[0])}
+ ${select('instrument','Instrument',[...state.settings.instruments,...(isCryptoPerp(t?.instrument)&&!state.settings.instruments.includes(t.instrument)?[t.instrument]:[])],t?.instrument||state.settings.instruments[0])}
  ${select('session','Session',['Asian','London','New York','Autre'],t?.session||'London')}
  ${select('direction','Position',['Long','Short'],t?.direction||'Long')}
  <input type="hidden" name="riskId" value="${esc(t?.riskId||'')}">
@@ -1277,7 +1305,7 @@ function openTradeForm(t=null,source='real'){
  <div class="execution-field-card" id="tradeStopField">${input('stop','Stop Loss',t?.stop??t?.currentStop??'','number',{step:'any',required:true})}</div>
  
   <div class="execution-field-card">${input('target','Take Profit',t?.target??t?.currentTarget??'','number',{step:'any'})}</div>
- <div class="execution-field-card">${input('qty','Contrats',t?.initialQty??t?.qty??'1','number',{step:'1',required:true})}</div></div>
+ <div class="execution-field-card">${input('qty',isCryptoPerp(t?.instrument)?'Quantité ('+cryptoCoin(t.instrument)+')':'Contrats',t?.initialQty??t?.qty??'1','number',{step:isCryptoPerp(t?.instrument)?'any':'1',required:true})}</div></div>
  <div class="execution-preview"><label>R/R potentiel</label><div class="auto-r-preview" id="tradeRRPreview">—</div></div><div class="risk-limit-feedback full" id="tradeRiskFeedback" hidden></div></div>
  <div class="execution-field-card full">${select('closeOutcome','Sortie',['TP atteint','SL touché','Sortie manuelle'],t?.closeReason==='SL touché'||t?.btOutcome==='SL touché'?'SL touché':t?.closeReason==='Sortie manuelle'||t?.btOutcome==='Sortie manuelle'?'Sortie manuelle':'TP atteint')}<div id="manualExitField" class="${t?.closeReason==='Sortie manuelle'||t?.btOutcome==='Sortie manuelle'?'':'hidden'}">${input('exitPrice','Prix de sortie manuel',t?.finalExitPrice??t?.btExitPrice??'','number',{step:'any'})}</div><small class="muted">Même sélection de sortie pour Trading et Backtest. En manuel, indique le prix exact.</small></div>
  <div class="execution-preview trade-result-compact"><label>Résultat réalisé calculé</label><div class="auto-r-preview" id="tradeResultPreview">—</div></div>
@@ -1290,22 +1318,23 @@ function openTradeForm(t=null,source='real'){
  </div>`;
  showModal(isEdit?(isBacktest?'Modifier le backtest':'Modifier le trade'):(isBacktest?'Nouveau backtest':'Nouveau trade'),html,'trade',t?.id||null);
  const f=$('modalFields');
+ attachCryptoMarketsToForm(f);
  const num=n=>{const v=String(f.querySelector('[name='+n+']')?.value??'').trim().replace(',','.');return v===''?NaN:Number(v)};
  const stopField=$('tradeStopField'),riskSelect=f.querySelector('[name=riskId]'),customToggle=f.querySelector('[name=customRisk]'),customRiskInput=f.querySelector('[name=customRiskUsd]'),customToggleBox=$('tradeCustomRiskToggle'),customRiskBox=$('tradeCustomRiskField'),qtyInput=f.querySelector('[name=qty]'),manualExitField=$('manualExitField'),closeOutcomeInput=f.querySelector('[name=closeOutcome]');
  const profileRisk=()=>{const current=state.risks.find(x=>x.id===(riskSelect?.value||''));return t&&t.riskId===riskSelect?.value&&Number(t.riskLimitUsd)>0?{...(current||{}),maxTrade:t.riskLimitUsd}:current};
  const display=(el,show,mode='grid')=>{if(!el)return;el.toggleAttribute('hidden',!show);el.classList.toggle('hidden',!show);el.style.setProperty('display',show?mode:'none','important')};
  const syncStop=()=>{display(customToggleBox,true);display(customRiskBox,!!customToggle?.checked);};
  riskSelect?.addEventListener('change',calcTrade);
- const syncCustomQty=()=>{if(!customToggle?.checked||!qtyInput)return;const e=num('entry'),sl=num('stop'),inst=f.querySelector('[name=instrument]')?.value,spec=state.settings.instrumentSpecs?.[inst]||{},pv=Number(spec.pointValue)||({MGC:10,'MGC1!':10,MES:5,'MES1!':5,MNQ:2,'MNQ1!':2,ES:50,'ES1!':50,NQ:20,'NQ1!':20,CL:1000,'CL1!':1000}[inst]||0),per=Math.abs(e-sl)*pv,target=num('customRiskUsd');if(Number.isFinite(per)&&per>0&&Number.isFinite(target)&&target>0)qtyInput.value=String(Math.floor(target/per));};
+ const syncCustomQty=()=>{if(!customToggle?.checked||!qtyInput)return;const e=num('entry'),sl=num('stop'),inst=f.querySelector('[name=instrument]')?.value,pv=tradeSpecFor(inst).pointValue,per=Math.abs(e-sl)*pv,target=num('customRiskUsd');if(Number.isFinite(per)&&per>0&&Number.isFinite(target)&&target>0){const decimals=tradeSpecFor(inst).szDecimals??0,scale=Math.pow(10,decimals),raw=target/per;qtyInput.value=String(isCryptoPerp(inst)?Math.floor(raw*scale)/scale:Math.floor(raw));}};
  customToggle?.addEventListener('change',()=>{display(customRiskBox,!!customToggle.checked);syncCustomQty();calcTrade()});customRiskInput?.addEventListener('input',()=>{syncCustomQty();calcTrade()});closeOutcomeInput?.addEventListener('change',()=>{display(manualExitField,closeOutcomeInput.value==='Sortie manuelle');calcTrade()});
- function calcTrade(){const e=num('entry'),sl=num('stop'),tp=num('target'),outcome=closeOutcomeInput?.value||'TP atteint',exit=outcome==='SL touché'?sl:outcome==='Sortie manuelle'?num('exitPrice'):tp,qty=num('qty'),dir=f.querySelector('[name=direction]')?.value==='Short'?-1:1,inst=f.querySelector('[name=instrument]')?.value,spec=state.settings.instrumentSpecs?.[inst]||{},pv=Number(spec.pointValue)||({MGC:10,'MGC1!':10,MES:5,'MES1!':5,MNQ:2,'MNQ1!':2,ES:50,'ES1!':50,NQ:20,'NQ1!':20,CL:1000,'CL1!':1000}[inst]||0),risk=Math.abs(e-sl)*pv*qty,referenceRisk=Number(profileRisk()?.maxTrade||state.settings.defaultRiskUsd||150),rr=$('tradeRRPreview'),res=$('tradeResultPreview');
+ function calcTrade(){const e=num('entry'),sl=num('stop'),tp=num('target'),outcome=closeOutcomeInput?.value||'TP atteint',exit=outcome==='SL touché'?sl:outcome==='Sortie manuelle'?num('exitPrice'):tp,qty=num('qty'),dir=f.querySelector('[name=direction]')?.value==='Short'?-1:1,inst=f.querySelector('[name=instrument]')?.value,pv=tradeSpecFor(inst).pointValue,risk=Math.abs(e-sl)*pv*qty,referenceRisk=Number(profileRisk()?.maxTrade||state.settings.defaultRiskUsd||150),rr=$('tradeRRPreview'),res=$('tradeResultPreview');
  const validBase=Number.isFinite(e)&&e>0&&Number.isFinite(sl)&&sl>0&&qty>0&&pv>0&&Number.isFinite(risk)&&risk>0,dirLong=f.querySelector('[name=direction]')?.value!=='Short',badStop=Number.isFinite(sl)&&(dirLong?sl>=e:sl<=e),badTarget=Number.isFinite(tp)&&tp>0&&(dirLong?tp<=e:tp>=e);
  if(rr)rr.textContent=validBase&&Number.isFinite(tp)&&tp>0&&!badTarget?(Math.abs(tp-e)*pv*qty/risk).toFixed(2).replace('.',',')+' R':badTarget?'Vérifie le TP':'—';
  const limit=referenceRisk,feedback=$('tradeRiskFeedback');if(feedback){const exceeded=validBase&&limit>0&&risk>limit+0.009,targetRisk=customToggle?.checked?num('customRiskUsd'):NaN;feedback.hidden=!(validBase&&(limit>0||Number.isFinite(targetRisk)||badStop||badTarget));feedback.classList.toggle('exceeded',exceeded||badStop||badTarget);feedback.textContent=(badStop?'⚠ Stop Loss du mauvais côté du prix d’entrée. ':badTarget?'⚠ Take Profit du mauvais côté du prix d’entrée. ':'')+(validBase?((Number.isFinite(targetRisk)&&targetRisk>0?'Risque obtenu '+fmt(risk)+' $ pour un objectif de '+fmt(targetRisk)+' $ (contrats entiers). ':'')+(limit>0?(exceeded?'⚠ Dépassement de '+fmt(risk-limit)+' $ sur la limite du profil ('+fmt(limit)+' $).':'Risque dans la limite du profil ('+fmt(limit)+' $).'):'')):'' )}
  const validExit=validBase&&Number.isFinite(exit)&&exit>0,pnl=validExit?(exit-e)*dir*qty*pv:NaN,result=validExit?pnl/risk:NaN;if(res)res.textContent=Number.isFinite(result)?(pnl>0?'+':'')+result.toFixed(2).replace('.',',')+' R':'—';
  }
  ['entry','stop','target','qty','exitPrice','direction','instrument','customRiskUsd'].forEach(n=>f.querySelector('[name='+n+']')?.addEventListener('input',calcTrade));
- ['direction','instrument'].forEach(n=>f.querySelector('[name='+n+']')?.addEventListener('change',()=>{syncCustomQty();calcTrade()}));syncStop();syncCustomQty();calcTrade();
+ ['direction','instrument'].forEach(n=>f.querySelector('[name='+n+']')?.addEventListener('change',()=>{syncCryptoEntryFields(f);syncCustomQty();calcTrade()}));syncStop();syncCryptoEntryFields(f);syncCustomQty();calcTrade();
  const refresh=()=>{const v=[...f.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);$('confluenceSummary').textContent=v.length?v.join(' · '):'Sélectionner les confluences'};
  f.querySelectorAll('[name=confluences]').forEach(x=>x.addEventListener('change',refresh));refresh();
  const refreshErr=()=>{const v=[...f.querySelectorAll('[name=errors]:checked')].map(x=>x.value);$('tradeErrorSummary').textContent=v.length?v.join(' · '):'Sélectionner les erreurs'};
@@ -1326,7 +1355,7 @@ function saveUnifiedBacktest(form){
  if(!(risk>0)){toast('Impossible de calculer le risque avec ces valeurs.');return}
  if(customRisk&&risk>customRiskUsd+0.009){toast('Risque réel de '+fmt(risk)+' $ supérieur à ton objectif de '+fmt(customRiskUsd)+' $. Réduis le nombre de contrats ou ajuste le stop.');return}
  const pnl=(exitPrice-entry)*(dirLong?1:-1)*pv*qty,result=Math.round((pnl/risk)*10000)/10000;
- o.id=id;o.status='taken';o.riskId=(o.riskId||'').split('|')[0];o.entry=entry;o.stop=stop;o.target=target;o.qty=qty;o.riskUsd=0;o.hasStop=true;o.customRisk=customRisk;o.customRiskUsd=customRisk?customRiskUsd:0;o.finalExitPrice=exitPrice;o.btExitPrice=exitPrice;o.btOutcome=closeReason;o.closeReason=closeReason;o.resultR=result;o.initialRiskUsd=risk;o.positionManaged=false;o.hasPartial=false;o.partialPrice=0;o.partialQty=0;o.movedToBE=false;o.earlyClose=closeReason==='Sortie manuelle';o.earlyExitPrice=closeReason==='Sortie manuelle'?exitPrice:0;
+ o.id=id;o.status='taken';o.riskId=(o.riskId||'').split('|')[0];o.marketType=isCryptoPerp(o.instrument)?'crypto-perpetual':(o.marketType||'');o.venue=isCryptoPerp(o.instrument)?'Hyperliquid':(o.venue||'');o.coin=isCryptoPerp(o.instrument)?cryptoCoin(o.instrument):(o.coin||'');o.entry=entry;o.stop=stop;o.target=target;o.qty=qty;o.riskUsd=0;o.hasStop=true;o.customRisk=customRisk;o.customRiskUsd=customRisk?customRiskUsd:0;o.finalExitPrice=exitPrice;o.btExitPrice=exitPrice;o.btOutcome=closeReason;o.closeReason=closeReason;o.resultR=result;o.initialRiskUsd=risk;o.positionManaged=false;o.hasPartial=false;o.partialPrice=0;o.partialQty=0;o.movedToBE=false;o.earlyClose=closeReason==='Sortie manuelle';o.earlyExitPrice=closeReason==='Sortie manuelle'?exitPrice:0;
  o.errors=[...form.querySelectorAll('[name=errors]:checked')].map(x=>x.value);o.error=o.errors[0]||'';o.confluences=[...form.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);o.reason=o.notes||'';o.chartUrl=o.tvImportUrl||old?.chartUrl||'';o.riskLimitUsd=old?.riskLimitUsd??Number(state.risks.find(r=>r.id===o.riskId)?.maxTrade||0);o.riskProfileNameSnapshot=old?.riskProfileNameSnapshot||state.risks.find(r=>r.id===o.riskId)?.name||'';o.riskLimitExceeded=o.riskLimitUsd>0&&risk>o.riskLimitUsd+0.009;o.time=o.time||'';o.images=old?.images||[];
  const files=Array.from(form.querySelector('[name=images]')?.files||[]);if(o.images.length+files.length>3){toast('Maximum 3 captures par backtest.');return}
  Promise.all(files.map(fileToData)).then(imgs=>{o.images=[...(old?.images||[]),...imgs];state.opportunities=old?state.opportunities.map(x=>x.id===id?o:x):[...state.opportunities,o];save();modalDirty=false;closeModal(true);renderUnifiedJournal();renderHome();toast(old?'Backtest mis à jour':'Backtest enregistré')});
@@ -1334,7 +1363,7 @@ function saveUnifiedBacktest(form){
 function saveTrade(form){
  if(form.querySelector('[name=journalSource]')?.value==='backtest')return saveUnifiedBacktest(form);
  const fd=new FormData(form),o=Object.fromEntries(fd.entries()),id=editingId||uid(),old=state.trades.find(t=>t.id===id),oldLedger=old?tradeLedger(old):null;
- o.id=id;o.riskId=(o.riskId||'').split('|')[0];o.chartUrl=o.tvImportUrl||old?.chartUrl||'';
+ o.id=id;o.riskId=(o.riskId||'').split('|')[0];o.marketType=isCryptoPerp(o.instrument)?'crypto-perpetual':(o.marketType||'');o.venue=isCryptoPerp(o.instrument)?'Hyperliquid':(o.venue||'');o.coin=isCryptoPerp(o.instrument)?cryptoCoin(o.instrument):(o.coin||'');o.chartUrl=o.tvImportUrl||old?.chartUrl||'';
  const entry=Number(String(o.entry||'').replace(',','.')),manualExit=Number(String(o.exitPrice||'').replace(',','.')),qty=Number(String(o.qty||'').replace(',','.')),stop=Number(String(o.stop||'').replace(',','.'))||0,target=Number(String(o.target||'').replace(',','.'))||0,riskUsd=Number(String(o.riskUsd||'').replace(',','.'))||0;
  const closeReason=o.closeOutcome||'TP atteint';
  const exitPrice=closeReason==='SL touché'?stop:closeReason==='TP atteint'?target:manualExit;
@@ -1383,7 +1412,7 @@ function openTradeEventForm(id){
  const html=`<div class="form-grid">
  ${select('eventType','Événement',['Ajout de contrats','Prise partielle','Break-even','Modifier Stop Loss','Modifier Take Profit','Clôture totale'],'Prise partielle',true)}
  <div class="field full" id="eventPriceWrap">${input('eventPrice','Prix de l’événement','','number',{step:'any'})}</div>
- <div class="field full" id="eventQtyWrap">${input('eventQty','Nombre de contrats',String(l.remaining),'number',{step:'1'})}</div>
+ <div class="field full" id="eventQtyWrap">${input('eventQty',isCryptoPerp(t.instrument)?'Quantité ('+cryptoCoin(t.instrument)+')':'Nombre de contrats',String(l.remaining),'number',{step:isCryptoPerp(t.instrument)?'any':'1'})}</div>
  <div class="field full" id="eventReasonWrap">${select('eventReason','Motif de clôture',['TP atteint','SL touché','Sortie manuelle'],'Sortie manuelle')}</div>
  <p class="muted full" id="eventHint">Les contrats ajoutés seront intégrés au prix moyen pondéré.</p>
  </div>`;
