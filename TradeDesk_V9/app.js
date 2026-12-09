@@ -1184,24 +1184,45 @@ function analyticsAutoTable(title,rows,label){
 }
 function renderSetupComparator(){
  const rows=analyticsAutoRows(),metrics=analyticsMetricRows(rows);
+ const weekday=r=>r.date?new Date(r.date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long'}):'';
+ const hour=r=>r.time?analyticsHour(r):'';
+ const riskName=r=>r.riskProfileNameSnapshot||state.risks.find(x=>x.id===r.riskId)?.name||'';
+ const errorValues=r=>Array.isArray(r.errors)?r.errors:(r.error&&r.error!=='Aucune'?[r.error]:[]);
+ const confValues=r=>Array.isArray(r.confluences)?r.confluences:[];
  const groups=[
-  ['Jours de la semaine',r=>r.date?new Date(r.date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long'}):''],
-  ['Heures de trading',analyticsHour],
+  ['Jours de la semaine',weekday],
+  ['Heures de trading',hour],
   ['Sessions',r=>r.session],
   ['Instruments',r=>r.instrument],
   ['Timeframes',r=>r.timeframe],
+  ['Sens des positions',r=>r.direction],
+  ['Profil de risque',riskName],
   ['Biais du marché',r=>r.bias],
-  ['États du marché',r=>r.market],
-  ['Confluences',r=>Array.isArray(r.confluences)?r.confluences:[]],
-  ['Combinaisons de confluences',r=>Array.isArray(r.confluences)&&r.confluences.length?r.confluences.slice().sort().join(' + '):''],
-  ['Erreurs associées',r=>Array.isArray(r.errors)?r.errors:(r.error&&r.error!=='Aucune'?[r.error]:[])],
-  ['Jour + session',r=>r.date&&r.session?new Date(r.date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long'})+' · '+r.session:''],
+  ['État du marché',r=>r.market],
+  ['Confluences',confValues],
+  ['Combinaisons de confluences',r=>confValues(r).length?confValues(r).slice().sort().join(' + '):''],
+  ['Erreurs associées',errorValues],
+  ['Jour + session',r=>weekday(r)&&r.session?weekday(r)+' · '+r.session:''],
+  ['Jour + heure',r=>weekday(r)&&hour(r)?weekday(r)+' · '+hour(r):''],
+  ['Jour + instrument',r=>weekday(r)&&r.instrument?weekday(r)+' · '+r.instrument:''],
+  ['Jour + timeframe',r=>weekday(r)&&r.timeframe?weekday(r)+' · '+r.timeframe:''],
+  ['Session + heure',r=>r.session&&hour(r)?r.session+' · '+hour(r):''],
   ['Session + instrument',r=>r.session&&r.instrument?r.session+' · '+r.instrument:''],
   ['Session + timeframe',r=>r.session&&r.timeframe?r.session+' · '+r.timeframe:''],
-  ['Heure + instrument',r=>r.instrument&&r.time?analyticsHour(r)+' · '+r.instrument:'']
+  ['Session + sens',r=>r.session&&r.direction?r.session+' · '+r.direction:''],
+  ['Session + profil de risque',r=>r.session&&riskName(r)?r.session+' · '+riskName(r):''],
+  ['Heure + instrument',r=>hour(r)&&r.instrument?hour(r)+' · '+r.instrument:''],
+  ['Heure + timeframe',r=>hour(r)&&r.timeframe?hour(r)+' · '+r.timeframe:''],
+  ['Instrument + timeframe',r=>r.instrument&&r.timeframe?r.instrument+' · '+r.timeframe:''],
+  ['Instrument + sens',r=>r.instrument&&r.direction?r.instrument+' · '+r.direction:''],
+  ['Biais + état du marché',r=>r.bias&&r.market?r.bias+' · '+r.market:''],
+  ['Biais + session',r=>r.bias&&r.session?r.bias+' · '+r.session:'']
  ];
  $('analyticsComparatorResults').innerHTML=groups.map(([title,key])=>analyticsAutoTable(title,analyticsAutoGroup(rows,key,title),title)).join('');
- $('analyticsComparatorNote').textContent=metrics.n+' trades clôturés analysés sur tout l’historique, Trading et Backtest réunis. Classement par expectancy en R. Les groupes de moins de 5 trades sont exploratoires ; un bon résultat sur peu de trades ne prouve pas qu’un setup est fiable.';
+ const missingTime=rows.filter(r=>!String(r.time||'').trim()).length;
+ const missingSession=rows.filter(r=>!String(r.session||'').trim()).length;
+ const missingInstrument=rows.filter(r=>!String(r.instrument||'').trim()).length;
+ $('analyticsComparatorNote').textContent=metrics.n+' trades clôturés analysés sur tout l’historique, Trading et Backtest réunis, sans tenir compte des filtres Analytics. Classement par expectancy en R. Données manquantes : heure '+missingTime+', session '+missingSession+', instrument '+missingInstrument+'. Ces champs ne sont jamais devinés. Les groupes de moins de 5 trades sont exploratoires ; un bon résultat sur peu de trades ne prouve pas qu’un setup est fiable.';
 }
 $('openAnalyticsComparator')?.addEventListener('click',()=>{const overlay=$('analyticsComparatorOverlay');overlay.hidden=false;document.body.classList.add('modal-open');renderSetupComparator()});
 $('closeAnalyticsComparator')?.addEventListener('click',()=>{const overlay=$('analyticsComparatorOverlay');overlay.hidden=true;document.body.classList.remove('modal-open')});
