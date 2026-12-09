@@ -827,8 +827,10 @@ function saveTrade(form){
  if(form.querySelector('[name=journalSource]')?.value==='backtest')return saveUnifiedBacktest(form);
  const fd=new FormData(form),o=Object.fromEntries(fd.entries()),id=editingId||uid(),old=state.trades.find(t=>t.id===id),oldLedger=old?tradeLedger(old):null;
  o.id=id;o.riskId=(o.riskId||'').split('|')[0];o.chartUrl=o.tvImportUrl||old?.chartUrl||'';
- const entry=Number(String(o.entry||'').replace(',','.')),exitPrice=Number(String(o.exitPrice||'').replace(',','.')),qty=Number(String(o.qty||'').replace(',','.')),stop=Number(String(o.stop||'').replace(',','.'))||0,target=Number(String(o.target||'').replace(',','.'))||0,riskUsd=Number(String(o.riskUsd||'').replace(',','.'))||0;
- if(!(entry>0&&exitPrice>0&&qty>0)){toast('Renseigne une entrée, une sortie réelle et une quantité valides.');return}
+ const entry=Number(String(o.entry||'').replace(',','.')),manualExit=Number(String(o.exitPrice||'').replace(',','.')),qty=Number(String(o.qty||'').replace(',','.')),stop=Number(String(o.stop||'').replace(',','.'))||0,target=Number(String(o.target||'').replace(',','.'))||0,riskUsd=Number(String(o.riskUsd||'').replace(',','.'))||0;
+ const closeReason=o.closeOutcome||'TP atteint';
+ const exitPrice=closeReason==='SL touché'?stop:closeReason==='TP atteint'?target:manualExit;
+ if(!(entry>0&&exitPrice>0&&qty>0)){toast(closeReason==='Sortie manuelle'?'Renseigne une entrée, un prix de sortie manuel et une quantité valides.':'Vérifie l’entrée, le niveau de sortie sélectionné et la quantité.');return}
  const tick=tradeSpecFor(o.instrument).tickSize;
  for(const [label,value] of [['entrée',entry],['sortie',exitPrice],['Stop Loss',stop],['Take Profit',target]])if(value>0&&tick&&Math.abs(value/tick-Math.round(value/tick))>1e-6){toast('Le prix de '+label+' ne respecte pas le tick minimal de cet instrument ('+tick+').');return}
  const hasStop=true,customRisk=!!form.querySelector('[name=customRisk]')?.checked,customRiskUsd=Number(String(o.customRiskUsd||'').replace(',','.'))||0,dirLong=o.direction!=='Short';
@@ -839,14 +841,14 @@ function saveTrade(form){
  if(customRisk&&!(customRiskUsd>0)){toast('Renseigne le risque exceptionnel souhaité.');return}
  const actualInitialRisk=hasStop?Math.abs(entry-stop)*tradeSpecFor(o.instrument).pointValue*qty:riskUsd;
  if(customRisk&&actualInitialRisk>customRiskUsd+0.009){toast('Risque réel de '+fmt(actualInitialRisk)+' $ supérieur à ton objectif de '+fmt(customRiskUsd)+' $. Réduis le nombre de contrats ou ajuste le stop.');return}
- o.hasStop=hasStop;o.stop=hasStop?stop:0;o.target=target;o.customRisk=customRisk;o.customRiskUsd=customRisk?customRiskUsd:0;o.riskUsd=hasStop?0:riskUsd;o.entry=entry;o.qty=qty;o.finalExitPrice=exitPrice;o.closeReason='Sortie manuelle';o.earlyClose=true;o.earlyExitPrice=exitPrice;o.positionManaged=false;o.hasPartial=false;o.partialPrice=0;o.partialQty=0;o.movedToBE=false;
+ o.hasStop=hasStop;o.stop=hasStop?stop:0;o.target=target;o.customRisk=customRisk;o.customRiskUsd=customRisk?customRiskUsd:0;o.riskUsd=hasStop?0:riskUsd;o.entry=entry;o.qty=qty;o.finalExitPrice=exitPrice;o.closeReason=closeReason;o.earlyClose=closeReason==='Sortie manuelle';o.earlyExitPrice=closeReason==='Sortie manuelle'?exitPrice:0;o.positionManaged=false;o.hasPartial=false;o.partialPrice=0;o.partialQty=0;o.movedToBE=false;
  o.confluences=[...form.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);o.errors=[...form.querySelectorAll('[name=errors]:checked')].map(x=>x.value);o.error=o.errors[0]||'';
  delete o.exitPrice;delete o.tvImportUrl;delete o.starData;delete o.images;
  o.audit=old?.audit||[];o.createdAt=old?.createdAt||new Date().toISOString();
  const selectedRiskProfile=state.risks.find(r=>r.id===o.riskId);o.riskLimitUsd=old?.riskLimitUsd??Number(selectedRiskProfile?.maxTrade||0);o.riskProfileNameSnapshot=old?.riskProfileNameSnapshot||selectedRiskProfile?.name||'';
  if(old){
   o.events=[...(old.events||[])];o.initialQty=old.initialQty??old.qty;o.initialEntry=old.initialEntry??old.entry;o.updatedAt=new Date().toISOString();o.images=old.images||[];o.chartUrl=o.chartUrl||old.chartUrl||'';o.notes=o.notes||'';
-  if(oldLedger&&oldLedger.remaining>0)o.events.push({type:'exit',price:exitPrice,qty:oldLedger.remaining,reason:'manual',at:new Date().toISOString(),label:'Clôture au prix réel'});
+  if(oldLedger&&oldLedger.remaining>0)o.events.push({type:'exit',price:exitPrice,qty:oldLedger.remaining,reason:closeReason,at:new Date().toISOString(),label:closeReason});
   tradeLedger(o);o.audit.push({field:'Informations générales modifiées',at:new Date().toISOString()});
  }else{
   o.events=[{type:'entry',price:entry,qty,stop,target,riskUsd:o.riskUsd,at:new Date().toISOString(),label:'Entrée initiale'},{type:'exit',price:exitPrice,qty,reason:'manual',at:new Date().toISOString(),label:'Clôture au prix réel'}];o.images=[];tradeLedger(o);
