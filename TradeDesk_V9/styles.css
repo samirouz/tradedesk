@@ -2220,3 +2220,14 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
  -webkit-tap-highlight-color:transparent!important;
 }
 #page-trading .journal-action-row .trade-new:hover{background:#70cbbb!important}
+
+/* Analytics — comparateur de configurations */
+.analytics-comparator{margin:0 0 16px!important;padding:15px!important}
+.analytics-comparator .section-title{margin:0 0 12px!important}
+.analytics-compare-label{display:grid;gap:6px;margin:0 0 12px;color:var(--muted);font-size:11px;font-weight:650}
+.analytics-compare-label select{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit}
+.analytics-compare-table{min-width:560px!important}
+.analytics-compare-table thead tr:first-child th{text-align:center!important;background:rgba(112,203,187,.07)}
+.analytics-compare-table thead tr:first-child th:first-child{text-align:left!important}
+.analytics-no-sample{color:var(--muted);text-align:center!important}
+.analytics-compare-note{font-size:10px;line-height:1.5;color:var(--muted);margin:10px 1px 0}
