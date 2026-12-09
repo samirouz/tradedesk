@@ -1288,10 +1288,10 @@ function tradeLedger(t){
   }
   t.events=events;
  }
- let remaining=0,avg=0,realized=0,stop=0,target=0,initialQty=0,initialEntry=0,initialRisk=0;
+ let remaining=0,avg=0,realized=0,stop=0,target=0,initialQty=0,initialEntry=0,initialRisk=0,initialStop=0;
  for(const ev of t.events){
   const q=Number(ev.qty||0),p=Number(ev.price||0);
-  if(ev.type==='entry'){remaining=q;avg=p;initialQty=q;initialEntry=p;stop=Number(ev.stop||t.stop||0);target=Number(ev.target||t.target||0);initialRisk=Number(ev.plannedRiskUsd||t.declaredRiskUsd||ev.riskUsd||t.initialRiskUsd||t.riskUsd||0)}
+  if(ev.type==='entry'){remaining=q;avg=p;initialQty=q;initialEntry=p;stop=Number(ev.stop||t.stop||0);initialStop=stop;target=Number(ev.target||t.target||0);initialRisk=Number(ev.plannedRiskUsd||t.declaredRiskUsd||ev.riskUsd||t.initialRiskUsd||t.riskUsd||0)}
   else if(ev.type==='add'&&q>0&&p>0){avg=((avg*remaining)+(p*q))/(remaining+q);remaining+=q}
   else if((ev.type==='partial'||ev.type==='exit')&&q>0&&p>0&&remaining>0){const closed=Math.min(q,remaining);realized+=(p-avg)*dir*closed*pv;remaining-=closed;if(remaining===0)avg=0}
   else if(ev.type==='be'){stop=avg||initialEntry}
@@ -1300,7 +1300,7 @@ function tradeLedger(t){
  }
  const risk=remaining>0&&stop>0&&pv?Math.abs(avg-stop)*pv*remaining:0;
  const reward=remaining>0&&target>0&&pv?Math.abs(target-avg)*pv*remaining:0;
- t.initialQty=initialQty;t.initialEntry=initialEntry;t.initialRiskUsd=Math.round(initialRisk*100)/100;t.actualExposureUsd=Math.round((stop&&pv?Math.abs(initialEntry-stop)*pv*initialQty:0)*100)/100;
+ t.initialQty=initialQty;t.initialEntry=initialEntry;t.initialRiskUsd=Math.round(initialRisk*100)/100;t.actualExposureUsd=Math.round((initialStop&&pv?Math.abs(initialEntry-initialStop)*pv*initialQty:0)*100)/100;
  t.remainingQty=remaining;t.avgEntry=remaining>0?avg:initialEntry;t.currentStop=stop;t.currentTarget=target;
  t.pnl=Math.round(realized*100)/100;t.riskUsdCurrent=Math.round(risk*100)/100;t.potentialUsd=Math.round(reward*100)/100;
  t.status=remaining>0?'En cours':'Clôturée';
