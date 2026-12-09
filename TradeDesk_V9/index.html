@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="180x180" href="./tradedesk-icon-refined.png?v=5">
 <meta name="apple-mobile-web-app-title" content="TradeDesk">
 <title>TradeDesk — Espace de trading</title>
-<link rel="stylesheet" href="./styles.css?v=journal-actions-inline-v2">
+<link rel="stylesheet" href="./styles.css?v=journal-toolbar-side-by-side-v3">
 
 <script>
 /* Sécurité : ne jamais conserver d'identifiants dans l'URL ou l'historique. */
@@ -93,9 +93,8 @@
 <section class="page" id="page-trading">
  <div class="trade-head"><div><h1>Journal</h1><p class="muted" style="margin:5px 0 0">Toutes tes performances, au même endroit.</p></div></div>
  <div class="journal-switch" role="tablist" aria-label="Type de journal"><button type="button" class="active" data-journal-filter="real">Trading</button><button type="button" data-journal-filter="backtest">Backtest</button></div>
- <div class="journal-add-row"><button type="button" class="btn primary trade-new" id="newTrade">＋ Ajouter</button></div>
- <div class="journal-filter-tools"><button type="button" class="journal-filter-toggle" id="tradeFilterToggle" aria-expanded="false">☷ Filtres <span id="tradeFilterCount"></span></button><div class="trade-filters journal-filter-panel" id="tradeFilterPanel" hidden><select id="tradePeriod" aria-label="Période"><option value="all">Tout</option><option value="7">7 jours</option><option value="30">30 jours</option><option value="month">Ce mois</option><option value="year">Cette année</option></select><select id="tradeInstrument" aria-label="Instrument"><option value="">Tous les instruments</option></select><select id="tradeSession" aria-label="Session"><option value="">Toutes les sessions</option><option>Asian</option><option>London</option><option>New York</option><option>Autre</option></select><input id="tradeSearch" placeholder="Rechercher…" aria-label="Rechercher dans le journal"></div></div>
- <div class="trade-stats"><div class="trade-metric-grid compact-metrics">
+ <div class="journal-action-row"><div class="journal-filter-tools"><button type="button" class="journal-filter-toggle" id="tradeFilterToggle" aria-expanded="false">☷ Filtres <span id="tradeFilterCount"></span></button><div class="trade-filters journal-filter-panel" id="tradeFilterPanel" hidden><select id="tradePeriod" aria-label="Période"><option value="all">Tout</option><option value="7">7 jours</option><option value="30">30 jours</option><option value="month">Ce mois</option><option value="year">Cette année</option></select><select id="tradeInstrument" aria-label="Instrument"><option value="">Tous les instruments</option></select><select id="tradeSession" aria-label="Session"><option value="">Toutes les sessions</option><option>Asian</option><option>London</option><option>New York</option><option>Autre</option></select><input id="tradeSearch" placeholder="Rechercher…" aria-label="Rechercher dans le journal"></div></div><div class="journal-add-row"><button type="button" class="btn primary trade-new" id="newTrade">＋ Ajouter</button></div></div>
+ <!-- journal toolbar aligned --> <div class="trade-stats"><div class="trade-metric-grid compact-metrics">
  <article class="trade-metric metric-win"><div class="mini-win-ring" id="tradeWinRing"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="ring-track" cx="24" cy="24" r="20"/><circle class="ring-progress" cx="24" cy="24" r="20"/></svg><strong id="tradeWin">—</strong></div><div class="metric-copy"><span class="trade-metric-label">Winrate</span><small>Taux de réussite</small></div></article>
  <article class="trade-metric"><div class="metric-copy"><span class="trade-metric-label">Profit Factor</span><strong class="metric-value" id="tradePF">—</strong><small>Gains / pertes en R</small></div><span class="metric-mark" id="tradePFMark"></span></article>
  <article class="trade-metric"><div class="metric-copy"><span class="trade-metric-label">Expectancy</span><strong class="metric-value" id="tradeExp">—</strong><small>R moyen par trade</small></div><span class="metric-mark" id="tradeExpMark"></span></article>
