@@ -902,7 +902,7 @@ function saveTradeEvent(form){
  save();closeModal(true);renderTrading();renderHome();openTradeDetail(id);toast('Événement enregistré · position recalculée');
 }
 function fileToData(f){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>{let img=new Image();img.onload=()=>{let scale=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res({name:f.name,data:c.toDataURL('image/jpeg',.78)})};img.onerror=()=>res({name:f.name,data:r.result});img.src=r.result};r.onerror=rej;r.readAsDataURL(f)})}
-$('modalForm').addEventListener('submit',e=>{e.preventDefault();if(modalMode==='trade')saveTrade(e.target);else if(modalMode==='tradeEvent')saveTradeEvent(e.target);else if(modalMode==='opp'||modalMode==='oppQuick')saveOpportunity(e.target);else if(modalMode==='risk')saveRisk(e.target);else if(modalMode==='tradeExport')runTradeExport(e.target);else if(modalMode==='tradeLogExport')runTradeLogExport(e.target);else if(modalMode==='btExport')runBacktestExport(e.target)});
+$('modalForm').addEventListener('submit',e=>{e.preventDefault();if(modalMode==='trade')saveTrade(e.target);else if(modalMode==='tradeEvent')saveTradeEvent(e.target);else if(modalMode==='risk')saveRisk(e.target);else if(modalMode==='tradeExport')runTradeExport(e.target);else if(modalMode==='tradeLogExport')runTradeLogExport(e.target);else if(modalMode==='btExport')runBacktestExport(e.target)});
 
 function openTradeDetail(id){
  const t=state.trades.find(x=>x.id===id);if(!t)return;const l=tradeLedger(t);
@@ -1117,25 +1117,7 @@ function openOpportunityForm(campaignId='',o=null,quick=false){
  const mapped=o?{...o,journalSource:'backtest',finalExitPrice:o.finalExitPrice??o.btExitPrice??(o.btOutcome==='SL touché'?(o.movedToBE?o.entry:o.stop):o.btOutcome==='Sortie manuelle'?(o.btExitPrice??o.finalExitPrice):(o.target||o.btExitPrice||o.finalExitPrice)),initialEntry:o.entry,qty:o.qty||1,notes:o.reason||o.notes||'',images:o.images||[],chartUrl:o.chartUrl||''}:null;
  openTradeForm(mapped,'backtest');
 }
-function saveOpportunity(f){
- const o=Object.fromEntries(new FormData(f).entries()),old=state.opportunities.find(x=>x.id===editingId);o.id=editingId||uid();o.status='taken';o.riskId=(o.riskId||'').split('|')[0];
- o.positionManaged=!!f.querySelector('[name=positionManaged]')?.checked;o.hasStop=true;o.hasPartial=o.positionManaged&&!!f.querySelector('[name=hasPartial]')?.checked;o.movedToBE=o.positionManaged&&!!f.querySelector('[name=movedToBE]')?.checked;o.customRisk=!!f.querySelector('[name=customRisk]')?.checked;o.customRiskUsd=o.customRisk?Number(String(o.customRiskUsd||'').replace(',','.'))||0:0;
- o.earlyClose=o.btOutcome==='Sortie manuelle';o.bePrice=o.movedToBE?Number(o.entry||0):0;
- ['entry','stop','target','qty','partialPrice','partialQty','bePrice','btExitPrice'].forEach(k=>o[k]=String(o[k]??'').trim()===''?'':Number(String(o[k]).replace(',','.')));
- if(!(Number(o.entry)>0&&Number(o.stop)>0&&Number(o.qty)>0)){toast('Renseigne une entrée, un Stop Loss et une quantité valides.');return}
- if(o.direction==='Short'?Number(o.stop)<=Number(o.entry):Number(o.stop)>=Number(o.entry)){toast('Le Stop Loss doit être sous l’entrée en Long et au-dessus en Short.');return}
- if(o.customRisk&&!(o.customRiskUsd>0)){toast('Renseigne le risque exceptionnel souhaité.');return}
- const spec=tradeSpecFor(o.instrument),tick=spec.tickSize;
- for(const [label,value] of [['entrée',Number(o.entry)],['Stop Loss',Number(o.stop)],['Take Profit',Number(o.target)||0]])if(value>0&&tick&&Math.abs(value/tick-Math.round(value/tick))>1e-6){toast('Le prix de '+label+' ne respecte pas le tick minimal ('+tick+').');return}
- const riskPointValue=spec.pointValue,risk=Math.abs(Number(o.entry)-Number(o.stop))*riskPointValue*Number(o.qty);
- if(!(risk>0)){toast('Impossible de calculer le risque réel de cette position.');return}
- if(o.customRisk&&risk>o.customRiskUsd+0.009){toast('Risque réel de '+fmt(risk)+' $ supérieur à ton objectif de '+fmt(o.customRiskUsd)+' $. Réduis la quantité ou ajuste le stop.');return}
- o.riskUsd=0;o.initialRiskUsd=risk;
- o.errors=Array.from(f.querySelectorAll('[name=errors]:checked')).map(x=>x.value);o.error=o.errors[0]||'';o.confluences=Array.from(f.querySelectorAll('[name=confluences]:checked')).map(x=>x.value);o.time=o.time||'';
- const selectedRiskProfile=state.risks.find(r=>r.id===o.riskId);o.riskLimitUsd=old?.riskLimitUsd??Number(selectedRiskProfile?.maxTrade||0);o.riskProfileNameSnapshot=old?.riskProfileNameSnapshot||selectedRiskProfile?.name||'';o.riskLimitExceeded=o.riskLimitUsd>0&&risk>o.riskLimitUsd+0.009;
- o.images=old?.images||[];const files=Array.from(f.querySelector('[name="oppImages"]').files);
- Promise.all(files.map(fileToData)).then(imgs=>{o.images=[...(old?.images||[]),...imgs];state.opportunities=old?state.opportunities.map(x=>x.id===o.id?o:x):[...state.opportunities,o];save();closeModal();renderBacktest();toast('Backtest enregistré')})
-}
+
 
 function analyticsRows(){
  const source=$('analyticsSource')?.value||'all',period=$('analyticsPeriod')?.value||'all';
