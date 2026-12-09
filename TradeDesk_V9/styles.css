@@ -2250,3 +2250,21 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 .analytics-auto-intro{padding:14px;margin:0 0 16px;border:1px solid var(--line);border-radius:14px;background:rgba(112,203,187,.06)}
 .analytics-auto-intro strong{font-size:14px}.analytics-auto-intro p{font-size:12px;line-height:1.5;color:var(--muted);margin:6px 0 0}
 .analytics-auto-section{margin:18px 0 0}.analytics-auto-section h3{font-size:15px;margin:0 0 9px}.analytics-auto-empty{font-size:12px;color:var(--muted);padding:10px 0}
+
+/* Fenêtre de compréhension économique : version courte, pensée mobile */
+.econ-learn-compact{gap:9px}
+.econ-learn-compact section{padding-top:9px}
+.econ-learn-compact h4{margin-bottom:5px}
+.econ-learn-compact p{line-height:1.42}
+.econ-learn-compact .econ-learn-values{margin:6px 0}
+.econ-learn-compact .econ-learn-note{padding:9px!important;font-size:10px!important;line-height:1.4!important}
+.econ-learn-muted{font-size:10px!important;color:var(--muted)!important}
+.econ-learn-gold{display:grid;gap:5px}
+.econ-learn-gold p{font-size:10px!important}
+@media(max-width:700px){
+ .econ-learn-compact{gap:8px}
+ .econ-learn-compact h3{font-size:16px}
+ .econ-learn-compact p{font-size:11px;line-height:1.4}
+ .econ-learn-compact .econ-learn-values>div{padding:7px 6px}
+ .econ-learn-compact .econ-learn-values b{font-size:11px}
+}
