@@ -2257,23 +2257,41 @@ async function initCloudAuth(){
   setCloudStatus('Cloud : connexion requise · '+(e?.message||'service indisponible').slice(0,80));
  }
 }
-document.addEventListener('visibilitychange',async()=>{
- // iOS Safari peut émettre visibilitychange pendant l'autoremplissage ou
- // le retour du clavier. Ne jamais rouvrir l'écran de connexion sur ce seul signal.
- if(document.visibilityState!=='visible'||!supabaseClient)return;
+let resumeAuthCheck=null,lastResumeAuthCheck=0;
+async function checkSessionOnResume(){
+ if(!supabaseClient||document.visibilityState==='hidden')return;
+ if(resumeAuthCheck)return resumeAuthCheck;
+ if(Date.now()-lastResumeAuthCheck<5000)return;
+ lastResumeAuthCheck=Date.now();
  const checkVersion=authFlowVersion;
- try{
-  const {data,error}=await supabaseClient.auth.getSession();
-  if(error)throw error;
-  if(checkVersion!==authFlowVersion)return;
-  if(data?.session){
-   currentUser=data.session.user;
-   setCloudStatus('Cloud : session active',true);
+ resumeAuthCheck=(async()=>{
+  try{
+   let {data,error}=await supabaseClient.auth.getSession();
+   if(error)throw error;
+   if(checkVersion!==authFlowVersion)return;
+   let session=data?.session;
+   if(session?.expires_at&&session.expires_at<=Math.floor(Date.now()/1000)+600){
+    const refreshed=await supabaseClient.auth.refreshSession();
+    if(refreshed.error)throw refreshed.error;
+    session=refreshed.data?.session||session;
+   }
+   if(checkVersion!==authFlowVersion)return;
+   if(session?.user){
+    currentUser=session.user;
+    setCloudStatus('Cloud : session active',true);
+    if(cloudDirty)await syncToCloud();
+   }
+  }catch(e){
+   console.warn('TradeDesk reprise session:',e);
+   setCloudStatus('Cloud : vérification momentanément indisponible');
+   ensureCloudRetry();
   }
-  // Si aucune session n'est retournée ici, ne rien changer à l'interface :
-  // seul le formulaire de connexion ou une déconnexion explicite contrôle l'accès.
- }catch(e){console.warn('TradeDesk reprise session:',e);setCloudStatus('Cloud : vérification momentanément indisponible');ensureCloudRetry()}
-});
+ })().finally(()=>{resumeAuthCheck=null});
+ return resumeAuthCheck;
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkSessionOnResume()});
+window.addEventListener('pageshow',()=>checkSessionOnResume());
+window.addEventListener('online',()=>checkSessionOnResume());
 $('cloudLoginBtn').addEventListener('click',openCloudLogin);
 $('authToggle').onclick=()=>setAuthMode(authMode==='login'?'signup':'login');
 $('authForm').addEventListener('submit',async e=>{
