@@ -1904,3 +1904,14 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 .settings-sort-actions .btn{min-width:34px;padding:7px 8px;border-radius:9px}
 .settings-sort-actions .btn:disabled{opacity:.28;cursor:default}
 @media(max-width:520px){.settings-sort-row{gap:5px}.settings-sort-actions{gap:4px}.settings-sort-actions .btn{min-width:32px;padding:7px 6px}}
+
+/* Bibliothèque — sections compactes et dépliantes */
+.settings-accordion{margin-top:12px;border:1px solid #2b4048;border-radius:15px;background:#121d24;overflow:hidden}
+.settings-accordion>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 16px;min-height:60px;cursor:pointer;font-size:15px;font-weight:700;color:var(--text)}
+.settings-accordion>summary::-webkit-details-marker{display:none}
+.settings-accordion>summary:after{content:"＋";color:#70cbbb;font-size:20px;font-weight:400}
+.settings-accordion[open]>summary:after{content:"−"}
+.settings-accordion>summary small{margin-left:auto;color:#91a5a9;font-size:11px;font-weight:600;white-space:nowrap}
+.settings-accordion-content{padding:0 14px 15px;border-top:1px solid #263941}
+.settings-accordion-content>.muted{font-size:11px;line-height:1.5;margin:12px 0}
+.settings-accordion-content .settings-add-row{margin-top:12px}
