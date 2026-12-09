@@ -2114,7 +2114,7 @@ function load(){
 
 function setCloudStatus(message,online=true){const el=$('cloudStatus');if(el){el.textContent=message;el.classList.toggle('online',!!online)}}
 
-let supabaseClient=null,supabaseSdkPromise=null,currentUser=null,cloudSaveTimer=null,cloudBusy=false,cloudDirty=false,cloudLoadPromise=null,cloudWriteAllowed=false,authMode='login',authListener=null,authFlowVersion=0;
+let supabaseClient=null,supabaseSdkPromise=null,currentUser=null,cloudSaveTimer=null,cloudBusy=false,cloudDirty=false,cloudLoadPromise=null,cloudWriteAllowed=false,authMode='login',authListener=null,authFlowVersion=0;let authSubmitInProgress=false;
 const LEGACY_PIN_KEYS=['tradedesk_local_pin_v1','tradedesk_local_username_v1','tradedesk_pin_unlocked_v1'];
 function clearLegacyPin(){LEGACY_PIN_KEYS.forEach(k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)})}
 const SUPABASE_URL='https://nqlfzojgqavaatjllkgb.supabase.co';
@@ -2279,6 +2279,9 @@ async function initCloudAuth(){
   const client=await getSupabaseClient();
   if(!authListener){
    authListener=client.auth.onAuthStateChange((event,session)=>{
+    // La soumission du formulaire gère elle-même la connexion et le chargement.
+    // Éviter qu'un événement Supabase concurrent lance une seconde récupération.
+    if(authSubmitInProgress&&(event==='SIGNED_IN'||event==='SIGNED_OUT'))return;
     if(event==='SIGNED_OUT'){currentUser=null;cloudWriteAllowed=false;setCloudStatus('Cloud : déconnecté');return}
     if(event==='SIGNED_IN'&&session?.user){if(currentUser?.id!==session.user.id)setTimeout(()=>handleAuthenticatedSession(session),0);return}
     if(event==='TOKEN_REFRESHED'&&session?.user){currentUser=session.user;setCloudStatus('Cloud : session active',true)}
@@ -2341,6 +2344,7 @@ $('authForm').addEventListener('submit',async e=>{
  const submit=$('authSubmit'),errorBox=$('authError');
  if(submit.disabled)return;
  authFlowVersion++;
+ authSubmitInProgress=true;
  const mode=authMode,email=$('authEmail').value.trim(),password=$('authPassword').value;
  errorBox.textContent='';
  if(!email||!password){errorBox.textContent='Saisis ton adresse e-mail et ton mot de passe.';return}
@@ -2358,7 +2362,13 @@ $('authForm').addEventListener('submit',async e=>{
    if(mode==='signup'){errorBox.textContent='Compte créé. Vérifie ton e-mail pour confirmer ton adresse, puis connecte-toi.';return}
    throw new Error('Supabase n’a pas retourné de session. Vérifie les identifiants et la confirmation de ton compte.');
   }
-  currentUser=user;cloudWriteAllowed=false;
+  // Vérifier que la session est réellement persistée et relisible avant de charger le compte.
+  const verified=await withTimeout(client.auth.getSession(),8000,'Vérification de la session trop longue');
+  if(verified.error)throw verified.error;
+  if(!verified.data?.session?.user||verified.data.session.user.id!==user.id){
+   throw new Error('Connexion acceptée, mais la session ne reste pas enregistrée sur cet appareil. Aucune donnée n’a été modifiée.');
+  }
+  currentUser=verified.data.session.user;cloudWriteAllowed=false;
   // Garder l’écran de connexion visible jusqu’à la fin du chargement des données.
   setCloudStatus('Cloud : connecté · récupération des données…');
   errorBox.textContent='';
@@ -2372,6 +2382,7 @@ $('authForm').addEventListener('submit',async e=>{
   errorBox.textContent=err?.message||'Connexion impossible. Réessaie.';
   setCloudStatus('Cloud : connexion échouée');
  }finally{
+  authSubmitInProgress=false;
   submit.disabled=false;
   submit.textContent=mode==='login'?'Se connecter':'Créer mon compte';
  }
