@@ -2135,3 +2135,15 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 #settings-library .settings-sort-actions{display:flex;gap:5px}
 #settings-library .settings-sort-actions .btn{min-width:36px;padding:8px 9px}
 #settings-library #errorList .settings-sort-row{margin-bottom:8px}
+
+/* Réorganisation tactile avec aperçu clair de la destination */
+#settings-library .settings-sort-actions{gap:5px}
+#settings-library .settings-sort-actions .btn[data-move-list]{display:none!important}
+#settings-library .settings-drag-handle{position:relative;z-index:1;display:grid;place-items:center;touch-action:none;cursor:grab;color:var(--accent,#79d2c2);font-size:25px;font-weight:700;user-select:none;-webkit-user-select:none}
+#settings-library .settings-drag-handle:active{cursor:grabbing}
+.settings-is-dragging{user-select:none;-webkit-user-select:none}
+.settings-drop-placeholder{border:2px dashed #79d2c2!important;border-radius:14px;background:rgba(121,210,194,.13);margin:7px 0;box-sizing:border-box}
+.settings-drag-ghost{position:fixed;z-index:99999;pointer-events:none;opacity:.96;transform:scale(1.025);border:2px solid #79d2c2!important;border-radius:14px;background:#17262c;box-shadow:0 16px 38px rgba(0,0,0,.48);box-sizing:border-box}
+.settings-drag-ghost .settings-drag-handle{color:#79d2c2}
+.settings-row-source{opacity:.35}
+.settings-drop-target{outline:2px solid #79d2c2!important;outline-offset:2px}
