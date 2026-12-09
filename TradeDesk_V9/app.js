@@ -637,7 +637,25 @@ function frenchEconomicTitle(title){
  if(!raw||/^(publication économique américaine|publication de la réserve fédérale américaine|publication économique)$/i.test(raw))return 'Indicateur économique non identifié';
  return raw;
 }
-function renderEconomicRows(rows,emptyText){if(!rows.length)return `<div class="empty">${emptyText}</div>`;let last='';return rows.map(e=>{const day=parisDate(new Date(e.time)),idx=economicEvents.indexOf(e);const heading=day!==last?`<div class="econ-day">${esc(parisDayLabel(e.time))}</div>`:'';last=day;const values=`<div class="econ-values">${e.forecast?'<span class="econ-value forecast"><small>Prévision</small><b>'+esc(e.forecast)+'</b></span>':''}${e.previous?'<span class="econ-value previous"><small>Précédent</small><b>'+esc(e.previous)+'</b></span>':''}<span class="econ-value actual"><small>Réel</small><b>${e.actual?esc(e.actual):'En attente'}</b></span></div>`;const status=e.status==='tentative'?'Horaire à confirmer':e.status==='moved'?'Horaire modifié':'';return `${heading}<button type="button" class="econ-event-button" data-econ-detail="${idx}" aria-label="Comprendre l’annonce ${esc(frenchEconomicTitle(e.title))}"><span class="econ-event"><span class="econ-event-time-wrap"><time class="econ-event-time">${parisTime(e.time)}</time><span class="econ-event-currency">${esc(e.currency||'—')}</span></span><span class="econ-event-content"><span class="econ-event-title">${esc(frenchEconomicTitle(e.title))}</span>${values}${status?`<span class="econ-event-status">${status}</span>`:''}</span><span class="econ-event-side"><span class="econ-impact ${esc(e.impact)}">${econImpactLabel(e.impact)}</span></span></span></button>`}).join('')}
+function renderEconomicRows(rows,emptyText){
+ if(!rows.length)return `<div class="econ-empty-state"><span class="econ-empty-icon">◷</span><strong>Aucune annonce à afficher</strong><small>${emptyText}</small></div>`;
+ const sorted=[...rows].sort((a,b)=>new Date(a.time)-new Date(b.time));
+ const today=parisDate(),tomorrowDate=new Date(today+'T12:00:00');tomorrowDate.setDate(tomorrowDate.getDate()+1);
+ const tomorrow=parisDate(tomorrowDate);
+ const groups=new Map();
+ sorted.forEach(e=>{const key=parisDate(new Date(e.time));if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e)});
+ return [...groups.entries()].map(([day,events])=>{
+  const sample=events[0],label=parisDayLabel(sample.time);
+  const marker=day===today?'AUJOURD’HUI':day===tomorrow?'DEMAIN':'AGENDA';
+  const eventRows=events.map(e=>{
+   const idx=economicEvents.indexOf(e);
+   const values=`<div class="econ-values">${e.forecast?'<span class="econ-value forecast"><small>Prévision</small><b>'+esc(e.forecast)+'</b></span>':''}${e.previous?'<span class="econ-value previous"><small>Précédent</small><b>'+esc(e.previous)+'</b></span>':''}<span class="econ-value actual"><small>Réel</small><b>${e.actual?esc(e.actual):'En attente'}</b></span></div>`;
+   const status=e.status==='tentative'?'Horaire à confirmer':e.status==='moved'?'Horaire modifié':'';
+   return `<button type="button" class="econ-event-button" data-econ-detail="${idx}" aria-label="Comprendre l’annonce ${esc(frenchEconomicTitle(e.title))}"><span class="econ-event"><span class="econ-event-time-wrap"><time class="econ-event-time">${parisTime(e.time)}</time><span class="econ-event-currency">${esc(e.currency||'—')}</span></span><span class="econ-event-content"><span class="econ-event-title">${esc(frenchEconomicTitle(e.title))}</span>${values}${status?`<span class="econ-event-status">${status}</span>`:''}</span><span class="econ-event-side"><span class="econ-impact ${esc(e.impact)}">${econImpactLabel(e.impact)}</span></span></span></button>`;
+  }).join('');
+  return `<section class="econ-day-group"><header class="econ-day-heading"><div class="econ-day-heading-main"><span class="econ-day-kicker">${marker}</span><strong>${esc(label)}</strong></div><span class="econ-day-count">${events.length} ${events.length>1?'annonces':'annonce'}</span></header><div class="econ-day-events">${eventRows}</div></section>`;
+ }).join('');
+}
 function economicLearningContent(e){
  const raw=String(e.title||'').toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9]+/g,' ').trim();
  const currency=e.currency||'cette devise';
