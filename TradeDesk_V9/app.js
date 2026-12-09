@@ -631,12 +631,22 @@ function frenchEconomicTitle(title){
  if(!raw||/^(publication économique américaine|publication de la réserve fédérale américaine|publication économique)$/i.test(raw))return 'Indicateur économique non identifié';
  return raw;
 }
+function renderEconomicValues(e){
+ const hasActual=e.actual!==null&&e.actual!==undefined&&String(e.actual).trim()!=='';
+ const expectsValue=Boolean(String(e.forecast??'').trim()||String(e.previous??'').trim());
+ const actual=hasActual
+  ?'<span class="econ-value actual"><small>Réel</small><b>'+esc(e.actual)+'</b></span>'
+  :expectsValue
+   ?'<span class="econ-value actual"><small>Réel</small><b>En attente</b></span>'
+   :'';
+ return '<div class="econ-values">'+(e.forecast?'<span class="econ-value forecast"><small>Prévision</small><b>'+esc(e.forecast)+'</b></span>':'')+(e.previous?'<span class="econ-value previous"><small>Précédent</small><b>'+esc(e.previous)+'</b></span>':'')+actual+'</div>';
+}
 function renderEconomicRows(rows,emptyText,groupByDay=true){
  if(!rows.length)return `<div class="econ-empty-state"><span class="econ-empty-icon">◷</span><strong>Aucune annonce à afficher</strong><small>${emptyText}</small></div>`;
  const sorted=[...rows].sort((a,b)=>new Date(a.time)-new Date(b.time));
  if(!groupByDay)return sorted.map(e=>{
   const idx=economicEvents.indexOf(e);
-  const values=`<div class="econ-values">${e.forecast?'<span class="econ-value forecast"><small>Prévision</small><b>'+esc(e.forecast)+'</b></span>':''}${e.previous?'<span class="econ-value previous"><small>Précédent</small><b>'+esc(e.previous)+'</b></span>':''}<span class="econ-value actual"><small>Réel</small><b>${e.actual?esc(e.actual):'En attente'}</b></span></div>`;
+  const values=renderEconomicValues(e);
   const status=e.status==='tentative'?'Horaire à confirmer':e.status==='moved'?'Horaire modifié':'';
   return `<button type="button" class="econ-event-button" data-econ-detail="${idx}" aria-label="Comprendre l’annonce ${esc(frenchEconomicTitle(e.title))}"><span class="econ-event"><span class="econ-event-time-wrap"><time class="econ-event-time">${parisTime(e.time)}</time><span class="econ-event-currency">${esc(e.currency||'—')}</span></span><span class="econ-event-content"><span class="econ-event-title">${esc(frenchEconomicTitle(e.title))}</span>${values}${status?`<span class="econ-event-status">${status}</span>`:''}</span><span class="econ-event-side"><span class="econ-impact ${esc(e.impact)}">${econImpactLabel(e.impact)}</span></span></span></button>`;
  }).join('');
@@ -649,7 +659,7 @@ function renderEconomicRows(rows,emptyText,groupByDay=true){
   const marker=day===today?'ANNONCES DU JOUR':day===tomorrow?'DEMAIN':'AGENDA';
   const eventRows=events.map(e=>{
    const idx=economicEvents.indexOf(e);
-   const values=`<div class="econ-values">${e.forecast?'<span class="econ-value forecast"><small>Prévision</small><b>'+esc(e.forecast)+'</b></span>':''}${e.previous?'<span class="econ-value previous"><small>Précédent</small><b>'+esc(e.previous)+'</b></span>':''}<span class="econ-value actual"><small>Réel</small><b>${e.actual?esc(e.actual):'En attente'}</b></span></div>`;
+   const values=renderEconomicValues(e);
    const status=e.status==='tentative'?'Horaire à confirmer':e.status==='moved'?'Horaire modifié':'';
    if(!groupByDay)return `<button type="button" class="econ-event-button" data-econ-detail="${idx}" aria-label="Comprendre l’annonce ${esc(frenchEconomicTitle(e.title))}"><span class="econ-event"><span class="econ-event-time-wrap"><time class="econ-event-time">${parisTime(e.time)}</time><span class="econ-event-currency">${esc(e.currency||'—')}</span></span><span class="econ-event-content"><span class="econ-event-title">${esc(frenchEconomicTitle(e.title))}</span>${values}${status?`<span class="econ-event-status">${status}</span>`:''}</span><span class="econ-event-side"><span class="econ-impact ${esc(e.impact)}">${econImpactLabel(e.impact)}</span></span></span></button>`;
    return `<button type="button" class="econ-event-button" data-econ-detail="${idx}" aria-label="Comprendre l’annonce ${esc(frenchEconomicTitle(e.title))}"><span class="econ-event"><span class="econ-event-time-wrap"><time class="econ-event-time">${parisTime(e.time)}</time><span class="econ-event-currency">${esc(e.currency||'—')}</span></span><span class="econ-event-content"><span class="econ-event-title">${esc(frenchEconomicTitle(e.title))}</span>${values}${status?`<span class="econ-event-status">${status}</span>`:''}</span><span class="econ-event-side"><span class="econ-impact ${esc(e.impact)}">${econImpactLabel(e.impact)}</span></span></span></button>`;
