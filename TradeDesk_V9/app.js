@@ -2,7 +2,9 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id), today=()=>new Date().toLocaleDateString('en-CA');
 // Écran de chargement supprimé : l'application s'affiche directement.
-function showBootOff(){}
+function showBootOff(){
+ // L’écran d’authentification est le verrou d’accès : ne jamais déverrouiller ici.
+}
 const KEY='tradedesk_v6_data';
 const CLOUD_CLEAR_PENDING_KEY=KEY+'_cloud_clear_pending';
 let cloudClearAuthorized=localStorage.getItem(CLOUD_CLEAR_PENDING_KEY)==='1';
@@ -212,7 +214,15 @@ async function loadCloudData(){
  try{return await cloudLoadPromise}finally{cloudLoadPromise=null}
 }
 
-function showLocalMode(message){$('cloudAuthGate').style.display='none';showBootOff();if(currentPage!=='home')nav('home');else{renderAll()}setCloudStatus(message||'Cloud : synchronisation indisponible');ensureCloudRetry();toast('Compte connecté. Le tableau de bord reste accessible ; synchronisation cloud indisponible. '+(message||''))}
+function showLocalMode(message){
+ // Échec cloud = accès refusé. Ne jamais basculer en mode local après authentification.
+ cloudWriteAllowed=false;
+ $('cloudAuthGate').style.display='flex';
+ setAuthMode('login');
+ setCloudStatus(message||'Cloud : indisponible · connexion requise',false);
+ $('authError').textContent='La session est reconnue, mais les données cloud ne sont pas accessibles. Ton espace reste verrouillé pour protéger ton journal. Réessaie la connexion.';
+ ensureCloudRetry();
+}
 async function retryCloudConnection(){
  const b=$('cloudRetry');if(b){b.disabled=true;b.textContent='Connexion…'}
  try{
@@ -272,7 +282,7 @@ async function initCloudAuth(){
     authDiag('Événement Supabase : '+event+(session?.user?' · utilisateur présent':' · sans utilisateur'));
     if(event==='SIGNED_IN')return;
     if(authSubmitInProgress&&event==='SIGNED_OUT')return;
-    if(event==='SIGNED_OUT'){currentUser=null;cloudWriteAllowed=false;setCloudStatus('Cloud : déconnecté');return}
+    if(event==='SIGNED_OUT'){currentUser=null;cloudWriteAllowed=false;$('cloudAuthGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : déconnecté',false);return}
     if(event==='TOKEN_REFRESHED'&&session?.user){currentUser=session.user;setCloudStatus('Cloud : session active',true)}
    });
   }
