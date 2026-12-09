@@ -2279,11 +2279,12 @@ async function initCloudAuth(){
   const client=await getSupabaseClient();
   if(!authListener){
    authListener=client.auth.onAuthStateChange((event,session)=>{
-    // La soumission du formulaire gère elle-même la connexion et le chargement.
-    // Éviter qu'un événement Supabase concurrent lance une seconde récupération.
-    if(authSubmitInProgress&&(event==='SIGNED_IN'||event==='SIGNED_OUT'))return;
+    // Le formulaire est l'unique propriétaire du flux SIGNED_IN :
+    // il vérifie la session puis charge les données. Ne jamais lancer ici
+    // une seconde récupération concurrente qui pourrait rouvrir le portail.
+    if(event==='SIGNED_IN')return;
+    if(authSubmitInProgress&&event==='SIGNED_OUT')return;
     if(event==='SIGNED_OUT'){currentUser=null;cloudWriteAllowed=false;setCloudStatus('Cloud : déconnecté');return}
-    if(event==='SIGNED_IN'&&session?.user){if(currentUser?.id!==session.user.id)setTimeout(()=>handleAuthenticatedSession(session),0);return}
     if(event==='TOKEN_REFRESHED'&&session?.user){currentUser=session.user;setCloudStatus('Cloud : session active',true)}
    });
   }
@@ -2343,11 +2344,11 @@ $('authForm').addEventListener('submit',async e=>{
  e.stopPropagation();
  const submit=$('authSubmit'),errorBox=$('authError');
  if(submit.disabled)return;
- authFlowVersion++;
- authSubmitInProgress=true;
  const mode=authMode,email=$('authEmail').value.trim(),password=$('authPassword').value;
  errorBox.textContent='';
  if(!email||!password){errorBox.textContent='Saisis ton adresse e-mail et ton mot de passe.';return}
+ authFlowVersion++;
+ authSubmitInProgress=true;
  submit.disabled=true;submit.textContent='Connexion…';
  errorBox.textContent='Vérification des identifiants…';
  try{
