@@ -8,7 +8,15 @@ const INSTRUMENT_CATALOG={
  'MGC1!':{name:'Micro Gold Futures',market:'CME',tickSize:0.1,tickValue:1,pointValue:10,currency:'USD',verified:true},
  'MES1!':{name:'Micro E-mini S&P 500',market:'CME',tickSize:0.25,tickValue:1.25,pointValue:5,currency:'USD',verified:true},
  'MNQ1!':{name:'Micro E-mini Nasdaq-100',market:'CME',tickSize:0.25,tickValue:0.5,pointValue:2,currency:'USD',verified:true},
- 'CL1!':{name:'WTI Crude Oil Futures',market:'CME',tickSize:0.01,tickValue:10,pointValue:1000,currency:'USD',verified:true}
+ 'CL1!':{name:'WTI Crude Oil Futures',market:'CME',tickSize:0.01,tickValue:10,pointValue:1000,currency:'USD',verified:true},
+ 'ES1!':{name:'E-mini S&P 500 Futures',market:'CME',tickSize:0.25,tickValue:12.5,pointValue:50,currency:'USD',verified:true},
+ 'NQ1!':{name:'E-mini Nasdaq-100 Futures',market:'CME',tickSize:0.25,tickValue:5,pointValue:20,currency:'USD',verified:true},
+ 'MGC':{name:'Micro Gold Futures',market:'CME',tickSize:0.1,tickValue:1,pointValue:10,currency:'USD',verified:true},
+ 'MES':{name:'Micro E-mini S&P 500',market:'CME',tickSize:0.25,tickValue:1.25,pointValue:5,currency:'USD',verified:true},
+ 'MNQ':{name:'Micro E-mini Nasdaq-100',market:'CME',tickSize:0.25,tickValue:0.5,pointValue:2,currency:'USD',verified:true},
+ 'ES':{name:'E-mini S&P 500 Futures',market:'CME',tickSize:0.25,tickValue:12.5,pointValue:50,currency:'USD',verified:true},
+ 'NQ':{name:'E-mini Nasdaq-100 Futures',market:'CME',tickSize:0.25,tickValue:5,pointValue:20,currency:'USD',verified:true},
+ 'CL':{name:'WTI Crude Oil Futures',market:'CME',tickSize:0.01,tickValue:10,pointValue:1000,currency:'USD',verified:true}
 };
 const defaults={trades:[],opportunities:[],deletedTradeIds:[],deletedOpportunityIds:[],strategies:[],campaigns:[],realRefs:[],days:{},risks:[],settings:{instruments:['MGC1!','MES1!','MNQ1!','CL1!','XAUUSD','BTCUSD'],instrumentSpecs:structuredClone(INSTRUMENT_CATALOG),strategies:['London Structure V1','NY Reversal V1','Breakout / Retest','Pullback'],timeframes:['M5','M15','M30','H1','H4','D1'],confluences:['CHoCH','BOS','iBOS','Liquidity Sweep','FVG','Order Block','VWAP','Volume Profile','POC','Premium / Discount','High / Low de session'],errors:['Entrée anticipée','Sortie prématurée','Stop Loss déplacé','FOMO','Revenge trading','Mauvaise lecture du contexte','Non-respect du risque','Surtrading','Trade hors setup']}};
 let selectedBacktestMonth='all';
