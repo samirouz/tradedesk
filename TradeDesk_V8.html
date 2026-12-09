@@ -1945,7 +1945,7 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 
 <section class="page" id="page-trading">
  <div class="trade-head"><div><h1>Journal</h1><p class="muted" style="margin:5px 0 0">Toutes tes performances, au même endroit.</p></div><div class="trade-head-actions"><button type="button" class="btn primary trade-new" id="newTrade">＋ Ajouter</button></div></div>
- <div class="journal-switch" role="tablist" aria-label="Type de journal"><button type="button" class="active" data-journal-filter="all">Tout</button><button type="button" data-journal-filter="real">Trading réel</button><button type="button" data-journal-filter="backtest">Backtests</button></div>
+ <div class="journal-switch" role="tablist" aria-label="Type de journal"><button type="button" class="active" data-journal-filter="real">Trading réel</button><button type="button" data-journal-filter="backtest">Backtests</button></div>
  <div class="journal-filter-tools"><button type="button" class="journal-filter-toggle" id="tradeFilterToggle" aria-expanded="false">☷ Filtres <span id="tradeFilterCount"></span></button><div class="trade-filters journal-filter-panel" id="tradeFilterPanel" hidden><select id="tradePeriod" aria-label="Période"><option value="all">Tout</option><option value="7">7 jours</option><option value="30">30 jours</option><option value="month">Ce mois</option><option value="year">Cette année</option></select><select id="tradeInstrument" aria-label="Instrument"><option value="">Tous les instruments</option></select><select id="tradeSession" aria-label="Session"><option value="">Toutes les sessions</option><option>Asian</option><option>London</option><option>New York</option><option>Autre</option></select><input id="tradeSearch" placeholder="Rechercher…" aria-label="Rechercher dans le journal"></div></div>
  <div class="trade-stats"><div class="trade-metric-grid compact-metrics">
  <article class="trade-metric metric-win"><div class="mini-win-ring" id="tradeWinRing"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="ring-track" cx="24" cy="24" r="20"/><circle class="ring-progress" cx="24" cy="24" r="20"/></svg><strong id="tradeWin">—</strong></div><div class="metric-copy"><span class="trade-metric-label">Winrate</span><small>Taux de réussite</small></div></article>
@@ -2625,7 +2625,7 @@ function directionBadge(direction){const d=String(direction||'').trim().toLowerC
 function renderReviewReminder(){const host=$('reviewReminder');if(!host)return;const key=today(),trades=state.trades.filter(t=>t.date===key),review=(state.days[key]?.reviewText||'').trim(),dismissed=localStorage.getItem('td_review_dismissed_'+key)==='1';if(!trades.length||review||dismissed||new Date().getHours()<17){host.classList.add('hidden');host.innerHTML='';return}host.classList.remove('hidden');host.innerHTML=`<div><strong>Petit rappel de fin de journée</strong><span>Ta review du jour n’est pas encore rédigée.</span></div><button type="button" class="review-go" id="reviewGo">Rédiger</button><button type="button" class="review-dismiss" id="reviewDismiss" aria-label="Ignorer le rappel">×</button>`;$('reviewGo').onclick=()=>{selectedDay=key;calDate=new Date();nav('calendar');setTimeout(()=>$('dailyReviewText')?.scrollIntoView({behavior:'smooth',block:'center'}),100)};$('reviewDismiss').onclick=()=>{localStorage.setItem('td_review_dismissed_'+key,'1');host.classList.add('hidden')}}
 setInterval(()=>{if(currentPage==='home')renderReviewReminder()},60000);
 
-let journalFilter='all';
+let journalFilter='real';
 function openUnifiedNew(){
  if(journalFilter==='real')return openTradeForm(null,'real');
  if(journalFilter==='backtest')return openTradeForm(null,'backtest');
@@ -3245,7 +3245,7 @@ try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrie
 </style>
 <style id="tradedesk-unified-journal-layout">
 #page-backtest,#page-backtest-log{display:none!important}
-.journal-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px;margin:0 0 14px;background:#111f26;border:1px solid #2b4048;border-radius:13px}
+.journal-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:4px;margin:0 0 14px;background:#111f26;border:1px solid #2b4048;border-radius:13px}
 .journal-switch button{min-width:0;padding:10px 5px;border:0;border-radius:9px;background:transparent;color:#9aadb2;font-size:12px;font-weight:650;white-space:nowrap}
 .journal-switch button.active{background:#23413f;color:#83d9ca;box-shadow:inset 0 0 0 1px #47736e}
 .journal-source-tag{display:inline-flex;align-items:center;margin-left:6px;padding:3px 6px;border-radius:6px;font-size:8px;font-weight:750;letter-spacing:.03em;vertical-align:middle}
