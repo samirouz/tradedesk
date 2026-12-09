@@ -2206,3 +2206,17 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 }
 #page-trading .journal-action-row .journal-filter-panel{position:absolute;z-index:20;top:calc(100% + 8px);left:0}
 #page-trading .journal-action-row .journal-filter-tools{position:relative}
+
+/* Journal — neutraliser l'ancien accent jaune/vert du bouton Ajouter */
+#page-trading .journal-action-row .trade-new,
+#page-trading .journal-action-row .trade-new:focus,
+#page-trading .journal-action-row .trade-new:focus-visible,
+#page-trading .journal-action-row .trade-new:active{
+ background:#70cbbb!important;
+ color:#09201f!important;
+ border:1px solid #70cbbb!important;
+ outline:none!important;
+ box-shadow:0 4px 13px rgba(112,203,187,.14)!important;
+ -webkit-tap-highlight-color:transparent!important;
+}
+#page-trading .journal-action-row .trade-new:hover{background:#70cbbb!important}
