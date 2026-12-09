@@ -92,7 +92,7 @@
 
 <section class="page" id="page-trading">
  <div class="trade-head"><div><h1>Journal</h1><p class="muted" style="margin:5px 0 0">Toutes tes performances, au même endroit.</p></div></div>
- <div class="journal-switch" role="tablist" aria-label="Type de journal"><button type="button" class="active" data-journal-filter="real">Trading réel</button><button type="button" data-journal-filter="backtest">Backtests</button></div>
+ <div class="journal-switch" role="tablist" aria-label="Type de journal"><button type="button" class="active" data-journal-filter="real">Trading</button><button type="button" data-journal-filter="backtest">Backtest</button></div>
  <div class="journal-add-row"><button type="button" class="btn primary trade-new" id="newTrade">＋ Ajouter</button></div>
  <div class="journal-filter-tools"><button type="button" class="journal-filter-toggle" id="tradeFilterToggle" aria-expanded="false">☷ Filtres <span id="tradeFilterCount"></span></button><div class="trade-filters journal-filter-panel" id="tradeFilterPanel" hidden><select id="tradePeriod" aria-label="Période"><option value="all">Tout</option><option value="7">7 jours</option><option value="30">30 jours</option><option value="month">Ce mois</option><option value="year">Cette année</option></select><select id="tradeInstrument" aria-label="Instrument"><option value="">Tous les instruments</option></select><select id="tradeSession" aria-label="Session"><option value="">Toutes les sessions</option><option>Asian</option><option>London</option><option>New York</option><option>Autre</option></select><input id="tradeSearch" placeholder="Rechercher…" aria-label="Rechercher dans le journal"></div></div>
  <div class="trade-stats"><div class="trade-metric-grid compact-metrics">
@@ -217,7 +217,7 @@
 
 <div class="modal-bg" id="modalBg"><div class="modal"><div class="modal-head"><h2 id="modalTitle">Nouvel enregistrement</h2><button type="button" class="btn" id="modalClose">✕</button></div><form id="modalForm"><div id="modalFields"></div><div class="form-actions"><button type="button" class="btn" id="modalCancel">Annuler</button><button class="btn primary" type="submit">Enregistrer</button></div></form></div></div>
 <div class="toast" id="toast"></div>
-<script src="./app.js?v=full-v8-18-econ-clean" defer></script>
+<script src="./app.js?v=full-v8-18-econ-clean-journal-tabs" defer></script>
 
 <style id="tradedesk-economic-visual-refresh">
 /* Calendrier économique — palette pétrole / turquoise TradeDesk */
