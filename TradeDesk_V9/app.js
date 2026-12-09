@@ -848,7 +848,19 @@ function saveTrade(form){
  const selectedRiskProfile=state.risks.find(r=>r.id===o.riskId);o.riskLimitUsd=old?.riskLimitUsd??Number(selectedRiskProfile?.maxTrade||0);o.riskProfileNameSnapshot=old?.riskProfileNameSnapshot||selectedRiskProfile?.name||'';
  if(old){
   o.events=[...(old.events||[])];o.initialQty=old.initialQty??old.qty;o.initialEntry=old.initialEntry??old.entry;o.updatedAt=new Date().toISOString();o.images=old.images||[];o.chartUrl=o.chartUrl||old.chartUrl||'';o.notes=o.notes||'';
-  if(oldLedger&&oldLedger.remaining>0)o.events.push({type:'exit',price:exitPrice,qty:oldLedger.remaining,reason:closeReason,at:new Date().toISOString(),label:closeReason});
+  if(oldLedger&&oldLedger.remaining>0){
+   o.events.push({type:'exit',price:exitPrice,qty:oldLedger.remaining,reason:closeReason,at:new Date().toISOString(),label:closeReason});
+  }else{
+   // Trade déjà clôturé : remplacer la dernière sortie au lieu de conserver l'ancien TP/SL.
+   const lastExitIndex=o.events.map((ev,i)=>ev.type==='exit'?i:-1).filter(i=>i>=0).pop();
+   if(lastExitIndex!==undefined){
+    const previous=o.events[lastExitIndex];
+    o.events[lastExitIndex]={...previous,price:exitPrice,reason:closeReason,label:closeReason,at:new Date().toISOString()};
+   }else{
+    const closedQty=Math.max(0,Number(o.initialQty||o.qty||0)-(o.events||[]).filter(ev=>ev.type==='partial').reduce((sum,ev)=>sum+Number(ev.qty||0),0));
+    if(closedQty>0)o.events.push({type:'exit',price:exitPrice,qty:closedQty,reason:closeReason,at:new Date().toISOString(),label:closeReason});
+   }
+  }
   tradeLedger(o);o.audit.push({field:'Informations générales modifiées',at:new Date().toISOString()});
  }else{
   o.events=[{type:'entry',price:entry,qty,stop,target,riskUsd:o.riskUsd,at:new Date().toISOString(),label:'Entrée initiale'},{type:'exit',price:exitPrice,qty,reason:'manual',at:new Date().toISOString(),label:'Clôture au prix réel'}];o.images=[];tradeLedger(o);
