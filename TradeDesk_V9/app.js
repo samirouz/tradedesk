@@ -898,7 +898,7 @@ function openEconomicExplanation(index){
    '<div class="econ-learn-top"><span class="econ-pill">'+esc(e.currency||'—')+'</span><span class="econ-impact '+esc(e.impact)+'">'+econImpactLabel(e.impact)+'</span><span class="econ-learn-date">'+esc(parisDayLabel(e.time))+' · '+parisTime(e.time)+' · '+status+'</span></div>'+
    '<h3>'+esc(title)+'</h3>'+
    '<section><h4>En bref</h4><p>'+esc(firstSentence(x.what))+'</p></section>'+
-   '<section><h4>Les chiffres</h4>'+values+(e.forecast&&e.actual?'<p class="econ-learn-muted">'+esc(firstSentence(x.compare))+'</p>':'')+'</section>'+
+   '<section><h4>Les chiffres</h4>'+values+'</section>'+
    '<section><h4>Impact possible sur le Gold</h4>'+gold+'</section>'+
   '</div>','econ-detail');
  $('modalBg').querySelector('.form-actions').style.display='none';
