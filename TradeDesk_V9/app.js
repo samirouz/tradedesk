@@ -4,7 +4,7 @@ const {SUPABASE_URL,SUPABASE_ANON_KEY}=window.TRADEDESK_CONFIG||{};
 if(!SUPABASE_URL||!SUPABASE_ANON_KEY)throw new Error('Configuration Supabase absente.');
 const $=id=>document.getElementById(id);
 const specs={'MGC1!':10,'MES1!':5,'MNQ1!':2,'CL1!':1000,'XAUUSD':1,'BTCUSD':1};
-let supabase=null,user=null,data=null,filter='all',editingId=null,activeTradeId=null,pendingTradeId=null;
+let supabase=null,user=null,data=null,filter='all',editingId=null,activeTradeId=null,pendingTradeId=null,supabaseSdkPromise=null,initPromise=null,authListener=null;
 const money=n=>(Number(n)||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
@@ -19,23 +19,57 @@ function normalizeRoot(root){
 async function withTimeout(p,ms,label){let timer;return Promise.race([p,new Promise((_,reject)=>timer=setTimeout(()=>reject(new Error(label)),ms))]).finally(()=>clearTimeout(timer))}
 async function ensureSupabaseSdk(){
  if(window.supabase?.createClient)return window.supabase;
- return withTimeout(new Promise((resolve,reject)=>{
-  const script=document.createElement('script');
-  script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-  script.async=true;
-  script.onload=()=>window.supabase?.createClient?resolve(window.supabase):reject(new Error('La bibliothèque Supabase est invalide.'));
-  script.onerror=()=>reject(new Error('Impossible de charger la bibliothèque Supabase. Vérifie la connexion internet puis recharge.'));
-  document.head.appendChild(script);
- }),12000,'Chargement de Supabase trop long.');
+ if(supabaseSdkPromise)return supabaseSdkPromise;
+ supabaseSdkPromise=(async()=>{
+  const urls=[
+   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
+   'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
+  ];
+  let lastError=null;
+  for(const src of urls){
+   try{
+    await new Promise((resolve,reject)=>{
+     const script=document.createElement('script');
+     let settled=false;
+     const finish=(error)=>{
+      if(settled)return;settled=true;clearTimeout(timer);
+      if(error){script.remove();reject(error)}else resolve();
+     };
+     const timer=setTimeout(()=>finish(new Error('Délai dépassé pour '+new URL(src).hostname)),10000);
+     script.src=src;script.async=true;
+     script.onload=()=>window.supabase?.createClient?finish():finish(new Error('Le SDK chargé ne fournit pas createClient.'));
+     script.onerror=()=>finish(new Error('Chargement impossible depuis '+new URL(src).hostname));
+     document.head.appendChild(script);
+    });
+    if(window.supabase?.createClient)return window.supabase;
+   }catch(error){lastError=error}
+  }
+  throw new Error('Impossible de charger le module Supabase Auth. '+(lastError?.message||'Vérifie la connexion internet puis recharge.'));
+ })().finally(()=>{supabaseSdkPromise=null});
+ return supabaseSdkPromise;
 }
 async function init(){
- const sdk=await ensureSupabaseSdk();
- supabase=sdk.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage}});
- if(!supabase?.auth)throw new Error('Le client Supabase a été créé sans module Auth.');
- supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;data=null;showLogin()}});
- const {data:sessionData,error}=await withTimeout(supabase.auth.getSession(),10000,'Lecture de session trop longue.');
- if(error)throw error;
- if(sessionData?.session?.user){user=sessionData.session.user;await loadCloud()}else showLogin();
+ if(supabase?.auth)return supabase;
+ if(initPromise)return initPromise;
+ initPromise=(async()=>{
+  const sdk=await ensureSupabaseSdk();
+  const client=sdk.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage}});
+  if(!client||!client.auth||typeof client.auth.getSession!=='function'||typeof client.auth.signInWithPassword!=='function'){
+   throw new Error('Le client Supabase a été créé, mais son module Auth est absent ou incomplet.');
+  }
+  supabase=client;
+  if(!authListener){
+   const result=supabase.auth.onAuthStateChange((event)=>{
+    if(event==='SIGNED_OUT'){user=null;data=null;showLogin()}
+   });
+   authListener=result?.data?.subscription||true;
+  }
+  const {data:sessionData,error}=await withTimeout(supabase.auth.getSession(),10000,'Lecture de session trop longue.');
+  if(error)throw error;
+  if(sessionData?.session?.user){user=sessionData.session.user;await loadCloud()}else showLogin();
+  return supabase;
+ })().finally(()=>{initPromise=null});
+ return initPromise;
 }
 function validLegacyRoot(root){
  if(typeof root==='string'){try{root=JSON.parse(root)}catch{return false}}
