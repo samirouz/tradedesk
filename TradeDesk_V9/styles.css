@@ -464,6 +464,7 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 
 /* Execution form — calculator-inspired cards */
 .execution-panel{grid-column:1/-1;display:grid;gap:12px;min-width:0}
+.execution-section-heading{grid-column:1/-1;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green);padding:10px 0 2px;border-bottom:1px solid var(--line);margin:0 0 2px}
 .execution-toggle-card,.execution-field-card,.execution-preview{min-width:0;border:1px solid var(--line);border-radius:13px;background:var(--surface);padding:13px}
 .execution-toggle-card .checkline{display:flex!important;align-items:center!important;gap:11px!important;width:100%;min-width:0;margin:0}
 .execution-toggle-card .checkline input{flex:0 0 20px!important;width:20px!important;height:20px!important;margin:0!important}
