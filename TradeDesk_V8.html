@@ -1915,7 +1915,7 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
  <div class="nav-label">CONFIGURATION</div>
  <nav class="nav"><button type="button" data-page="settings"><span class="ico">◇</span>Paramètres</button></nav>
  <div class="nav-label">OUTILS</div><nav class="nav"><button type="button" data-page="calculator"><span class="ico">＋</span>Calculateur</button><button type="button" data-page="analytics"><span class="ico">◫</span>Analytics</button><button type="button" data-page="econ"><span class="ico">◷</span>Calendrier économique</button></nav>
- <div class="side-bottom"><div class="cloud-status" id="cloudStatus">Mode local · données enregistrées sur cet appareil</div><br>TradeDesk · espace personnel<br><button type="button" class="text-link" id="exportSide">Exporter une sauvegarde →</button></div>
+ <div class="side-bottom"><div class="cloud-status" id="cloudStatus">Cloud : vérification de la connexion…</div><button class="text-link" id="cloudLoginBtn" type="button" style="display:block;margin:10px 0">Se connecter au cloud ↗</button><button id="signOutBtn" type="button">Se déconnecter</button><br>TradeDesk · espace personnel<br><button type="button" class="text-link" id="exportSide">Exporter une sauvegarde →</button></div><br>TradeDesk · espace personnel<br><button type="button" class="text-link" id="exportSide">Exporter une sauvegarde →</button></div>
 </aside>
 <main class="main">
 <header class="masthead" id="masthead">
@@ -2038,7 +2038,7 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 <section class="page" id="page-settings">
  <div class="page-head"><div><div class="eyebrow">Espace de configuration</div><h1>Paramètres</h1></div></div>
  <div class="settings-index" id="settingsIndex"><button type="button" class="settings-category" data-settings-open="settings-account-security">Mon compte & sécurité <span>→</span></button><button type="button" class="settings-category" data-settings-open="settings-accounts">Comptes & profils de risque <span>→</span></button><button type="button" class="settings-category" data-settings-open="settings-instruments">Instruments <span>→</span></button><button type="button" class="settings-category" data-settings-open="settings-library">Bibliothèque de trading <span>→</span></button><button type="button" class="settings-category" data-settings-open="settings-reviews">Journal & reviews <span>→</span></button><button type="button" class="settings-category" data-settings-open="settings-data">Données & sauvegardes <span>→</span></button></div>
- <section class="panel settings-section" id="settings-account-security" hidden><button type="button" class="settings-back" data-settings-back>← Toutes les catégories</button><div class="eyebrow">ESPACE PERSONNEL</div><h2>Mon compte & sécurité</h2><div class="settings-subsection"><h3>Stockage</h3><p class="settings-inline-note">TradeDesk fonctionne sans compte ni écran de connexion. Tes trades et backtests sont enregistrés localement dans le navigateur de cet appareil. Utilise régulièrement « Exporter JSON » dans Données & sauvegardes pour conserver une copie.</p><p id="accountEmail" class="settings-inline-note">Mode local · aucune connexion requise</p></div></section><section class="panel settings-section" id="settings-accounts" hidden><button type="button" class="settings-back" data-settings-back>← Toutes les catégories</button><div class="settings-section-head"><div><span class="eyebrow">GESTION DU RISQUE</span><h2>Comptes & profils</h2></div><button type="button" class="btn primary" id="newRisk">＋ Nouveau profil</button></div><div id="riskProfiles"><div class="empty">Aucun profil de compte. Crée ton premier profil pour associer des règles à tes trades.</div></div></section>
+ <section class="panel settings-section" id="settings-account-security" hidden><button type="button" class="settings-back" data-settings-back>← Toutes les catégories</button><div class="eyebrow">ESPACE PERSONNEL SÉCURISÉ</div><h2>Mon compte & sécurité</h2><div class="settings-subsection"><h3>Compte cloud</h3><p class="settings-inline-note">Tes trades et backtests sont synchronisés avec Supabase pour les retrouver sur tes autres appareils. Le stockage local reste disponible comme cache de secours.</p><p id="accountEmail" class="settings-inline-note">Vérification de la connexion…</p><button type="button" class="btn" id="accountCloudLogin">Gérer ma connexion</button><button type="button" class="btn danger" id="accountSignOut">Déconnecter ce compte</button></div></section><section class="panel settings-section" id="settings-accounts" hidden><button type="button" class="settings-back" data-settings-back>← Toutes les catégories</button><div class="settings-section-head"><div><span class="eyebrow">GESTION DU RISQUE</span><h2>Comptes & profils</h2></div><button type="button" class="btn primary" id="newRisk">＋ Nouveau profil</button></div><div id="riskProfiles"><div class="empty">Aucun profil de compte. Crée ton premier profil pour associer des règles à tes trades.</div></div></section>
  <section class="panel settings-section" id="settings-instruments" hidden><button type="button" class="settings-back" data-settings-back>← Toutes les catégories</button><div class="settings-section-head"><div><span class="eyebrow">02 · MARCHÉS</span><h2>Instruments</h2><p>Gère les symboles disponibles dans tes fiches.</p></div></div><div id="instrumentList" class="list-rows"></div><div class="settings-add-row"><input id="addInstrumentInput" list="instrumentSuggestions" placeholder="Tape un symbole : BTC, MGC, ETH…" autocomplete="off"><datalist id="instrumentSuggestions"><option value="MGC1!">Micro Gold · CME</option><option value="MES1!">Micro S&amp;P 500 · CME</option><option value="MNQ1!">Micro Nasdaq · CME</option><option value="CL1!">WTI Crude · CME</option><option value="BTCUSD">Bitcoin · Crypto</option><option value="ETHUSD">Ethereum · Crypto</option><option value="XAUUSD">Gold spot · broker</option></datalist><button type="button" class="btn" id="addInstrument">Ajouter</button></div><p class="settings-footnote">Les instruments CME préchargés utilisent leurs spécifications de contrat. Les cryptos et CFD/Forex dépendent de la plateforme ou du broker : leurs caractéristiques doivent être vérifiées avant tout calcul de risque.</p></section>
  <section class="panel settings-section" id="settings-library" hidden><button type="button" class="settings-back" data-settings-back>← Toutes les catégories</button><div class="eyebrow">03 · DOCUMENTATION</div><h2>Bibliothèque de trading</h2><div class="settings-subsection"><h3>Stratégies</h3><p class="muted">Noms normalisés utilisés dans les fiches et les analyses.</p><div id="strategyList" class="list-rows"></div><div class="settings-add-row"><input id="addStrategyInput" placeholder="Ex. London Structure V1"><button type="button" class="btn" id="addStrategy">Ajouter</button></div></div><div class="settings-subsection"><h3>Timeframes</h3><div id="timeframeList" class="list-rows"></div><div class="settings-add-row"><input id="addTimeframeInput" placeholder="Ex. H1"><button type="button" class="btn" id="addTimeframe">Ajouter</button></div></div><div class="settings-subsection"><h3>Confluences</h3><p class="muted">Éléments utilisés dans tes fiches de trades.</p><div id="confluenceList" class="list-rows"></div><div class="settings-add-row"><input id="addConfluenceInput" placeholder="Ex. Liquidity Sweep"><button type="button" class="btn" id="addConfluence">Ajouter</button></div></div><div class="settings-subsection"><h3>Bibliothèque d’erreurs</h3><p class="muted">Sépare chaque erreur par une virgule.</p><textarea id="errorLibrary"></textarea><div class="form-actions"><button type="button" class="btn primary" id="saveSettings">Enregistrer la bibliothèque</button></div></div></section>
  <section class="panel settings-section" id="settings-reviews" hidden><button type="button" class="settings-back" data-settings-back>← Toutes les catégories</button><div class="eyebrow">04 · DISCIPLINE</div><h2>Journal & reviews</h2><p>Un rappel discret peut apparaître sur l’accueil en fin de journée si ta review n’est pas encore rédigée. Tu peux le fermer sans bloquer ton espace.</p><div class="settings-inline-note">Horaire prévu : à partir de 17 h (heure de Paris). Le rappel est indépendant des notifications externes.</div></section>
@@ -2047,6 +2047,25 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 </main>
 </div>
 <div class="global-controls"><button class="global-home" id="globalHomeBtn" type="button" aria-label="Retour à l'accueil" title="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg></button><button class="mobile-menu-toggle" id="mobileMenu" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
+
+<section class="auth-gate" id="authGate" style="display:flex" aria-label="Connexion TradeDesk">
+ <div class="auth-shell">
+  <div class="auth-brand"><span class="auth-brand-icon">T</span><span>TradeDesk</span></div>
+  <div class="auth-box">
+   <div class="eyebrow">ESPACE PERSONNEL SÉCURISÉ</div>
+   <h1 id="authTitle">Connexion</h1>
+   <p id="authDescription">Connecte-toi pour retrouver ton espace et tes données synchronisées.</p>
+   <form id="authForm" novalidate>
+    <div class="auth-field"><label for="authEmail">Adresse e-mail</label><input id="authEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Adresse e-mail"></div>
+    <div class="auth-field"><label for="authPassword">Mot de passe</label><input id="authPassword" name="password" type="password" autocomplete="current-password" required placeholder="Mot de passe"></div>
+    <button class="btn primary auth-submit" id="authSubmit" type="submit">Se connecter</button>
+    <button class="auth-switch" id="authToggle" type="button">Créer mon compte</button>
+   </form>
+   <div class="auth-error" id="authError" role="status" aria-live="polite"></div>
+   <div class="auth-security">Connexion privée · Synchronisation cloud</div>
+  </div>
+ </div>
+</section>
 
 <div class="modal-bg" id="modalBg"><div class="modal"><div class="modal-head"><h2 id="modalTitle">Nouvel enregistrement</h2><button type="button" class="btn" id="modalClose">✕</button></div><form id="modalForm"><div id="modalFields"></div><div class="form-actions"><button type="button" class="btn" id="modalCancel">Annuler</button><button class="btn primary" type="submit">Enregistrer</button></div></form></div></div>
 <div class="toast" id="toast"></div>
@@ -2063,6 +2082,246 @@ function load(){try{return Object.assign(structuredClone(defaults),JSON.parse(lo
 
 function setCloudStatus(message,online=true){const el=$('cloudStatus');if(el){el.textContent=message;el.classList.toggle('online',!!online)}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));setCloudStatus('Données enregistrées sur cet appareil',true)}catch(e){setCloudStatus('Stockage local indisponible',false);toast('Stockage presque plein : exporte une sauvegarde et réduis les captures.')}}
+let supabaseClient=null,supabaseSdkPromise=null,currentUser=null,cloudSaveTimer=null,cloudBusy=false,cloudDirty=false,cloudLoadPromise=null,authMode='login',authListener=null,authFlowVersion=0;
+const LEGACY_PIN_KEYS=['tradedesk_local_pin_v1','tradedesk_local_username_v1','tradedesk_pin_unlocked_v1'];
+function clearLegacyPin(){LEGACY_PIN_KEYS.forEach(k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)})}
+const SUPABASE_URL='https://nqlfzojgqavaatjllkgb.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_uQSq149Vn9zIaGomnoaPtQ_9_oSRBwu';
+async function ensureSupabaseSdk(){
+ if(window.supabase?.createClient)return window.supabase;
+ if(supabaseSdkPromise)return supabaseSdkPromise;
+ supabaseSdkPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.async=true;
+  let settled=false;
+  const finish=(error,sdk)=>{if(settled)return;settled=true;clearTimeout(timer);if(error){supabaseSdkPromise=null;reject(error)}else resolve(sdk)};
+  const timer=setTimeout(()=>{script.remove();finish(new Error('Chargement de Supabase trop long. Le mode local reste disponible.'))},10000);
+  script.onload=()=>window.supabase?.createClient?finish(null,window.supabase):finish(new Error('Bibliothèque Supabase invalide'));
+  script.onerror=()=>finish(new Error('Chargement de la bibliothèque Supabase impossible'));
+  document.head.appendChild(script);
+ });
+ return supabaseSdkPromise;
+}
+async function getSupabaseClient(){
+ if(supabaseClient)return supabaseClient;
+ const sdk=await ensureSupabaseSdk();
+ supabaseClient=sdk.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage}});
+ return supabaseClient;
+}
+function withTimeout(promise,ms,label){
+ let timer;
+ return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' après '+Math.round(ms/1000)+' s')),ms)})]).finally(()=>clearTimeout(timer));
+}
+async function openCloudLogin(){
+ // Afficher le formulaire immédiatement : ne pas attendre le SDK ni déclencher
+ // l'autoremplissage iOS avant que le formulaire soit visible.
+ const gate=$('authGate');
+ gate.style.display='flex';
+ gate.style.zIndex='10030';
+ setAuthMode('login');
+ showBootOff();
+ $('authError').textContent='Préparation de la connexion…';
+ try{
+  await getSupabaseClient();
+  $('authError').textContent='';
+ }catch(e){
+  $('authError').textContent=e.message||'Service de connexion indisponible.';
+ }
+}
+function setCloudStatus(message,online=false){
+ const el=$('cloudStatus');if(el){el.textContent=message;el.classList.toggle('online',online)}
+ const retry=$('cloudRetry');if(retry)retry.hidden=online;
+}
+function ensureCloudRetry(){
+ const host=document.querySelector('.side-bottom');if(!host||$('cloudRetry'))return;
+ const b=document.createElement('button');b.type='button';b.id='cloudRetry';b.className='text-link';b.textContent='Reconnecter le cloud ↻';b.hidden=true;b.style.marginTop='8px';b.addEventListener('click',retryCloudConnection);host.insertBefore(b,host.querySelector('#signOutBtn'));
+}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(state))}
+ catch(e){toast('Stockage presque plein : exporte une sauvegarde et réduis les captures.')}
+ if(currentUser&&supabaseClient){cloudDirty=true;clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(()=>syncToCloud(),1200)}
+}
+async function writeCloudSnapshot(){
+ if(!currentUser||!supabaseClient)throw new Error('Session cloud absente');
+ const {error}=await supabaseClient.from('tradedesk_data').upsert({user_id:currentUser.id,data:state,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ if(error)throw new Error('Écriture cloud : '+(error.message||error.code||'erreur inconnue'));
+}
+async function syncToCloud(){
+ if(!currentUser||!supabaseClient||cloudBusy||!cloudDirty)return;
+ cloudBusy=true;cloudDirty=false;setCloudStatus('Cloud : synchronisation…');
+ try{await writeCloudSnapshot();setCloudStatus('Cloud : synchronisé',true)}
+ catch(e){cloudDirty=true;setCloudStatus('Cloud : erreur · '+(e?.message||'écriture impossible').slice(0,100));console.error('TradeDesk cloud sync:',e)}
+ finally{cloudBusy=false;if(cloudDirty){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(()=>syncToCloud(),12000)}}
+}
+async function flushCloudSync(){
+ clearTimeout(cloudSaveTimer);
+ if(!cloudDirty)return;
+ if(cloudBusy){await withTimeout(new Promise(resolve=>{const check=()=>cloudBusy?setTimeout(check,100):resolve() }),5000,'Synchronisation en attente');}
+ if(cloudDirty)await syncToCloud();
+ if(cloudDirty)throw new Error('Synchronisation cloud non confirmée : tes données restent sur cet appareil.');
+}
+function hasDataObject(d){if(!d||typeof d!=='object'||Array.isArray(d))return false;return Object.entries(d).some(([key,value])=>key!=='settings'&&(Array.isArray(value)?value.length>0:value&&typeof value==='object'?Object.keys(value).length>0:value!==null&&value!==''))}
+function hasLocalUserData(){return hasDataObject(state)}
+function getTradeDataCounts(d){return {trades:d?.trades?.length||0,backtests:d?.opportunities?.length||0}}
+function mergeCloudAndLocal(localData,cloudData){
+ const base=Object.assign(structuredClone(defaults),cloudData||{}),local=Object.assign(structuredClone(defaults),localData||{});
+ const merged=Object.assign({},local,base);
+ const mergeArray=(a,b)=>{const out=[],seen=new Set();[...(Array.isArray(b)?b:[]),...(Array.isArray(a)?a:[])].forEach(item=>{const key=item&&typeof item==='object'?(item.id||item.uuid||item.key):String(item);if(seen.has(key))return;seen.add(key);out.push(item)});return out};
+ ['trades','opportunities','strategies','campaigns','realRefs','risks'].forEach(k=>merged[k]=mergeArray(local[k],base[k]));
+ merged.days=Object.assign({},local.days||{},base.days||{});
+ merged.settings=Object.assign({},local.settings||{},base.settings||{});
+ ['instruments','strategies','timeframes','confluences','errors'].forEach(k=>{if(Array.isArray(local.settings?.[k])||Array.isArray(base.settings?.[k]))merged.settings[k]=mergeArray(local.settings?.[k],base.settings?.[k])});
+ merged.settings.instrumentSpecs=Object.assign({},local.settings?.instrumentSpecs||{},base.settings?.instrumentSpecs||{});
+ return merged;
+}
+async function loadCloudData(){
+ if(cloudLoadPromise)return cloudLoadPromise;
+ cloudLoadPromise=(async()=>{
+  if(!currentUser||!supabaseClient)throw new Error('Session cloud absente');
+  setCloudStatus('Cloud : récupération des données…');
+  const result=await withTimeout(supabaseClient.from('tradedesk_data').select('data,updated_at').eq('user_id',currentUser.id).maybeSingle(),20000,'Lecture Supabase trop longue');
+  const {data,error}=result;
+  if(error)throw new Error('Lecture cloud : '+(error.message||error.code||'erreur inconnue'));
+  let cloudState=data?.data;
+  if(typeof cloudState==='string'){
+   try{cloudState=JSON.parse(cloudState)}catch(parseError){throw new Error('Les données cloud ne sont pas au format JSON attendu. Aucune donnée locale n’a été remplacée.')}
+  }
+  if(cloudState&&hasDataObject(cloudState)){
+   state=mergeCloudAndLocal(state,cloudState);
+   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){console.warn('TradeDesk : cache local non actualisé',e)}
+   cloudDirty=false;renderAll();nav('home');$('authGate').style.display='none';showBootOff();
+   const c=getTradeDataCounts(state);setCloudStatus('Cloud : synchronisé · '+c.trades+' trades / '+c.backtests+' backtests',true);
+   return;
+  }
+  if(hasLocalUserData()){
+   setCloudStatus('Cloud : restauration de la sauvegarde locale…');
+   await withTimeout(writeCloudSnapshot(),20000,'Écriture Supabase trop longue');
+   cloudDirty=false;$('authGate').style.display='none';showBootOff();
+   const c=getTradeDataCounts(state);setCloudStatus('Cloud : synchronisé · '+c.trades+' trades / '+c.backtests+' backtests',true);
+   return;
+  }
+  $('authGate').style.display='none';showBootOff();setCloudStatus('Cloud : prêt · aucune donnée distante',true);
+ })();
+ try{return await cloudLoadPromise}finally{cloudLoadPromise=null}
+}
+function showLocalMode(message){$('authGate').style.display='none';showBootOff();if(currentPage!=='home')nav('home');else{renderAll()}setCloudStatus(message||'Cloud : synchronisation indisponible');ensureCloudRetry();toast('Compte connecté. Le tableau de bord reste accessible ; synchronisation cloud indisponible. '+(message||''))}
+async function retryCloudConnection(){
+ const b=$('cloudRetry');if(b){b.disabled=true;b.textContent='Connexion…'}
+ try{
+  const client=await getSupabaseClient(),{data,error}=await withTimeout(client.auth.getSession(),8000,'Session Supabase trop longue');
+  if(error)throw error;
+  if(!data?.session){currentUser=null;$('authGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : connexion requise');return}
+  currentUser=data.session.user;await loadCloudData();
+ }catch(e){console.warn('TradeDesk cloud retry:',e);showLocalMode('Cloud : erreur · '+(e?.message||'cause inconnue').slice(0,100));toast(e?.message||'Connexion cloud impossible')}
+ finally{if(b){b.disabled=false;b.textContent='Reconnecter le cloud ↻';b.hidden=!!(currentUser&&supabaseClient&&!cloudDirty)}}
+}
+function setAuthMode(mode){
+ authMode=mode;$('authTitle').textContent=mode==='login'?'Connexion':'Créer mon compte';$('authDescription').textContent=mode==='login'?'Connecte-toi avec ton adresse e-mail et ton mot de passe.':'Crée ton compte TradeDesk avec ton adresse e-mail et un mot de passe.';$('authSubmit').textContent=mode==='login'?'Se connecter':'Créer mon compte';$('authToggle').textContent=mode==='login'?'Créer mon compte':'J’ai déjà un compte';$('authPassword').autocomplete=mode==='login'?'current-password':'new-password';$('authError').textContent='';
+}
+async function handleAuthenticatedSession(session){
+ if(!session?.user)return;
+ currentUser=session.user;
+ try{await loadCloudData()}
+ catch(e){console.warn('TradeDesk récupération cloud:',e);showLocalMode('Cloud : erreur · '+(e?.message||'cause inconnue').slice(0,100))}
+}
+async function initCloudAuth(){
+ // Une tentative de connexion manuelle invalide cette vérification initiale,
+ // pour qu'une réponse getSession plus ancienne ne réaffiche pas le formulaire.
+ const initVersion=authFlowVersion;
+ // Bloquer l’espace personnel tant que l’authentification n’a pas été vérifiée.
+ $('authGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : vérification de la connexion…');
+ ensureCloudRetry();
+ try{
+  const client=await getSupabaseClient();
+  if(!authListener){
+   authListener=client.auth.onAuthStateChange((event,session)=>{
+    if(event==='SIGNED_OUT'){currentUser=null;setCloudStatus('Cloud : déconnecté');return}
+    if(event==='SIGNED_IN'&&session?.user){if(currentUser?.id!==session.user.id)setTimeout(()=>handleAuthenticatedSession(session),0);return}
+    if(event==='TOKEN_REFRESHED'&&session?.user){currentUser=session.user;setCloudStatus('Cloud : session active',true)}
+   });
+  }
+  const {data,error}=await withTimeout(client.auth.getSession(),8000,'Lecture de session trop longue');
+  if(authFlowVersion!==initVersion)return;
+  if(error)throw error;
+  clearLegacyPin();
+  if(data?.session){currentUser=data.session.user;try{await loadCloudData()}catch(e){console.warn('TradeDesk cloud au démarrage:',e);showLocalMode('Cloud : erreur · '+(e?.message||'cause inconnue').slice(0,100))}}
+  else{currentUser=null;$('authGate').style.display='flex';setCloudStatus('Cloud : connexion requise');}
+ }catch(e){
+  if(authFlowVersion!==initVersion)return;
+  console.warn('TradeDesk initialisation cloud:',e);
+  // Ne jamais masquer l’écran de connexion si la session n’a pas pu être vérifiée.
+  currentUser=null;$('authGate').style.display='flex';setAuthMode('login');showBootOff();
+  setCloudStatus('Cloud : connexion requise · '+(e?.message||'service indisponible').slice(0,80));
+ }
+}
+document.addEventListener('visibilitychange',async()=>{
+ // iOS Safari peut émettre visibilitychange pendant l'autoremplissage ou
+ // le retour du clavier. Ne jamais rouvrir l'écran de connexion sur ce seul signal.
+ if(document.visibilityState!=='visible'||!supabaseClient)return;
+ const checkVersion=authFlowVersion;
+ try{
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+  if(checkVersion!==authFlowVersion)return;
+  if(data?.session){
+   currentUser=data.session.user;
+   setCloudStatus('Cloud : session active',true);
+  }
+  // Si aucune session n'est retournée ici, ne rien changer à l'interface :
+  // seul le formulaire de connexion ou une déconnexion explicite contrôle l'accès.
+ }catch(e){console.warn('TradeDesk reprise session:',e);setCloudStatus('Cloud : vérification momentanément indisponible');ensureCloudRetry()}
+});
+$('cloudLoginBtn').addEventListener('click',openCloudLogin);
+$('authToggle').onclick=()=>setAuthMode(authMode==='login'?'signup':'login');
+$('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ e.stopPropagation();
+ const submit=$('authSubmit'),errorBox=$('authError');
+ if(submit.disabled)return;
+ authFlowVersion++;
+ const mode=authMode,email=$('authEmail').value.trim(),password=$('authPassword').value;
+ errorBox.textContent='';
+ if(!email||!password){errorBox.textContent='Saisis ton adresse e-mail et ton mot de passe.';return}
+ submit.disabled=true;submit.textContent='Connexion…';
+ errorBox.textContent='Vérification des identifiants…';
+ try{
+  const client=await withTimeout(getSupabaseClient(),12000,'Initialisation du service de connexion trop longue');
+  let result;
+  if(mode==='signup')result=await withTimeout(client.auth.signUp({email,password}),15000,'Création du compte trop longue');
+  else result=await withTimeout(client.auth.signInWithPassword({email,password}),15000,'Connexion trop longue');
+  if(result.error)throw result.error;
+  const session=result.data?.session;
+  const user=result.data?.user||session?.user;
+  if(!session||!user){
+   if(mode==='signup'){errorBox.textContent='Compte créé. Vérifie ton e-mail pour confirmer ton adresse, puis connecte-toi.';return}
+   throw new Error('Supabase n’a pas retourné de session. Vérifie les identifiants et la confirmation de ton compte.');
+  }
+  currentUser=user;
+  // Ouvrir le dashboard dès que Supabase confirme la session.
+  $('authGate').style.display='none';
+  setCloudStatus('Cloud : connecté · récupération des données…');
+  if(currentPage!=='home')nav('home');else{renderAll();window.scrollTo(0,0)}
+  errorBox.textContent='';
+  try{await loadCloudData()}
+  catch(syncError){
+   console.error('TradeDesk synchronisation après connexion:',syncError);
+   showLocalMode('Cloud : synchronisation impossible · '+(syncError?.message||'erreur inconnue').slice(0,140));
+  }
+ }catch(err){
+  console.error('TradeDesk connexion:',err);
+  errorBox.textContent=err?.message||'Connexion impossible. Réessaie.';
+  setCloudStatus('Cloud : connexion échouée');
+ }finally{
+  submit.disabled=false;
+  submit.textContent=mode==='login'?'Se connecter':'Créer mon compte';
+ }
+});
+$('signOutBtn')?.addEventListener('click',async()=>{
+ if(!supabaseClient)return;
+ try{await flushCloudSync();await supabaseClient.auth.signOut({scope:'local'})}
+ catch(e){toast('Déconnexion annulée : synchronisation non confirmée. '+(e?.message||''));return}
+ currentUser=null;clearLegacyPin();$('authGate').style.display='flex';setAuthMode('login');setCloudStatus('Cloud : déconnecté');
+});
+
 function uid(){return 'td_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(v,n=2){return Number(v||0).toLocaleString('fr-FR',{maximumFractionDigits:n})}
@@ -2619,7 +2878,25 @@ function buildReadableJournalPdf(title,period,records,base){
  const labels={date:'Date',time:'Heure',instrument:'Instrument',direction:'Sens',session:'Session',riskProfile:'Profil de risque',bias:'Biais du marché',marketState:'État du marché',market:'État du marché',timeframe:'Timeframe',status:'Statut',hasStop:'Stop Loss utilisé',entry:'Prix d’entrée',stop:'Stop Loss',stopLoss:'Stop Loss',riskUsd:'Risque ($)',target:'Take Profit',takeProfit:'Take Profit',finalExit:'Prix de sortie finale',finalExitPrice:'Prix de sortie finale',closePrice:'Prix de clôture',earlyExitPrice:'Sortie anticipée',contracts:'Contrats',qty:'Quantité / contrats',partialTakeProfit:'TP partiel',partialPrice:'Prix TP partiel',partialQty:'Quantité TP partiel',earlyClose:'Clôture anticipée',breakEven:'Stop déplacé au break-even',breakEvenPrice:'Prix break-even',pnlUsd:'P&L réalisé ($)',pnl:'P&L réalisé ($)',resultR:'Résultat final (R)',errors:'Erreurs',error:'Erreur',confluences:'Confluences',notes:'Notes personnelles',chartUrl:'Lien graphique',screenshots:'Captures',images:'Captures',setup:'Configuration testée',reason:'Observation',riskId:'Profil de risque',marketFilter:'Filtre marché',weekdayFilter:'Jour testé',newsFilter:'Filtre actualités',period:'Période testée',versionLabel:'Version testée',rulesSnapshot:'Règles utilisées'};
  const value=function(key,raw){if(raw===undefined||raw===null||raw==='')return '';let v=raw;if((key==='images'||key==='screenshots')&&typeof v==='string'){try{const a=JSON.parse(v);v=Array.isArray(a)?a.map(x=>x&&x.name||'Capture').join(', '):v}catch(e){}}else if(typeof v==='object'){v=Array.isArray(v)?v.join(', '):JSON.stringify(v)}const str=String(v);if(/^data:image\//i.test(str))return 'Capture jointe dans le JSON';return str};
  const cards=records.map(function(r,index){const preferred=['date','time','instrument','direction','session','resultR','pnlUsd','pnl'];const keys=Object.keys(r).filter(function(k){return !['id','riskId','images','data'].includes(k)&&value(k,r[k])!==''});keys.sort(function(a,b){const ai=preferred.indexOf(a),bi=preferred.indexOf(b);return(ai<0?99:ai)-(bi<0?99:bi)});const heading=[r.instrument||'Position',r.direction||'',r.resultR!==undefined&&r.resultR!==''?(Number(r.resultR)>0?'+':'')+r.resultR+' R':''].filter(Boolean).join(' · ');return '<article class="trade"><header><div><h2>'+xmlEscape(heading||('Position '+(index+1)))+'</h2><p>'+xmlEscape([r.date,r.time].filter(Boolean).join(' · '))+'</p></div><b>#'+(index+1)+'</b></header><div class="grid">'+keys.map(function(k){const label=labels[k]||k.replace(/([A-Z])/g,' $1').replace(/^./,function(x){return x.toUpperCase()});return '<div class="field"><small>'+xmlEscape(label)+'</small><div>'+xmlEscape(value(k,r[k]))+'</div></div>'}).join('')+'</div></article>'}).join('');
- w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+xmlEscape(base)+'</title><style>@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box}body{font:10pt -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#17212b;margin:0}h1{font-size:20pt;margin:0 0 5px}body>main>p{font-size:9pt;color:#586572;margin:0 0 18px}.trade{border:1px solid #cbd4da;border-radius:9px;padding:12px;margin:0 0 12px;break-inside:avoid;page-break-inside:avoid}.trade header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #dce2e6;padding-bottom:8px;margin-bottom:9px}.trade h2{font-size:13pt;margin:0 0 3px}.trade header p{font-size:9pt;color:#64727d;margin:0}.trade header b{font-size:9pt;color:#64727d}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}.field{min-width:0;overflow-wrap:anywhere}.field small{display:block;color:#64727d;font-size:7.5pt;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}.field div{font-size:9pt;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}@media print{.trade{break-inside:avoid;page-break-inside:avoid}}</style></head><body><main><h1>'+xmlEscape(title)+'</h1><p>'+xmlEscape(period)+' · '+records.length+' position(s) · Généré le '+new Date().toLocaleString('fr-FR')+'</p>'+cards+'</main><style id="tradedesk-economic-final-fix">\n/* FIX FINAL calendrier : détails lisibles + vrais menus en liste */\n#modalBg.econ-detail .modal{background:#121d24!important;color:#eaf2f1!important;border:1px solid #2b4048!important}\n#modalBg.econ-detail .econ-learn p{color:#b9c9ca!important}\n#modalBg.econ-detail .econ-learn h3{color:#edf4f2!important}\n#modalBg.econ-detail .econ-learn h4{color:#83d9ca!important}\n#modalBg.econ-detail .econ-learn section{border-color:#2b4048!important}\n#modalBg.econ-detail .econ-learn-values{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}\n#modalBg.econ-detail .econ-learn-values .econ-value{display:grid!important;align-content:start!important;gap:4px!important;min-width:0!important;min-height:60px!important;padding:9px!important;border-radius:9px!important;background:#17262d!important;border:1px solid #2b4048!important}\n#modalBg.econ-detail .econ-learn-values .econ-value small{color:#9aafb2!important;font-size:10px!important;font-weight:650!important}\n#modalBg.econ-detail .econ-learn-values .econ-value b{color:#edf4f2!important;font-size:14px!important;font-weight:750!important;line-height:1.25!important;overflow-wrap:anywhere!important}\n#modalBg.econ-detail .econ-learn-values .econ-value.forecast{background:#28271f!important;border-color:#554a32!important}\n#modalBg.econ-detail .econ-learn-values .econ-value.forecast small{color:#d7b778!important}\n#modalBg.econ-detail .econ-learn-values .econ-value.previous{background:#1a2932!important;border-color:#344b59!important}\n#modalBg.econ-detail .econ-learn-values .econ-value.previous small{color:#a7bac8!important}\n#modalBg.econ-detail .econ-learn-values .econ-value.actual{background:#17302b!important;border-color:#356451!important}\n#modalBg.econ-detail .econ-learn-values .econ-value.actual small,#modalBg.econ-detail .econ-learn-values .econ-value.actual b{color:#83d6ac!important}\n#page-econ .econ-dropdown-options{position:absolute!important;top:calc(100% + 5px)!important;left:0!important;right:auto!important;width:min(250px,calc(100vw - 64px))!important;max-height:270px!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:8px 13px!important;background:#142329!important;border:1px solid #38515a!important;border-radius:12px!important;box-shadow:0 14px 34px #000b!important;z-index:999!important}\n#page-econ .econ-dropdown-options .econ-select-all,\n#page-econ .econ-dropdown-options .econ-check{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;width:100%!important;min-height:42px!important;margin:0!important;padding:9px 3px!important;border:0!important;border-bottom:1px solid #2b4048!important;border-radius:0!important;background:transparent!important;color:#dce8e6!important;font-size:13px!important;font-weight:550!important;box-shadow:none!important}\n#page-econ .econ-dropdown-options .econ-check:last-child{border-bottom:0!important}\n#page-econ .econ-dropdown-options .econ-select-all{color:#83d9ca!important;font-weight:700!important}\n#page-econ .econ-dropdown-options .econ-check:has(input:checked){background:transparent!important;color:#83d9ca!important}\n#page-econ .econ-dropdown-options .econ-check input,\n#page-econ .econ-dropdown-options .econ-select-all input{appearance:auto!important;-webkit-appearance:checkbox!important;flex:0 0 18px!important;width:18px!important;height:18px!important;min-width:18px!important;margin:0!important;accent-color:#70cbbb!important}\n#page-econ .econ-dropdown-options .econ-checks{display:flex!important;flex-direction:column!important;gap:0!important}\n#page-econ .econ-dropdown[open]>summary{border-radius:13px!important}\n@media(max-width:700px){\n #modalBg.econ-detail .econ-learn-values{grid-template-columns:repeat(2,minmax(0,1fr))!important}\n #modalBg.econ-detail .econ-learn-values .econ-value:last-child:nth-child(odd){grid-column:1/-1}\n #page-econ .econ-dropdown-options{width:min(230px,calc(100vw - 58px))!important;max-height:250px!important}\n}\n</style></body></html>');
+ w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+xmlEscape(base)+'</title><style>@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box}body{font:10pt -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#17212b;margin:0}h1{font-size:20pt;margin:0 0 5px}body>main>p{font-size:9pt;color:#586572;margin:0 0 18px}.trade{border:1px solid #cbd4da;border-radius:9px;padding:12px;margin:0 0 12px;break-inside:avoid;page-break-inside:avoid}.trade header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #dce2e6;padding-bottom:8px;margin-bottom:9px}.trade h2{font-size:13pt;margin:0 0 3px}.trade header p{font-size:9pt;color:#64727d;margin:0}.trade header b{font-size:9pt;color:#64727d}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}.field{min-width:0;overflow-wrap:anywhere}.field small{display:block;color:#64727d;font-size:7.5pt;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}.field div{font-size:9pt;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}@media print{.trade{break-inside:avoid;page-break-inside:avoid}}</style></head><body><main><h1>'+xmlEscape(title)+'</h1><p>'+xmlEscape(period)+' · '+records.length+' position(s) · Généré le '+new Date().toLocaleString('fr-FR')+'</p>'+cards+'</main><style id="tradedesk-economic-final-fix">\n/* FIX FINAL calendrier : détails lisibles + vrais menus en liste */\n#modalBg.econ-detail .modal{background:#121d24!important;color:#eaf2f1!important;border:1px solid #2b4048!important}\n#modalBg.econ-detail .econ-learn p{color:#b9c9ca!important}\n#modalBg.econ-detail .econ-learn h3{color:#edf4f2!important}\n#modalBg.econ-detail .econ-learn h4{color:#83d9ca!important}\n#modalBg.econ-detail .econ-learn section{border-color:#2b4048!important}\n#modalBg.econ-detail .econ-learn-values{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}\n#modalBg.econ-detail .econ-learn-values .econ-value{display:grid!important;align-content:start!important;gap:4px!important;min-width:0!important;min-height:60px!important;padding:9px!important;border-radius:9px!important;background:#17262d!important;border:1px solid #2b4048!important}\n#modalBg.econ-detail .econ-learn-values .econ-value small{color:#9aafb2!important;font-size:10px!important;font-weight:650!important}\n#modalBg.econ-detail .econ-learn-values .econ-value b{color:#edf4f2!important;font-size:14px!important;font-weight:750!important;line-height:1.25!important;overflow-wrap:anywhere!important}\n#modalBg.econ-detail .econ-learn-values .econ-value.forecast{background:#28271f!important;border-color:#554a32!important}\n#modalBg.econ-detail .econ-learn-values .econ-value.forecast small{color:#d7b778!important}\n#modalBg.econ-detail .econ-learn-values .econ-value.previous{background:#1a2932!important;border-color:#344b59!important}\n#modalBg.econ-detail .econ-learn-values .econ-value.previous small{color:#a7bac8!important}\n#modalBg.econ-detail .econ-learn-values .econ-value.actual{background:#17302b!important;border-color:#356451!important}\n#modalBg.econ-detail .econ-learn-values .econ-value.actual small,#modalBg.econ-detail .econ-learn-values .econ-value.actual b{color:#83d6ac!important}\n#page-econ .econ-dropdown-options{position:absolute!important;top:calc(100% + 5px)!important;left:0!important;right:auto!important;width:min(250px,calc(100vw - 64px))!important;max-height:270px!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:8px 13px!important;background:#142329!important;border:1px solid #38515a!important;border-radius:12px!important;box-shadow:0 14px 34px #000b!important;z-index:999!important}\n#page-econ .econ-dropdown-options .econ-select-all,\n#page-econ .econ-dropdown-options .econ-check{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;width:100%!important;min-height:42px!important;margin:0!important;padding:9px 3px!important;border:0!important;border-bottom:1px solid #2b4048!important;border-radius:0!important;background:transparent!important;color:#dce8e6!important;font-size:13px!important;font-weight:550!important;box-shadow:none!important}\n#page-econ .econ-dropdown-options .econ-check:last-child{border-bottom:0!important}\n#page-econ .econ-dropdown-options .econ-select-all{color:#83d9ca!important;font-weight:700!important}\n#page-econ .econ-dropdown-options .econ-check:has(input:checked){background:transparent!important;color:#83d9ca!important}\n#page-econ .econ-dropdown-options .econ-check input,\n#page-econ .econ-dropdown-options .econ-select-all input{appearance:auto!important;-webkit-appearance:checkbox!important;flex:0 0 18px!important;width:18px!important;height:18px!important;min-width:18px!important;margin:0!important;accent-color:#70cbbb!important}\n#page-econ .econ-dropdown-options .econ-checks{display:flex!important;flex-direction:column!important;gap:0!important}\n#page-econ .econ-dropdown[open]>summary{border-radius:13px!important}\n@media(max-width:700px){\n #modalBg.econ-detail .econ-learn-values{grid-template-columns:repeat(2,minmax(0,1fr))!important}\n #modalBg.econ-detail .econ-learn-values .econ-value:last-child:nth-child(odd){grid-column:1/-1}\n #page-econ .econ-dropdown-options{width:min(230px,calc(100vw - 58px))!important;max-height:250px!important}\n}\n</style><style id="tradedesk-cloud-auth">.auth-gate{position:fixed!important;inset:0!important;z-index:10030!important;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:28px 20px!important;background:radial-gradient(ellipse at 50% 0%,#1d3932 0%,#101b19 45%,#080e10 100%)!important;color:#edf5f1!important}
+.auth-shell{width:100%;max-width:440px;margin:auto}
+.auth-brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 24px;color:#e8f4ee;font-size:21px;font-weight:800;letter-spacing:-.5px}
+.auth-brand-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#dcebe1;color:#14543d;font-size:25px;font-weight:900}
+.auth-box{width:100%;padding:30px 25px 24px!important;border:1px solid #344d45!important;border-radius:26px!important;background:linear-gradient(155deg,#142522 0%,#101a19 100%)!important;box-shadow:0 24px 70px #0007!important;text-align:left!important}
+.auth-box .eyebrow{text-align:center;color:#78cdb5;font-size:10px;letter-spacing:2.2px;font-weight:800}
+.auth-box h1{text-align:center;font-size:32px;line-height:1.15;margin:14px 0 9px;color:#f2f7f4}
+.auth-box p{text-align:center;font-size:14px;line-height:1.55;color:#aabbb4;margin:0 0 26px}
+.auth-field{margin:0 0 17px}
+.auth-box .auth-field label{display:block;margin:0 0 8px;color:#c0d0c9;font-size:13px;font-weight:650;text-align:left}
+.auth-box .auth-field input{display:block;box-sizing:border-box;width:100%;height:56px;padding:0 16px;border:1px solid #38534a;border-radius:14px;background:#0d1716;color:#f4f8f5;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+.auth-box .auth-field input:focus{border-color:#79d3bd;box-shadow:0 0 0 3px #79d3bd22}
+.auth-submit{display:block;width:100%;min-height:56px;margin:23px 0 8px;border:0!important;border-radius:14px!important;background:#79d3bd!important;color:#09221c!important;font-size:16px!important;font-weight:800!important;cursor:pointer;touch-action:manipulation}
+.auth-submit:disabled{opacity:.65;cursor:wait}
+.auth-box .auth-switch{display:block;width:100%;min-height:46px;margin:6px auto 0;border:0;background:transparent;color:#9bdac8;font-size:14px;font-weight:650;cursor:pointer;touch-action:manipulation}
+.auth-error{min-height:0;margin:12px 0 0;padding:0;color:#ffaaa2;font-size:13px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.auth-error:not(:empty){padding:11px 12px;border:1px solid #754943;border-radius:11px;background:#351f20}
+.auth-security{text-align:center;margin-top:22px;color:#70867d;font-size:10px;letter-spacing:.5px}
+@media(max-width:430px){.auth-gate{padding:22px 18px!important}.auth-box{padding:26px 20px 20px!important}.auth-box h1{font-size:29px}}</style></body></html>');
  w.document.close();setTimeout(function(){w.focus();w.print()},450);return true
 }
 function runTradeLogExport(form){const rows=getTradeLogRows();if(!rows.length){toast('Aucun trade à exporter');return}const records=tradeLogExportRecords(rows),suffix=selectedTradeLogMonth==='all'?'tout':selectedTradeLogMonth,base='tradedesk-journal-'+suffix,format=new FormData(form).get('tradeLogFormat');closeModal();if(format==='CSV'){const keys=Object.keys(records[0]),csv='\uFEFF'+[keys.join(';'),...records.map(r=>keys.map(k=>{const v=String(r[k]??'');return '"'+v.replace(/"/g,'""')+'"'}).join(';'))].join('\r\n');download(csv,base+'.csv','text/csv;charset=utf-8');toast('Export CSV prêt');return}if(format==='Excel (XML)'){const keys=Object.keys(records[0]),xml='<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Journal"><Table>'+[keys,...records.map(r=>keys.map(k=>r[k]))].map(row=>'<Row>'+row.map(v=>{const n=typeof v==='number'||(String(v).trim()!==''&&Number.isFinite(Number(v))&&/^-?\d+(?:[.,]\d+)?$/.test(String(v)));return '<Cell><Data ss:Type="'+(n?'Number':'String')+'">'+xmlEscape(n?String(v).replace(',','.'):v)+'</Data></Cell>'}).join('')+'</Row>').join('')+'</Table></Worksheet></Workbook>';download(xml,base+'.xml','application/vnd.ms-excel;charset=utf-8');toast('Fichier Excel compatible prêt');return}if(format==='JSON'){download(JSON.stringify({app:'TradeDesk',version:8,exportedAt:new Date().toISOString(),period:selectedTradeLogMonth,trades:rows},null,2),base+'.json','application/json');toast('Export JSON prêt');return}if(format==='PDF'){buildReadableJournalPdf('TradeDesk — Journal de trading',selectedTradeLogMonth==='all'?'Tout l’historique':selectedTradeLogMonth,records,base);return}}
@@ -2835,7 +3112,7 @@ function renderDayDetail(){let trades=state.trades.filter(t=>t.date===selectedDa
 function renderRisk(){$('riskProfiles').innerHTML=state.risks.length?state.risks.map(r=>{let tr=state.trades.filter(t=>t.riskId===r.id),byDay={};tr.forEach(t=>byDay[t.date]=(byDay[t.date]||0)+Number(t.pnl||0));let worst=Math.max(0,...Object.values(byDay).map(v=>-v)),used=worst,pct=r.dailyLoss?Math.min(100,used/Number(r.dailyLoss)*100):0;return `<article class="panel risk-profile-card"><button class="risk-profile-open" type="button" data-risk-open="${r.id}"><span><strong>${esc(r.name)}</strong><small>Capital initial : ${fmt(r.capital)} $ · ${tr.length} trade(s)</small></span><b>Consulter l’historique →</b></button><div class="metric-strip" style="margin:13px 0"><div class="metric"><label>Risque max / trade</label><strong>${fmt(r.maxTrade)} $</strong></div><div class="metric"><label>Perte journalière max</label><strong>${fmt(r.dailyLoss)} $</strong></div><div class="metric"><label>Drawdown max</label><strong>${fmt(r.maxDD)} $</strong></div><div class="metric"><label>Contrats max</label><strong>${fmt(r.maxContracts,0)}</strong></div></div><div class="muted" style="font-size:10px">Pire perte nette journalière enregistrée : ${fmt(used)} $</div><div class="risk-bar"><span style="width:${pct}%"></span></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" class="btn small" data-risk-edit="${r.id}">Modifier le profil</button></div></article>`}).join(''):'<div class="empty">Aucun profil de risque configuré.</div>';$('riskProfiles').querySelectorAll('[data-risk-edit]').forEach(b=>b.onclick=()=>openRiskForm(state.risks.find(r=>r.id===b.dataset.riskEdit)));$('riskProfiles').querySelectorAll('[data-risk-open]').forEach(b=>b.onclick=()=>openRiskHistory(b.dataset.riskOpen))}
 function openRiskHistory(id){const r=state.risks.find(x=>x.id===id);if(!r)return;const rows=state.trades.filter(t=>t.riskId===id).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));const html=`<div class="risk-history-head"><strong>${rows.length} trade${rows.length>1?'s':''}</strong><span>${esc(r.name)}</span></div><div class="day-position-list">${rows.length?rows.map(t=>`<button type="button" class="day-position-row" data-risk-trade="${t.id}"><span>${esc(t.date||'—')}<small>${esc(t.time||'—')}</small></span><span>${esc(t.instrument||'—')}</span><strong class="${Number(t.pnl)>0?'positive':Number(t.pnl)<0?'negative':''}">${t.pnl===''||t.pnl==null?'—':(Number(t.pnl)>0?'+':'')+fmt(t.pnl)+' $'}</strong></button>`).join(''):'<div class="empty">Aucun trade associé à ce profil.</div>'}</div>`;showModal('Historique du compte',html,'riskHistory');$('modalFields').querySelectorAll('[data-risk-trade]').forEach(b=>b.onclick=()=>{closeModal();openTradeDetail(b.dataset.riskTrade)})}
 $('newRisk').onclick=()=>openRiskForm();function openRiskForm(r=null){let html='<div class="form-grid">'+input('name','Nom du compte',r?.name||'','text',{required:true})+input('capital','Capital initial ($)',r?.capital||'','number',{step:'any'})+input('maxTrade','Risque maximal par trade ($)',r?.maxTrade||'','number',{step:'any'})+input('dailyLoss','Perte journalière maximale ($)',r?.dailyLoss||'','number',{step:'any'})+input('maxDD','Drawdown maximal ($)',r?.maxDD||'','number',{step:'any'})+input('maxContracts','Nombre maximal de contrats',r?.maxContracts||'','number',{step:'any'})+select('ddType','Type de drawdown',['Statique','Trailing','Intraday','Autre'],r?.ddType||'Statique')+textarea('otherRules','Autres règles du compte',r?.otherRules||'',true)+'</div>';showModal(r?'Modifier le profil':'Nouveau profil de risque',html,'risk',r?.id||null)}function saveRisk(f){let o=Object.fromEntries(new FormData(f).entries()),old=state.risks.find(r=>r.id===editingId);o.id=editingId||uid();['capital','maxTrade','dailyLoss','maxDD','maxContracts'].forEach(k=>o[k]=Number(o[k]||0));state.risks=old?state.risks.map(r=>r.id===o.id?o:r):[...state.risks,o];save();closeModal();renderRisk();toast('Profil enregistré')}
-function renderAccountSettings(){const email=$('accountEmail');if(email)email.textContent='Mode local · aucune connexion requise';}function renderSettings(){renderAccountSettings();state.settings.strategies=state.settings.strategies||structuredClone(defaults.settings.strategies);state.settings.instrumentSpecs=state.settings.instrumentSpecs||{};const list=(id,key)=>{$(id).innerHTML=state.settings[key].map((v,i)=>`<div class="list-row"><input value="${esc(v)}" data-edit-list="${key}" data-index="${i}"><button type="button" class="btn small danger" data-remove-list="${key}" data-index="${i}">×</button></div>`).join('')};list('instrumentList','instruments');list('strategyList','strategies');list('timeframeList','timeframes');list('confluenceList','confluences');$('errorLibrary').value=state.settings.errors.join(', ');document.querySelectorAll('[data-edit-list]').forEach(i=>i.onchange=()=>{state.settings[i.dataset.editList][Number(i.dataset.index)]=i.value.trim();save()});document.querySelectorAll('[data-remove-list]').forEach(b=>b.onclick=()=>{state.settings[b.dataset.removeList].splice(Number(b.dataset.index),1);save();renderSettings()});renderRisk()}function showSettingsIndex(){const idx=$('settingsIndex'),head=$('#page-settings .page-head');idx.hidden=false;idx.style.display='grid';if(head)head.style.display='';document.querySelectorAll('.settings-section').forEach(x=>{x.hidden=true;x.style.display='none'})}document.querySelectorAll('[data-settings-open]').forEach(b=>b.addEventListener('click',()=>{const target=$(b.dataset.settingsOpen);if(!target)return;const idx=$('settingsIndex'),head=$('#page-settings .page-head');idx.hidden=true;idx.style.display='none';if(head)head.style.display='none';document.querySelectorAll('.settings-section').forEach(x=>{const active=x===target;x.hidden=!active;x.style.display=active?'block':'none'});window.scrollTo({top:0,behavior:'instant'})}));document.querySelectorAll('[data-settings-back]').forEach(b=>b.addEventListener('click',()=>{showSettingsIndex();window.scrollTo({top:0,behavior:'smooth'})}));
+function renderAccountSettings(){const email=$('accountEmail');if(email)email.textContent=currentUser?'Connecté : '+(currentUser.email||'compte cloud'):'Aucun compte connecté';const login=$('accountCloudLogin'),out=$('accountSignOut');if(login)login.onclick=openCloudLogin;if(out)out.onclick=()=>$('signOutBtn')?.click();}function renderSettings(){renderAccountSettings();state.settings.strategies=state.settings.strategies||structuredClone(defaults.settings.strategies);state.settings.instrumentSpecs=state.settings.instrumentSpecs||{};const list=(id,key)=>{$(id).innerHTML=state.settings[key].map((v,i)=>`<div class="list-row"><input value="${esc(v)}" data-edit-list="${key}" data-index="${i}"><button type="button" class="btn small danger" data-remove-list="${key}" data-index="${i}">×</button></div>`).join('')};list('instrumentList','instruments');list('strategyList','strategies');list('timeframeList','timeframes');list('confluenceList','confluences');$('errorLibrary').value=state.settings.errors.join(', ');document.querySelectorAll('[data-edit-list]').forEach(i=>i.onchange=()=>{state.settings[i.dataset.editList][Number(i.dataset.index)]=i.value.trim();save()});document.querySelectorAll('[data-remove-list]').forEach(b=>b.onclick=()=>{state.settings[b.dataset.removeList].splice(Number(b.dataset.index),1);save();renderSettings()});renderRisk()}function showSettingsIndex(){const idx=$('settingsIndex'),head=$('#page-settings .page-head');idx.hidden=false;idx.style.display='grid';if(head)head.style.display='';document.querySelectorAll('.settings-section').forEach(x=>{x.hidden=true;x.style.display='none'})}document.querySelectorAll('[data-settings-open]').forEach(b=>b.addEventListener('click',()=>{const target=$(b.dataset.settingsOpen);if(!target)return;const idx=$('settingsIndex'),head=$('#page-settings .page-head');idx.hidden=true;idx.style.display='none';if(head)head.style.display='none';document.querySelectorAll('.settings-section').forEach(x=>{const active=x===target;x.hidden=!active;x.style.display=active?'block':'none'});window.scrollTo({top:0,behavior:'instant'})}));document.querySelectorAll('[data-settings-back]').forEach(b=>b.addEventListener('click',()=>{showSettingsIndex();window.scrollTo({top:0,behavior:'smooth'})}));
 $('addInstrument').onclick=()=>addSetting('instruments','addInstrumentInput');$('addStrategy').onclick=()=>addSetting('strategies','addStrategyInput');$('addTimeframe').onclick=()=>addSetting('timeframes','addTimeframeInput');$('addConfluence').onclick=()=>addSetting('confluences','addConfluenceInput');function addSetting(k,id){let v=$(id).value.trim();if(k==='instruments')v=v.toUpperCase();if(v&&!state.settings[k].some(x=>String(x).toLowerCase()===v.toLowerCase())){state.settings[k].push(v);$(id).value='';save();renderSettings();toast('Ajouté à la bibliothèque')}}$('saveSettings').onclick=()=>{state.settings.errors=$('errorLibrary').value.split(',').map(x=>x.trim()).filter(Boolean);save();toast('Paramètres enregistrés')};
 function exportCSV(rows,name){if(!rows.length){toast('Aucune donnée à exporter');return}let keys=[...new Set(rows.flatMap(x=>Object.keys(x)))],csv=[keys.join(';'),...rows.map(r=>keys.map(k=>JSON.stringify(typeof r[k]==='object'?JSON.stringify(r[k]):r[k]??'')).join(';'))].join('\n');download(csv,name,'text/csv;charset=utf-8')}
 function download(content,name,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}function exportJSON(){download(JSON.stringify({app:'TradeDesk',version:7,exportedAt:new Date().toISOString(),data:state},null,2),'tradedesk-sauvegarde.json','application/json');toast('Sauvegarde exportée')}$('exportAll').onclick=exportJSON;$('exportSide').onclick=exportJSON;
@@ -2882,7 +3159,7 @@ let tdTouchStart=0;$('tdLightbox').addEventListener('touchstart',e=>{tdTouchStar
 function renderAll(){renderHome();renderTrading();renderBacktest();renderAnalytics();renderCalendar();renderRisk();renderSettings()}
 // Raccourcis de création
 
-try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrier:',e)}loadEconomicCalendar();try{renderAll();nav('home');showBootOff()}catch(startError){console.error('TradeDesk affichage initial:',startError);showBootOff();const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}setInterval(()=>loadEconomicCalendar(true),15*60*1000);setCloudStatus('Mode local · données enregistrées sur cet appareil',true);
+try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrier:',e)}loadEconomicCalendar();try{renderAll();nav('home');showBootOff()}catch(startError){console.error('TradeDesk affichage initial:',startError);showBootOff();const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}setInterval(()=>loadEconomicCalendar(true),15*60*1000);$('authGate').style.display='flex';initCloudAuth();
 })();
 </script>
 
