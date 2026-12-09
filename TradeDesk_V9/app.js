@@ -626,71 +626,220 @@ function frenchEconomicTitle(title){
 }
 function renderEconomicRows(rows,emptyText){if(!rows.length)return `<div class="empty">${emptyText}</div>`;let last='';return rows.map(e=>{const day=parisDate(new Date(e.time)),idx=economicEvents.indexOf(e);const heading=day!==last?`<div class="econ-day">${esc(parisDayLabel(e.time))}</div>`:'';last=day;const values=`<div class="econ-values">${e.forecast?'<span class="econ-value forecast"><small>Prévision</small><b>'+esc(e.forecast)+'</b></span>':''}${e.previous?'<span class="econ-value previous"><small>Précédent</small><b>'+esc(e.previous)+'</b></span>':''}<span class="econ-value actual"><small>Réel</small><b>${e.actual?esc(e.actual):'En attente'}</b></span></div>`;const status=e.status==='tentative'?'Horaire à confirmer':e.status==='moved'?'Horaire modifié':'';return `${heading}<button type="button" class="econ-event-button" data-econ-detail="${idx}" aria-label="Comprendre l’annonce ${esc(frenchEconomicTitle(e.title))}"><span class="econ-event"><span class="econ-event-time-wrap"><time class="econ-event-time">${parisTime(e.time)}</time><span class="econ-event-currency">${esc(e.currency||'—')}</span></span><span class="econ-event-content"><span class="econ-event-title">${esc(frenchEconomicTitle(e.title))}</span>${values}${status?`<span class="econ-event-status">${status}</span>`:''}</span><span class="econ-event-side"><span class="econ-impact ${esc(e.impact)}">${econImpactLabel(e.impact)}</span></span></span></button>`}).join('')}
 function economicLearningContent(e){
- const title=frenchEconomicTitle(e.title),key=String(e.title||'').toLowerCase(),currency=e.currency||'cette devise';
- let what='Cet indicateur mesure une partie de l’activité économique. Il aide les marchés à comprendre si l’économie accélère ou ralentit.';
- if(/cpi|consumer price|inflation|pce|producer price|ppi/.test(key))what='Cet indicateur mesure l’évolution des prix. Il aide à savoir si l’inflation accélère ou ralentit, ce qui influence les anticipations de taux d’intérêt.';
- else if(/nonfarm|payroll|employment|jobless|unemployment|claims|wage/.test(key))what='Cet indicateur renseigne sur l’emploi et la santé du marché du travail. Un marché du travail très solide peut pousser les banques centrales à garder des taux élevés.';
- else if(/interest rate|rate decision|monetary policy|fomc|federal funds/.test(key))what='La banque centrale annonce sa décision sur les taux ou sa politique monétaire. Les marchés surveillent surtout le niveau des taux et le ton utilisé pour la suite.';
- else if(/gdp|gross domestic/.test(key))what='Le PIB mesure la richesse produite par l’économie. Il donne une indication générale sur la croissance : accélération ou ralentissement.';
- else if(/pmi|ism|manufacturing|services index/.test(key))what='Cet indice interroge les entreprises sur leur activité. En général, au-dessus de 50 l’activité progresse ; sous 50 elle se contracte.';
- else if(/retail sales/.test(key))what='Les ventes au détail mesurent les achats des consommateurs. Elles donnent une idée de la solidité de la consommation.';
- else if(/consumer confidence|sentiment/.test(key))what='Cet indicateur mesure la confiance des ménages. Une confiance élevée peut annoncer une consommation plus solide.';
- else if(/housing|home sales|building permits/.test(key))what='Cet indicateur renseigne sur le marché immobilier, sensible aux conditions de crédit et aux taux d’intérêt.';
- else if(/trade balance|current account/.test(key))what='La balance commerciale compare les exportations et les importations. Elle donne une indication sur les échanges du pays avec le reste du monde.';
- else if(/speech|speaks|testimony/.test(key))what='Il s’agit d’une prise de parole d’un responsable économique ou d’une banque centrale. Le ton et les indications sur les prochaines décisions peuvent faire bouger les marchés.';
+ const raw=String(e.title||'').toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9]+/g,' ').trim();
+ const currency=e.currency||'cette devise';
+ const is=(re)=>re.test(raw);
  const map={
- USD:'Le dollar américain peut réagir fortement. À surveiller : indice dollar (DXY), EUR/USD, USD/JPY et rendements obligataires américains. Le GOLD (XAUUSD/MGC) peut aussi bouger, souvent en sens inverse du dollar ou des taux réels, mais pas systématiquement.',
- EUR:'L’euro peut réagir. À surveiller : EUR/USD et les actifs européens, notamment les indices comme l’Euro Stoxx 50 ou le DAX. L’effet sur le dollar et le GOLD dépend du résultat et du contexte.',
- GBP:'La livre sterling peut réagir. À surveiller : GBP/USD et les actifs britanniques, notamment le FTSE 100.',
- JPY:'Le yen peut réagir. À surveiller : USD/JPY et les marchés japonais. Les variations du yen peuvent aussi influencer le sentiment global sur le risque.',
- AUD:'Le dollar australien peut réagir. À surveiller : AUD/USD et les actifs sensibles à la Chine et aux matières premières.',
- NZD:'Le dollar néo-zélandais peut réagir. À surveiller : NZD/USD et le sentiment sur les devises liées aux matières premières.',
- CAD:'Le dollar canadien peut réagir. À surveiller : USD/CAD et le pétrole (WTI/CL), car le Canada est un grand producteur d’énergie.',
- CHF:'Le franc suisse peut réagir, notamment sur USD/CHF et EUR/CHF. Il est parfois recherché comme valeur refuge lorsque l’incertitude augmente.',
- CNY:'Le yuan et les actifs sensibles à la Chine peuvent réagir. À surveiller : USD/CNH, les matières premières et le sentiment global sur la croissance.'
+  USD:'Dollar américain (DXY), EUR/USD, USD/JPY, rendements des bons du Trésor et surtout le GOLD (XAUUSD/MGC). Pour l’or, surveille particulièrement les rendements réels américains et le dollar.',
+  EUR:'EUR/USD, obligations d’État européennes, Euro Stoxx 50 et DAX. L’or peut réagir indirectement via le dollar et les rendements.',
+  GBP:'GBP/USD, gilts britanniques et FTSE 100. L’or peut réagir si la livre ou le dollar bougent fortement.',
+  JPY:'USD/JPY, obligations japonaises et Nikkei. Les mouvements du yen peuvent modifier l’appétit pour le risque.',
+  AUD:'AUD/USD, obligations australiennes et actifs liés aux matières premières et à la Chine.',
+  NZD:'NZD/USD, obligations néo-zélandaises et devises liées au risque.',
+  CAD:'USD/CAD, obligations canadiennes et pétrole (WTI/CL).',
+  CHF:'USD/CHF, EUR/CHF et demande de valeurs refuges.',
+  CNY:'USD/CNH, cuivre, matières premières industrielles et sentiment sur la croissance chinoise.'
  };
+ let what='Cette publication apporte une information précise sur l’économie. Son interprétation dépend de la série mesurée : il faut comparer le chiffre publié à sa prévision et aux révisions des périodes précédentes.';
+ let compare='Compare le réel à la prévision lorsqu’elle existe, puis regarde si la valeur précédente a été révisée. Le sens favorable dépend de l’indicateur : un chiffre plus élevé n’est pas toujours positif.';
+ let goldType='other';
+ let higher='Un chiffre supérieur aux attentes peut soutenir la devise et les rendements, ce qui peut peser sur l’or.';
+ let lower='Un chiffre inférieur aux attentes peut affaiblir la devise et les rendements, ce qui peut soutenir l’or.';
+ let relation=map[e.currency]||'La devise concernée, ses obligations et les actifs de son économie peuvent réagir. L’impact dépend des attentes déjà intégrées et du contexte global.';
+ if(is(/interest rate projections|federal funds rate projections|rate projections/)){
+  goldType='fed_projection';
+  let horizon=is(/1st year|first year/)?'première année de projection':is(/2nd year|second year/)?'deuxième année de projection':is(/3rd year|third year/)?'troisième année de projection':is(/current/)?'année en cours':is(/longer/)?'horizon de long terme':'horizon indiqué';
+  what='Cette ligne correspond à la projection du taux des fonds fédéraux publiée dans le Summary of Economic Projections (SEP) de la Fed. Elle représente la médiane des estimations individuelles des membres du FOMC pour '+horizon+'. Ce n’est ni une décision déjà prise ni une promesse : chaque participant estime le niveau de taux qu’il juge approprié au vu de l’inflation et de l’emploi.';
+  compare='Compare cette projection à celle du SEP précédent et aux attentes du marché. Une médiane plus élevée signifie que les responsables envisagent en moyenne des taux plus hauts à cet horizon ; une médiane plus basse indique une trajectoire envisagée plus accommodante. Regarde aussi la dispersion des points : la médiane ne montre pas tout le désaccord entre membres.';
+  higher='Projection de taux plus élevée que prévu ou relevée par rapport au SEP précédent : signal plus restrictif (hawkish), susceptible de soutenir le dollar et les rendements réels ; biais initial souvent défavorable à l’or.';
+  lower='Projection de taux plus basse que prévu ou abaissée par rapport au SEP précédent : signal plus accommodant (dovish), susceptible de peser sur le dollar et les rendements réels ; biais initial souvent favorable à l’or.';
+  relation='DXY, EUR/USD, USD/JPY, bons du Trésor américains et GOLD (XAUUSD/MGC). Le marché réévalue surtout la trajectoire future des taux, pas seulement le taux du jour.';
+ }else if(is(/fomc economic projections|summary of economic projections|economic projections/)){
+  goldType='fed_projection';
+  what='La Fed publie les projections des participants du FOMC pour la croissance du PIB, le chômage, l’inflation PCE et le taux directeur approprié. Le document montre les médianes, les fourchettes et les points individuels (dot plot). Ce sont des estimations conditionnelles, pas des engagements de la Fed.';
+  compare='Ne lis pas ce document comme un seul chiffre. Compare chaque médiane à la publication précédente : inflation PCE, chômage, croissance et trajectoire des taux. Une inflation projetée plus persistante ou des taux projetés plus élevés peuvent être perçus comme hawkish ; une trajectoire plus basse peut être dovish. Vérifie aussi la dispersion des points.';
+  higher='Des projections d’inflation ou de taux plus élevées que prévu peuvent renforcer le scénario de politique monétaire restrictive, soutenir le dollar et les rendements réels et peser sur l’or.';
+  lower='Des projections d’inflation ou de taux plus faibles que prévu peuvent réduire les anticipations de resserrement, affaiblir le dollar et les rendements réels et soutenir l’or.';
+  relation='DXY, EUR/USD, USD/JPY, rendements américains et GOLD (XAUUSD/MGC). Les projections de taux et d’inflation sont particulièrement importantes pour la valorisation de l’or.';
+ }else if(is(/fomc press conference|press conference.*fomc/)){
+  goldType='fed_speech';
+  what='Conférence de presse du président de la Fed après la décision du FOMC. Il explique la décision, les perspectives économiques et les risques, puis répond aux journalistes. Les réponses peuvent préciser ou nuancer le communiqué et les projections.';
+  compare='Il n’y a généralement pas de chiffre réel à comparer. Écoute le ton : la Fed insiste-t-elle davantage sur le risque d’inflation ou sur le ralentissement de l’emploi ? Les mots employés sur les prochaines réunions et le rythme d’éventuelles baisses/hausses de taux comptent.';
+  higher='Un discours plus ferme que prévu (hawkish), qui insiste sur l’inflation et la nécessité de garder les taux élevés, peut soutenir le dollar et les rendements et peser sur l’or.';
+  lower='Un discours plus souple que prévu (dovish), qui ouvre la porte à des baisses de taux, peut affaiblir le dollar et les rendements et soutenir l’or.';
+  relation='DXY, rendements US à 2 ans et 10 ans, EUR/USD, USD/JPY et GOLD (XAUUSD/MGC). Les mouvements peuvent être brusques pendant les réponses aux questions.';
+ }else if(is(/fomc|federal funds rate|interest rate decision|fed interest rate/)){
+  goldType='fed_rate';
+  what='La Fed annonce la fourchette cible du taux des fonds fédéraux, qui influence le coût du crédit à court terme aux États-Unis. Le communiqué donne aussi son diagnostic sur l’économie, l’inflation et l’emploi.';
+  compare='Compare la décision à ce que le marché avait déjà anticipé, pas seulement au taux précédent. Une décision conforme peut provoquer peu de réaction ; le communiqué, les votes et les indications sur les prochaines réunions peuvent compter davantage.';
+  higher='Décision ou communication plus restrictive que prévu : dollar et rendements peuvent monter, ce qui exerce souvent une pression baissière sur l’or.';
+  lower='Décision ou communication plus accommodante que prévu : dollar et rendements peuvent baisser, ce qui peut soutenir l’or.';
+  relation='DXY, obligations américaines (surtout 2 ans), EUR/USD, USD/JPY, indices US et GOLD (XAUUSD/MGC).';
+ }else if(is(/core.*cpi|core consumer price/)){
+  goldType='inflation';
+  what='Le Core CPI mesure l’évolution des prix à la consommation aux États-Unis en excluant l’alimentation et l’énergie, plus volatiles. Il sert à suivre la tendance sous-jacente de l’inflation.';
+  compare='Compare la variation mensuelle (MoM) à la prévision, puis regarde l’évolution annuelle (YoY) et les composantes des services et du logement. Une surprise mensuelle peut compter davantage qu’un chiffre annuel déjà connu.';
+  higher='Core CPI supérieur aux attentes : inflation sous-jacente plus persistante, anticipations de taux potentiellement plus élevées ; dollar et rendements peuvent monter, ce qui pèse souvent sur l’or.';
+  lower='Core CPI inférieur aux attentes : désinflation sous-jacente possible, anticipations de taux potentiellement plus basses ; dollar et rendements peuvent reculer, ce qui soutient souvent l’or.';
+  relation='DXY, rendements US, EUR/USD, USD/JPY et GOLD (XAUUSD/MGC). Les composantes des services et du logement sont particulièrement suivies.';
+ }else if(is(/cpi|consumer price index|inflation rate/)){
+  goldType='inflation';
+  what='Le CPI mesure l’évolution moyenne des prix payés par les consommateurs. Le chiffre global inclut l’alimentation et l’énergie ; il existe aussi une mesure sous-jacente qui les exclut.';
+  compare='Vérifie si la donnée est mensuelle (MoM) ou annuelle (YoY), puis compare le réel à la prévision et regarde les révisions. Ne mélange pas le CPI global avec le Core CPI.';
+  higher='Inflation globale plus forte que prévu : peut repousser les baisses de taux, soutenir le dollar et les rendements et peser sur l’or.';
+  lower='Inflation globale plus faible que prévu : peut renforcer les anticipations de baisse de taux, affaiblir le dollar et les rendements et soutenir l’or.';
+  relation='DXY, rendements américains, EUR/USD, USD/JPY et GOLD (XAUUSD/MGC).';
+ }else if(is(/core.*pce|pce.*core/)){
+  goldType='inflation';
+  what='Le Core PCE mesure l’évolution des prix des dépenses de consommation personnelles hors alimentation et énergie. C’est une mesure d’inflation particulièrement suivie par la Fed dans son objectif de stabilité des prix.';
+  compare='Compare le réel à la prévision en MoM et YoY. Observe aussi les dépenses et revenus personnels publiés avec le rapport : ils aident à comprendre si la demande entretient les pressions sur les prix.';
+  higher='Core PCE plus élevé que prévu : pression inflationniste persistante possible, scénario de taux plus élevés plus longtemps ; dollar et rendements peuvent monter, défavorable à l’or.';
+  lower='Core PCE plus faible que prévu : désinflation possible, scénario de taux moins restrictif ; dollar et rendements peuvent baisser, favorable à l’or.';
+  relation='DXY, rendements US, EUR/USD et GOLD (XAUUSD/MGC). C’est une publication importante pour les anticipations de politique monétaire de la Fed.';
+ }else if(is(/pce|personal consumption expenditures/)){
+  goldType='inflation';
+  what='L’indice PCE suit les prix des biens et services achetés par les ménages. Contrairement au CPI, sa pondération évolue avec les habitudes de consommation ; la Fed le suit de près.';
+  compare='Distingue le PCE global du Core PCE (hors alimentation et énergie). Compare MoM et YoY au consensus et vérifie les révisions.';
+  higher='PCE plus élevé que prévu : peut raviver les craintes d’inflation et soutenir les taux, le dollar et les rendements ; pression possible sur l’or.';
+  lower='PCE plus faible que prévu : peut calmer les anticipations de taux ; soutien potentiel à l’or si dollar et rendements reculent.';
+  relation='DXY, rendements US, EUR/USD et GOLD (XAUUSD/MGC).';
+ }else if(is(/core.*ppi|core producer price/)){
+  goldType='inflation';
+  what='Le Core PPI mesure l’évolution des prix reçus par les producteurs, hors composantes alimentaires et énergétiques volatiles. Il renseigne sur les pressions de coûts en amont.';
+  compare='Compare le réel au consensus en MoM et YoY. Les composantes peuvent alimenter les coûts des entreprises et parfois se transmettre aux prix à la consommation, sans correspondance mécanique.';
+  higher='Core PPI supérieur aux attentes : pressions de coûts plus fortes, risque d’inflation persistante et de taux plus élevés ; biais souvent défavorable à l’or.';
+  lower='Core PPI inférieur aux attentes : pressions de coûts plus faibles ; peut détendre les anticipations de taux et soutenir l’or.';
+  relation='DXY, rendements US, anticipations d’inflation et GOLD (XAUUSD/MGC).';
+ }else if(is(/ppi|producer price index/)){
+  goldType='inflation';
+  what='Le PPI mesure l’évolution des prix reçus par les producteurs pour leurs biens et services. Il donne une indication des pressions de prix en amont de la consommation.';
+  compare='Regarde le chiffre global et le Core PPI, les variations mensuelles et annuelles, ainsi que les révisions. Le PPI ne se répercute pas automatiquement sur le CPI.';
+  higher='PPI plus élevé que prévu : peut signaler des coûts en hausse et renforcer les anticipations de taux ; pression possible sur l’or.';
+  lower='PPI plus faible que prévu : peut signaler des pressions de coûts moins fortes ; soutien potentiel à l’or si les rendements baissent.';
+  relation='DXY, rendements US et GOLD (XAUUSD/MGC), avec un effet souvent moins direct que le CPI ou le PCE.';
+ }else if(is(/non.?farm|payrolls|employment change|employment situation/)){
+  goldType='jobs';
+  what='Le rapport sur l’emploi (NFP) mesure notamment la variation des emplois salariés non agricoles, le taux de chômage et les salaires horaires. Il donne une photographie majeure du marché du travail américain.';
+  compare='Ne regarde pas seulement le NFP : compare les créations d’emplois au consensus, vérifie les révisions des deux mois précédents, le taux de chômage et les salaires horaires. Ces composantes peuvent envoyer des signaux différents.';
+  higher='Créations d’emplois et salaires plus forts que prévu, avec chômage stable ou en baisse : peut soutenir le dollar et les rendements et peser sur l’or.';
+  lower='Emploi plus faible que prévu ou révisions négatives : peut réduire les anticipations de taux, affaiblir le dollar et les rendements et soutenir l’or. Vérifie toutefois le taux de chômage et les salaires.';
+  relation='DXY, rendements US à 2 ans, EUR/USD, USD/JPY, indices US et GOLD (XAUUSD/MGC).';
+ }else if(is(/unemployment rate/)){
+  goldType='unemployment';
+  what='Le taux de chômage représente la part de la population active sans emploi, disponible et en recherche d’emploi. Il complète les créations d’emplois du rapport NFP.';
+  compare='Un taux plus élevé n’est pas automatiquement négatif pour tous les actifs : compare-le au consensus et vérifie le taux de participation ainsi que les créations d’emplois.';
+  higher='Chômage plus élevé que prévu : signe possible de refroidissement du marché du travail ; le dollar et les rendements peuvent baisser, ce qui peut soutenir l’or.';
+  lower='Chômage plus faible que prévu : marché du travail potentiellement plus solide ; dollar et rendements peuvent monter, ce qui peut peser sur l’or.';
+  relation='DXY, rendements US, EUR/USD, USD/JPY et GOLD (XAUUSD/MGC), en complément du NFP.';
+ }else if(is(/initial.*claims|initial jobless claims/)){
+  goldType='claims';
+  what='Les initial jobless claims comptent les nouvelles demandes d’allocation chômage déposées pendant la semaine. C’est un indicateur fréquent et rapide des licenciements.';
+  compare='Le chiffre est hebdomadaire et volatil : compare au consensus, regarde la moyenne sur quatre semaines et distingue les nouvelles demandes des demandes continues.';
+  higher='Plus de demandes initiales que prévu : hausse possible des licenciements, marché du travail qui se fragilise ; dollar et rendements peuvent baisser, favorable à l’or.';
+  lower='Moins de demandes que prévu : marché du travail plus résistant ; dollar et rendements peuvent monter, défavorable à l’or.';
+  relation='DXY, rendements US et GOLD (XAUUSD/MGC). L’effet est généralement moins puissant que le rapport NFP.';
+ }else if(is(/continuing.*claims|continuing jobless claims/)){
+  goldType='claims';
+  what='Les continuing claims comptent les personnes qui continuent de percevoir une allocation chômage après leur demande initiale. La série renseigne sur la difficulté à retrouver un emploi.';
+  compare='Compare au consensus et observe la tendance sur plusieurs semaines. Une hausse peut indiquer que les demandeurs restent plus longtemps au chômage.';
+  higher='Demandes continues supérieures aux attentes : possible difficulté accrue à retrouver un emploi, ce qui peut détendre les anticipations de taux et soutenir l’or.';
+  lower='Demandes continues inférieures aux attentes : réemploi potentiellement plus rapide, pouvant soutenir le dollar et les rendements et peser sur l’or.';
+  relation='DXY, rendements US et GOLD (XAUUSD/MGC), avec une lecture à confirmer par les autres données d’emploi.';
+ }else if(is(/average hourly earnings|hourly earnings|wage/)){
+  goldType='jobs';
+  what='Les salaires horaires moyens mesurent l’évolution de la rémunération horaire des salariés. Ils aident à évaluer le pouvoir d’achat et les pressions salariales susceptibles d’alimenter l’inflation des services.';
+  compare='Regarde surtout la variation mensuelle et annuelle, puis compare au consensus. Un salaire plus élevé soutient les revenus mais peut aussi signaler des pressions de coûts.';
+  higher='Salaires plus élevés que prévu : risque de pressions inflationnistes persistantes, pouvant soutenir le dollar et les rendements et peser sur l’or.';
+  lower='Salaires moins élevés que prévu : pressions salariales potentiellement plus faibles, pouvant détendre les anticipations de taux et soutenir l’or.';
+  relation='DXY, rendements US et GOLD (XAUUSD/MGC). À interpréter avec le NFP et le taux de chômage.';
+ }else if(is(/gdp|gross domestic product/)){
+  goldType='growth';
+  what='Le PIB mesure la valeur de la production de biens et services d’une économie. La publication américaine peut être une estimation avancée, révisée ensuite lors des estimations suivantes.';
+  compare='Vérifie s’il s’agit de l’estimation avancée, préliminaire ou finale. Compare au consensus et regarde la consommation, l’investissement et l’indice des prix associé ; les révisions comptent.';
+  higher='Croissance plus forte que prévu : peut soutenir le dollar et les rendements si elle repousse les baisses de taux ; pression possible sur l’or.';
+  lower='Croissance plus faible que prévu : peut faire baisser les rendements et soutenir l’or, mais une forte inquiétude sur la croissance peut aussi provoquer des mouvements de refuge complexes.';
+  relation='DXY, rendements US, indices actions et GOLD (XAUUSD/MGC).';
+ }else if(is(/ism.*manufacturing|manufacturing pmi/)){
+  goldType='growth';
+  what='L’ISM manufacturier est une enquête auprès des responsables d’achats du secteur industriel américain. L’indice composite résume l’évolution de l’activité ; au-dessus de 50, l’activité progresse, sous 50 elle se contracte.';
+  compare='Compare l’indice global au consensus et regarde les sous-indices nouvelles commandes, production, emploi et prix payés. Le sous-indice des prix peut compter pour les anticipations d’inflation.';
+  higher='ISM et nouvelles commandes plus forts que prévu : activité plus robuste, dollar et rendements potentiellement soutenus ; pression possible sur l’or.';
+  lower='ISM plus faible que prévu : ralentissement industriel possible, rendements potentiellement plus bas ; soutien possible à l’or, sauf si les prix payés surprennent à la hausse.';
+  relation='DXY, rendements US, indices actions et GOLD (XAUUSD/MGC).';
+ }else if(is(/ism.*services|services pmi/)){
+  goldType='growth';
+  what='L’ISM des services interroge les entreprises du vaste secteur des services américain. Il suit notamment l’activité, les nouvelles commandes, l’emploi et les prix payés.';
+  compare='Au-dessus de 50, le secteur signale généralement une expansion ; sous 50, une contraction. Vérifie surtout l’activité, les nouvelles commandes et les prix payés.';
+  higher='Services plus solides que prévu, surtout avec prix payés élevés : peut soutenir dollar et rendements et peser sur l’or.';
+  lower='Services plus faibles que prévu : peut détendre les anticipations de taux et soutenir l’or, à confirmer avec la composante prix.';
+  relation='DXY, rendements US et GOLD (XAUUSD/MGC). Les services représentent une grande part de l’économie américaine.';
+ }else if(is(/pmi|purchasing managers/)){
+  goldType='growth';
+  what='Le PMI est une enquête auprès des directeurs d’achats. Il mesure si l’activité, les commandes, l’emploi et les délais de livraison progressent ou reculent ; 50 sépare généralement expansion et contraction.';
+  compare='Compare l’indice au consensus et à 50. Vérifie s’il s’agit du secteur manufacturier, des services ou du composite, ainsi que les sous-indices de prix et d’emploi.';
+  higher='PMI plus fort que prévu : activité potentiellement plus dynamique, pouvant soutenir la devise et les rendements et peser sur l’or.';
+  lower='PMI plus faible que prévu : activité potentiellement plus faible, pouvant faire reculer les rendements et soutenir l’or.';
+  relation='Devise concernée, obligations locales, indices actions et GOLD si le dollar ou les rendements US sont affectés.';
+ }else if(is(/retail sales/)){
+  goldType='growth';
+  what='Les ventes au détail mesurent les ventes des détaillants et donnent une indication de la consommation des ménages. Le rapport américain est publié en valeur nominale : il ne corrige pas directement l’effet des variations de prix.';
+  compare='Compare la variation mensuelle au consensus et regarde les ventes hors automobiles ainsi que le groupe de contrôle utilisé pour estimer la consommation dans le PIB. Les révisions sont importantes.';
+  higher='Ventes plus fortes que prévu : consommation résistante, croissance et rendements potentiellement plus élevés ; dollar soutenu et pression possible sur l’or.';
+  lower='Ventes plus faibles que prévu : consommation qui ralentit, rendements potentiellement plus bas ; soutien possible à l’or.';
+  relation='DXY, rendements US, indices de consommation et GOLD (XAUUSD/MGC).';
+ }else if(is(/consumer confidence|consumer sentiment|michigan/)){
+  goldType='growth';
+  what='Cette enquête mesure le moral des ménages, leurs attentes économiques et parfois leurs anticipations d’inflation. Elle donne un indice de leur propension à consommer, mais ce n’est pas une mesure directe des dépenses réelles.';
+  compare='Compare l’indice au consensus et distingue la situation actuelle des anticipations. Pour l’enquête du Michigan, surveille aussi les anticipations d’inflation à un et cinq ans.';
+  higher='Confiance et anticipations plus fortes : peut signaler une consommation plus solide et soutenir dollar et rendements ; effet potentiellement négatif pour l’or.';
+  lower='Confiance plus faible : peut annoncer une demande moins dynamique et faire baisser les rendements ; soutien possible à l’or.';
+  relation='DXY, rendements US, indices actions et GOLD (XAUUSD/MGC).';
+ }else if(is(/jolts|job openings/)){
+  goldType='jobs';
+  what='Le rapport JOLTS mesure notamment les postes vacants, les embauches, les départs volontaires et les licenciements aux États-Unis. Il renseigne sur la tension entre offre et demande de travail.';
+  compare='Regarde les postes vacants, les démissions et les licenciements ensemble. Une baisse des offres peut signaler un rééquilibrage du marché du travail, mais les révisions et la tendance comptent.';
+  higher='Postes vacants et démissions plus élevés que prévu : marché du travail plus tendu, salaires et taux potentiellement sous pression ; biais possible contre l’or.';
+  lower='Postes vacants en baisse : marché du travail qui se détend, pouvant réduire les anticipations de taux et soutenir l’or.';
+  relation='DXY, rendements US et GOLD (XAUUSD/MGC), en complément des NFP et des inscriptions au chômage.';
+ }else if(is(/durable goods/)){
+  goldType='growth';
+  what='Les commandes de biens durables suivent les nouvelles commandes de produits conçus pour durer au moins trois ans, comme les machines, véhicules et équipements. Elles donnent un signal sur l’investissement et la demande industrielle.';
+  compare='Regarde le chiffre global et les commandes hors transport, car les avions et véhicules peuvent rendre la série très volatile. Compare aussi les révisions.';
+  higher='Commandes sous-jacentes plus fortes : activité et investissement potentiellement solides, pouvant soutenir dollar et rendements et peser sur l’or.';
+  lower='Commandes sous-jacentes plus faibles : ralentissement possible de l’investissement, pouvant détendre les rendements et soutenir l’or.';
+  relation='DXY, rendements US, actions industrielles et GOLD (XAUUSD/MGC).';
+ }else if(is(/housing starts|building permits/)){
+  goldType='growth';
+  what='Les mises en chantier comptent les nouveaux logements dont la construction a commencé ; les permis de construire mesurent les autorisations délivrées. Ces données évaluent l’activité immobilière et sa sensibilité aux taux.';
+  compare='Distingue les mises en chantier des permis, puis regarde les maisons individuelles et collectives ainsi que les révisions. Les permis donnent souvent un signal en amont.';
+  higher='Activité immobilière plus forte : croissance potentiellement plus solide et rendements susceptibles de monter ; pression possible sur l’or.';
+  lower='Activité immobilière plus faible : effet possible de taux élevés sur le secteur, pouvant faire baisser les rendements et soutenir l’or.';
+  relation='DXY, rendements US, constructeurs immobiliers et GOLD (XAUUSD/MGC).';
+ }else if(is(/trade balance|current account/)){
+  goldType='other';
+  what='La balance commerciale compare les exportations et les importations de biens (et selon la série, de services). Le solde peut influencer la demande de devises et renseigne sur les échanges extérieurs.';
+  compare='Vérifie si le déficit se creuse ou se réduit par rapport au consensus et à la période précédente. Regarde séparément exportations et importations : le solde seul ne dit pas si la demande intérieure est forte ou faible.';
+  relation='La devise du pays, les secteurs exportateurs et les actifs liés au commerce international. L’effet sur l’or est généralement indirect.';
+ }else if(is(/speech|speaks|testimony|press conference/)){
+  goldType='fed_speech';
+  what='Il s’agit d’une intervention ou d’une audition d’un responsable public ou d’une banque centrale. Le contenu exact dépend de l’intervenant : discours préparé, réponses aux questions ou témoignage devant des élus.';
+  compare='Il n’y a généralement pas de chiffre réel à comparer. Identifie l’intervenant, son rôle et le sujet du discours ; repère les indications nouvelles sur les taux, l’inflation, la croissance ou les risques.';
+  higher='Un ton plus restrictif que prévu peut soutenir la devise et les rendements, ce qui peut peser sur l’or.';
+  lower='Un ton plus accommodant que prévu peut affaiblir la devise et les rendements, ce qui peut soutenir l’or.';
+  relation='Devise concernée, obligations souveraines et actifs directement liés aux propos. L’or réagit surtout si le discours modifie les anticipations de taux US.';
+ }
  const actual=e.actual,forecast=e.forecast,previous=e.previous;
- let compare='Quand le chiffre réel sera publié, compare-le d’abord à la prévision : c’est souvent l’écart entre les deux qui provoque la réaction immédiate. Mais le marché peut déjà avoir anticipé le résultat.';
- if(actual&&forecast){compare='Le réel est '+(Number(actual.replace(/[^0-9.,-]/g,'').replace(',','.'))>Number(forecast.replace(/[^0-9.,-]/g,'').replace(',','.'))?'au-dessus':'en dessous')+' de la prévision sur une comparaison numérique simple. Attention : selon l’indicateur, un chiffre plus haut n’est pas toujours positif pour la devise ou les marchés.'}
- const normalized=key.replace(/[’‘]/g,"'").replace(/[^a-z0-9]+/g,' ').trim();
- const goldType=
-  /cpi|consumer price|inflation|pce|producer price|ppi/.test(normalized)?'inflation':
-  /initial.*claims|jobless claims|continuing claims/.test(normalized)?'claims':
-  /unemployment rate/.test(normalized)?'unemployment':
-  /nonfarm|payroll|employment change|hourly earnings|wage/.test(normalized)?'jobs':
-  /interest rate|rate decision|monetary policy|fomc|federal funds/.test(normalized)?'fed':
-  /gdp|gross domestic|pmi|ism|retail sales|consumer confidence|sentiment|housing|industrial production/.test(normalized)?'growth':'other';
- const number=value=>{if(value===null||value===undefined||String(value).trim()==='')return null;const m=String(value).replace(/,/g,'').match(/[-+]?\\d+(?:\\.\\d+)?/);return m?Number(m[0]):null};
+ let goldSummary='En attente du réel ou de la prévision : aucun biais directionnel fiable ne peut encore être déduit.';
+ const number=value=>{if(value===null||value===undefined||String(value).trim()==='')return null;const m=String(value).replace(/,/g,'').match(/[-+]?\d+(?:\.\d+)?/);return m?Number(m[0]):null};
  const actualN=number(actual),forecastN=number(forecast);
- let goldHigher='Le chiffre supérieur aux attentes peut soutenir le dollar et les rendements, ce qui tend à peser sur l’or.';
- let goldLower='Le chiffre inférieur aux attentes peut affaiblir le dollar et les rendements, ce qui peut soutenir l’or.';
- if(goldType==='inflation'){
-  goldHigher='Inflation supérieure aux attentes : anticipations de taux plus élevés possibles, dollar et rendements susceptibles de monter ; biais initial souvent défavorable à l’or.';
-  goldLower='Inflation inférieure aux attentes : pression potentielle sur les anticipations de taux, le dollar et les rendements ; biais initial souvent favorable à l’or.';
- }else if(goldType==='claims'){
-  goldHigher='Davantage d’inscriptions au chômage que prévu : marché du travail plus faible, pouvant peser sur le dollar et les rendements ; biais souvent favorable à l’or.';
-  goldLower='Moins d’inscriptions au chômage que prévu : marché du travail plus solide, pouvant soutenir le dollar et les rendements ; biais souvent défavorable à l’or.';
- }else if(goldType==='unemployment'){
-  goldHigher='Taux de chômage supérieur aux attentes : signe possible de ralentissement de l’emploi ; biais souvent favorable à l’or via un dollar et des rendements potentiellement plus faibles.';
-  goldLower='Taux de chômage inférieur aux attentes : signe possible de solidité de l’emploi ; biais souvent défavorable à l’or via un dollar et des rendements potentiellement plus élevés.';
- }else if(goldType==='jobs'){
-  goldHigher='Emploi ou salaires plus forts que prévu : peut renforcer les anticipations de taux, le dollar et les rendements ; biais souvent défavorable à l’or.';
-  goldLower='Emploi ou salaires plus faibles que prévu : peut réduire les anticipations de taux, affaiblir le dollar et les rendements ; biais souvent favorable à l’or.';
- }else if(goldType==='fed'){
-  goldHigher='Une décision ou un discours plus restrictif (hawkish) que prévu tend à soutenir le dollar et les rendements ; biais souvent défavorable à l’or.';
-  goldLower='Une décision ou un discours plus accommodant (dovish) que prévu tend à peser sur le dollar et les rendements ; biais souvent favorable à l’or.';
- }else if(goldType==='growth'){
-  goldHigher='Activité plus forte que prévu : peut soutenir le dollar et les rendements ; biais souvent défavorable à l’or.';
-  goldLower='Activité plus faible que prévu : peut peser sur le dollar et les rendements ; biais souvent favorable à l’or.';
+ if((goldType==='fed_projection'||goldType==='fed_rate')&&actualN!==null&&forecastN!==null){
+  goldSummary=actualN>forecastN?'Valeur supérieure à la prévision : lecture potentiellement plus hawkish, à confirmer par le communiqué et les projections complètes.':actualN<forecastN?'Valeur inférieure à la prévision : lecture potentiellement plus dovish, à confirmer par le communiqué et les projections complètes.':'Valeur conforme à la prévision : la réaction dépendra surtout des détails et du ton.';
+ }else if(actualN!==null&&forecastN!==null&&goldType!=='other'){
+  goldSummary=actualN===forecastN?'Réel conforme à la prévision : pas de surprise chiffrée nette. La réaction dépendra des détails, révisions et du positionnement.':(actualN>forecastN?higher:lower);
+ }else if(goldType==='fed_speech'){
+  goldSummary='Pas de chiffre directionnel : il faut analyser les propos exacts et les nouvelles indications de politique monétaire.';
  }
- let goldSummary='En attente du réel et/ou de la prévision : pas encore de biais directionnel exploitable.';
- if(goldType==='fed')goldSummary='Pour la Fed, le chiffre seul ne suffit pas : le ton, les projections et les indications sur les prochaines décisions comptent davantage.';
- else if(actualN!==null&&forecastN!==null&&goldType!=='other'){
-  const higher=actualN>forecastN,lower=actualN<forecastN;
-  goldSummary=actualN===forecastN?'Réel conforme à la prévision : pas de surprise chiffrée nette. '+(goldType==='inflation'?'Réaction de l’or probablement plus dépendante du détail et du positionnement.':'Le marché peut réagir davantage aux détails et au contexte.'):(higher?goldHigher:goldLower);
- }
- const gold={higher:goldHigher,lower:goldLower,summary:goldSummary,known:actualN!==null&&forecastN!==null&&goldType!=='other'};
- return {what,relation:map[e.currency]||'La devise concernée et les actifs de son pays peuvent réagir. L’impact dépend du résultat, des attentes déjà intégrées dans les prix et du contexte du marché.',compare,gold};
+ return {what,compare,relation:map[e.currency]||relation,gold:{summary:goldSummary,higher,lower,known:actualN!==null&&forecastN!==null&&goldType!=='other'}};
 }
 function openEconomicExplanation(index){const e=economicEvents[Number(index)];if(!e)return;const x=economicLearningContent(e),title=frenchEconomicTitle(e.title),value=(v)=>v?esc(v):'—',status=e.actual?'Publié':'Pas encore publié';showModal('Comprendre cette annonce',`<div class="econ-learn"><div class="econ-learn-top"><span class="econ-pill">${esc(e.currency||'Devise inconnue')}</span><span class="econ-impact ${esc(e.impact)}">${econImpactLabel(e.impact)}</span><span class="econ-learn-date">${esc(parisDayLabel(e.time))} · ${parisTime(e.time)} · ${status}</span></div><h3>${esc(title)}</h3><section><h4>En clair, c’est quoi ?</h4><p>${esc(x.what)}</p></section><section><h4>Comment lire les chiffres ?</h4><div class="econ-learn-values">${e.forecast?'<div class="econ-value forecast"><small>Prévision</small><b>'+value(e.forecast)+'</b></div>':''}${e.previous?'<div class="econ-value previous"><small>Précédent</small><b>'+value(e.previous)+'</b></div>':''}<div class="econ-value actual"><small>Réel</small><b>${value(e.actual||'En attente')}</b></div></div><p>${esc(x.compare)}</p></section><section><h4>Quels marchés peuvent réagir ?</h4><p>${esc(x.relation)}</p></section><section><h4>Réaction potentielle du GOLD (XAUUSD / MGC)</h4><p>${esc(x.gold.summary)}</p><p><strong>Si le réel sort au-dessus des attentes :</strong> ${esc(x.gold.higher)}</p><p><strong>Si le réel sort en dessous des attentes :</strong> ${esc(x.gold.lower)}</p><p class="econ-learn-note">Lecture macro indicative, pas un signal d’achat/vente. La réaction dépend aussi des rendements réels, du dollar, du positionnement et du contexte de marché.</p></section></div>`,'econ-detail');$('modalBg').querySelector('.form-actions').style.display='none'}
 document.addEventListener('click',ev=>{const trigger=ev.target.closest('[data-econ-detail]');if(trigger){ev.preventDefault();openEconomicExplanation(trigger.dataset.econDetail)}});
