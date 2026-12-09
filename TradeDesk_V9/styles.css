@@ -1915,3 +1915,12 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 .settings-accordion-content{padding:0 14px 15px;border-top:1px solid #263941}
 .settings-accordion-content>.muted{font-size:11px;line-height:1.5;margin:12px 0}
 .settings-accordion-content .settings-add-row{margin-top:12px}
+
+/* Accordéons de bibliothèque : titres alignés, compteur espacé, sans marqueur natif */
+.settings-accordion>summary{display:flex!important;gap:10px!important;align-items:center!important}
+.settings-accordion>summary::marker,.settings-accordion>summary::-webkit-details-marker{display:none!important;content:""!important}
+.settings-accordion>summary span{flex:1;min-width:0}
+.settings-accordion>summary small{margin-left:0!important;padding-left:10px;border-left:1px solid #354952}
+.settings-accordion-content textarea{width:100%;min-height:110px;box-sizing:border-box}
+.settings-accordion-content .form-actions{display:flex;justify-content:flex-end;margin-top:12px}
+.settings-accordion-content .form-actions .btn{min-width:132px}
