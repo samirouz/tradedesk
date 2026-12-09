@@ -2445,3 +2445,8 @@ button,.btn{touch-action:manipulation}
 .trade-head .muted{margin:5px 0 0}
 .calendar-month-controls{justify-content:space-between;margin-bottom:13px}
 .default-risk-actions{justify-content:flex-end;margin-top:14px}
+
+/* Favoris Hyperliquid dans Paramètres > Instruments */
+.settings-crypto-block{margin:22px 0 6px;padding:16px;border:1px solid var(--border,#dfe6e1);border-radius:16px;background:var(--panel,#fff)}
+.settings-crypto-heading{display:grid;gap:5px;margin-bottom:12px}.settings-crypto-heading strong{font-size:14px}.settings-crypto-heading small,.crypto-favorites-head small,.crypto-favorite-row small{color:var(--muted,#7b8983);font-size:11px;line-height:1.45}
+.crypto-favorites-list{display:grid;gap:0}.crypto-favorites-head{display:grid;gap:3px;padding:9px 0 12px}.crypto-favorite-row{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 2px;border-top:1px solid var(--border,#e5ebe7);cursor:pointer}.crypto-favorite-row input{width:19px;height:19px;accent-color:#28785c;flex:none}.crypto-favorite-row>span:nth-of-type(1){display:grid;gap:3px;flex:1}.crypto-favorite-row>span strong{font-size:13px}.crypto-favorite-check{color:#2b8a68;font-size:17px;opacity:.35}.crypto-favorite-row:has(input:checked) .crypto-favorite-check{opacity:1}
