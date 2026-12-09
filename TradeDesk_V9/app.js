@@ -165,9 +165,15 @@ function mergeCloudAndLocal(localData,cloudData){
  merged.realRefs=merged.realRefs.filter(x=>!deletedTrades.has(x.sourceId));
  merged.opportunities=merged.opportunities.filter(x=>!deletedOpps.has(x.id));
  merged.days=Object.assign({},local.days||{},base.days||{});
- merged.settings=Object.assign({},local.settings||{},base.settings||{});
- ['instruments','strategies','timeframes','confluences','errors'].forEach(k=>{if(Array.isArray(local.settings?.[k])||Array.isArray(base.settings?.[k]))merged.settings[k]=mergeArray(local.settings?.[k],base.settings?.[k])});
- merged.settings.instrumentSpecs=Object.assign({},local.settings?.instrumentSpecs||{},base.settings?.instrumentSpecs||{});
+ // Les listes de paramètres du cloud sont autoritaires : conserver exactement
+ // leur contenu et leur ordre, sans réinjecter les valeurs par défaut supprimées.
+ const cloudSettings=cloudData?.settings||{};
+ merged.settings=Object.assign({},defaults.settings||{},cloudSettings);
+ ['instruments','strategies','timeframes','confluences','errors'].forEach(k=>{
+  if(Array.isArray(cloudSettings[k]))merged.settings[k]=[...cloudSettings[k]];
+  else if(Array.isArray(local.settings?.[k]))merged.settings[k]=[...local.settings[k]];
+ });
+ merged.settings.instrumentSpecs=Object.assign({},defaults.settings?.instrumentSpecs||{},cloudSettings.instrumentSpecs||local.settings?.instrumentSpecs||{});
  return merged;
 }
 async function loadCloudData(){
