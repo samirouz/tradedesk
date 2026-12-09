@@ -1915,7 +1915,7 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
  <div class="nav-label">CONFIGURATION</div>
  <nav class="nav"><button type="button" data-page="settings"><span class="ico">◇</span>Paramètres</button></nav>
  <div class="nav-label">OUTILS</div><nav class="nav"><button type="button" data-page="calculator"><span class="ico">＋</span>Calculateur</button><button type="button" data-page="analytics"><span class="ico">◫</span>Analytics</button><button type="button" data-page="econ"><span class="ico">◷</span>Calendrier économique</button></nav>
- <div class="side-bottom"><div class="cloud-status" id="cloudStatus">Cloud : vérification de la connexion…</div><button class="text-link" id="cloudLoginBtn" type="button" style="display:block;margin:10px 0">Se connecter au cloud ↗</button><button id="signOutBtn" type="button">Se déconnecter</button><br>TradeDesk · espace personnel<br><button type="button" class="text-link" id="exportSide">Exporter une sauvegarde →</button></div><br>TradeDesk · espace personnel<br><button type="button" class="text-link" id="exportSide">Exporter une sauvegarde →</button></div>
+ <div class="side-bottom"><div class="cloud-status" id="cloudStatus">Cloud : vérification de la connexion…</div><button class="text-link" id="cloudLoginBtn" type="button" style="display:block;margin:10px 0">Se connecter au cloud ↗</button><button id="signOutBtn" type="button">Se déconnecter</button><br>TradeDesk · espace personnel<br><button type="button" class="text-link" id="exportSide">Exporter une sauvegarde →</button></div>
 </aside>
 <main class="main">
 <header class="masthead" id="masthead">
@@ -2129,6 +2129,9 @@ async function openCloudLogin(){
 }
 function setCloudStatus(message,online=false){
  const el=$('cloudStatus');if(el){el.textContent=message;el.classList.toggle('online',online)}
+ const login=$('cloudLoginBtn'),logout=$('signOutBtn');
+ if(login)login.style.display=currentUser?'none':'block';
+ if(logout)logout.style.display=currentUser?'block':'none';
  const retry=$('cloudRetry');if(retry)retry.hidden=online;
 }
 function ensureCloudRetry(){
