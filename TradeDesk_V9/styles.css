@@ -2535,4 +2535,4 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 /* Interaction and stacking safeguards — avoid dock/menu hitbox overlap */
 button,.btn{touch-action:manipulation}
 .menu-sheet{z-index:110!important}
-#page-econ .econ-dropdown-options{z-index:130!important}
+#page-econ .econ-dropdown-options{z-index:999!important}
