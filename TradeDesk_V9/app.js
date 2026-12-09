@@ -4,6 +4,8 @@ const $=id=>document.getElementById(id), today=()=>new Date().toLocaleDateString
 // Écran de chargement supprimé : l'application s'affiche directement.
 function showBootOff(){}
 const KEY='tradedesk_v6_data';
+const CLOUD_CLEAR_PENDING_KEY=KEY+'_cloud_clear_pending';
+let cloudClearAuthorized=localStorage.getItem(CLOUD_CLEAR_PENDING_KEY)==='1';
 const defaults={trades:[],opportunities:[],strategies:[],campaigns:[],realRefs:[],days:{},risks:[],settings:{instruments:['MGC1!','MES1!','MNQ1!','CL1!','XAUUSD','BTCUSD'],instrumentSpecs:{'MGC1!':{name:'Micro Gold Futures',market:'CME',tickSize:0.1,tickValue:1,pointValue:10,currency:'USD',verified:true},'MES1!':{name:'Micro E-mini S&P 500',market:'CME',tickSize:0.25,tickValue:1.25,pointValue:5,currency:'USD',verified:true},'MNQ1!':{name:'Micro E-mini Nasdaq-100',market:'CME',tickSize:0.25,tickValue:0.5,pointValue:2,currency:'USD',verified:true},'CL1!':{name:'WTI Crude Oil Futures',market:'CME',tickSize:0.01,tickValue:10,pointValue:1000,currency:'USD',verified:true}},strategies:['London Structure V1','NY Reversal V1','Breakout / Retest','Pullback'],timeframes:['M5','M15','M30','H1','H4','D1'],confluences:['CHoCH','BOS','iBOS','Liquidity Sweep','FVG','Order Block','VWAP','Volume Profile','POC','Premium / Discount','High / Low de session'],errors:['Entrée anticipée','Sortie prématurée','Stop Loss déplacé','FOMO','Revenge trading','Mauvaise lecture du contexte','Non-respect du risque','Surtrading','Trade hors setup']}};
 let selectedBacktestMonth='all';
 let localDataCorrupt=false;
@@ -122,9 +124,10 @@ function save(){
 async function writeCloudSnapshot(){
  if(!currentUser||!supabaseClient)throw new Error('Session cloud absente');
  if(localDataCorrupt)throw new Error('Sauvegarde locale illisible : écriture cloud bloquée pour protéger les données.');
- if(!validateTradeDeskData(state)||!hasDataObject(state))throw new Error('État vide ou invalide : aucune écriture cloud effectuée pour protéger la sauvegarde existante.');
+ if(!validateTradeDeskData(state)||(!hasDataObject(state)&&!cloudClearAuthorized))throw new Error('État vide ou invalide : aucune écriture cloud effectuée sans demande explicite de réinitialisation.');
  const {error}=await supabaseClient.from('tradedesk_data').upsert({user_id:currentUser.id,data:state,updated_at:new Date().toISOString()},{onConflict:'user_id'});
  if(error)throw new Error('Écriture cloud : '+(error.message||error.code||'erreur inconnue'));
+ if(cloudClearAuthorized){cloudClearAuthorized=false;localStorage.removeItem(CLOUD_CLEAR_PENDING_KEY);}
 }
 async function syncToCloud(){
  if(!currentUser||!supabaseClient||!cloudWriteAllowed||cloudBusy||!cloudDirty)return;
@@ -944,6 +947,24 @@ function renderTradeLog(){
  $('tradeLogMonthSelect').onchange=e=>{selectedTradeLogMonth=e.target.value;renderTradeLog()};$('tradeLogBody').querySelectorAll('[data-log-trade]').forEach(row=>row.onclick=()=>openTradeDetail(row.dataset.logTrade));$('tradeLogBody').querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>e.stopPropagation()));
 }
 $('openTradeLog').onclick=()=>nav('trade-log');$('backToTrading').onclick=()=>nav('trading');
+async function resetTradingData(){
+ if(!currentUser||!supabaseClient||!cloudWriteAllowed){toast('Connecte-toi au cloud et attends la synchronisation avant de réinitialiser.');return}
+ if(!confirm('Réinitialiser les données de trading fictives sur cet appareil ET dans le cloud ? Les trades, backtests, campagnes, références et reviews seront supprimés. Tes paramètres, instruments et bibliothèques seront conservés. Cette action est irréversible.'))return;
+ const b=$('resetTradingData');if(b){b.disabled=true;b.textContent='Réinitialisation…'}
+ try{
+  state.trades=[];state.opportunities=[];state.campaigns=[];state.realRefs=[];state.days={};state.risks=[];
+  localDataCorrupt=false;cloudClearAuthorized=true;localStorage.setItem(CLOUD_CLEAR_PENDING_KEY,'1');
+  if(!save())throw new Error('Enregistrement local impossible.');
+  cloudDirty=true;await withTimeout(syncToCloud(),20000,'Envoi de la réinitialisation trop long');
+  if(cloudDirty)throw new Error('Le cloud n’a pas confirmé la suppression. Les données locales restent vides et la demande sera conservée pour réessayer.');
+  renderAll();renderSettings();
+  const status=$('resetTradingDataStatus');if(status)status.textContent='Données de trading réinitialisées sur cet appareil et dans le cloud.';
+  toast('Réinitialisation cloud confirmée');
+ }catch(e){
+  const status=$('resetTradingDataStatus');if(status)status.textContent='Échec : '+(e?.message||'erreur inconnue');
+  setCloudStatus('Cloud : suppression non confirmée',false);toast('Suppression cloud non confirmée. Ne recharge pas la page avant de vérifier.');
+ }finally{if(b){b.disabled=false;b.textContent='Réinitialiser les données de trading'}}
+}
 function openTradeExport(){
  const months=[...new Set(state.trades.map(t=>(t.date||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort().reverse();
  const years=[...new Set(months.map(x=>x.slice(0,4)))].sort().reverse();
@@ -1154,6 +1175,7 @@ function renderAccountSettings(){const email=$('accountEmail');if(email)email.te
 $('addInstrument').onclick=()=>addSetting('instruments','addInstrumentInput');$('addStrategy').onclick=()=>addSetting('strategies','addStrategyInput');$('addTimeframe').onclick=()=>addSetting('timeframes','addTimeframeInput');$('addConfluence').onclick=()=>addSetting('confluences','addConfluenceInput');function addSetting(k,id){let v=$(id).value.trim();if(k==='instruments')v=v.toUpperCase();if(v&&!state.settings[k].some(x=>String(x).toLowerCase()===v.toLowerCase())){state.settings[k].push(v);$(id).value='';save();renderSettings();toast('Ajouté à la bibliothèque')}}$('saveSettings').onclick=()=>{state.settings.errors=$('errorLibrary').value.split(',').map(x=>x.trim()).filter(Boolean);save();toast('Paramètres enregistrés')};
 function exportCSV(rows,name){if(!rows.length){toast('Aucune donnée à exporter');return}let keys=[...new Set(rows.flatMap(x=>Object.keys(x)))],csv=[keys.join(';'),...rows.map(r=>keys.map(k=>JSON.stringify(typeof r[k]==='object'?JSON.stringify(r[k]):r[k]??'')).join(';'))].join('\n');download(csv,name,'text/csv;charset=utf-8')}
 function download(content,name,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}function exportJSON(){download(JSON.stringify({app:'TradeDesk',version:7,exportedAt:new Date().toISOString(),data:state},null,2),'tradedesk-sauvegarde.json','application/json');toast('Sauvegarde exportée')}$('exportAll').onclick=exportJSON;$('exportSide').onclick=exportJSON;
+$('resetTradingData').addEventListener('click',resetTradingData);
 $('backupCloud').onclick=async()=>{const b=$('backupCloud'),status=$('backupCloudStatus');if(!currentUser||!supabaseClient||!cloudWriteAllowed){status.textContent='Connecte-toi et attends la récupération des données cloud avant la sauvegarde.';toast('Connexion cloud requise');return}if(localDataCorrupt||!validateTradeDeskData(state)||!hasDataObject(state)){status.textContent='Sauvegarde bloquée : données locales vides ou invalides. Aucune donnée cloud ne sera remplacée.';toast('Sauvegarde bloquée pour protéger tes données');return}b.disabled=true;b.textContent='Sauvegarde…';status.textContent='Vérification et envoi des données…';try{await flushCloudSync();await writeCloudSnapshot();cloudDirty=false;clearTimeout(cloudSaveTimer);status.textContent='Dernière sauvegarde confirmée : '+new Date().toLocaleString('fr-FR');setCloudStatus('Cloud : sauvegarde confirmée',true);toast('Sauvegarde cloud confirmée')}catch(e){status.textContent='Échec : '+(e?.message||'sauvegarde impossible');setCloudStatus('Cloud : sauvegarde non confirmée');toast('Sauvegarde cloud échouée')}finally{b.disabled=false;b.textContent='☁ Sauvegarder sur le cloud'}};
 
 function openTradeExport(){
