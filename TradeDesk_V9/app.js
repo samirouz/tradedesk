@@ -1403,7 +1403,7 @@ function saveTrade(form){
     if(closedQty>0)o.events.push({type:'exit',price:exitPrice,qty:closedQty,reason:closeReason,at:new Date().toISOString(),label:closeReason});
    }
   }
-  const entryEventIndex=o.events.findIndex(ev=>ev.type==='entry');if(entryEventIndex>=0)o.events[entryEventIndex]={...o.events[entryEventIndex],riskUsd};
+  const entryEventIndex=o.events.findIndex(ev=>ev.type==='entry');if(entryEventIndex>=0)o.events[entryEventIndex]={...o.events[entryEventIndex],riskUsd:declaredRiskUsd,plannedRiskUsd:declaredRiskUsd,stop,actualExposureUsd};
   tradeLedger(o);o.audit.push({field:'Informations générales modifiées',at:new Date().toISOString()});
  }else{
   o.events=[{type:'entry',price:entry,qty,stop,target,riskUsd:declaredRiskUsd,plannedRiskUsd:declaredRiskUsd,actualExposureUsd,at:new Date().toISOString(),label:'Entrée initiale'},{type:'exit',price:exitPrice,qty,reason:'manual',at:new Date().toISOString(),label:'Clôture au prix réel'}];o.images=[];tradeLedger(o);
