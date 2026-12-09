@@ -533,8 +533,10 @@ function frenchEconomicTitle(title){
   'federal funds rate':'Taux directeur de la Réserve fédérale (Fed)',
   'fed interest rate decision':'Décision de la Fed sur les taux directeurs',
   'fomc meeting minutes':'Compte rendu de la réunion du FOMC',
-  'fed chair powell speaks':'Discours de Jerome Powell, président de la Fed',
-  "fed's powell speech":"Discours de Jerome Powell, président de la Fed",
+  'fed chair warsh speaks':'Discours de Kevin Warsh, président de la Fed',
+  "fed's warsh speech":"Discours de Kevin Warsh, président de la Fed",
+  'fed chair powell speaks':'Discours de Jerome Powell, gouverneur de la Fed',
+  "fed's powell speech":"Discours de Jerome Powell, gouverneur de la Fed",
   "fed's hammack speech":"Discours de Beth Hammack, membre de la Fed",
   "fed's barkin speech":"Discours de Thomas Barkin, membre de la Fed",
   'hammack speech':'Discours de Beth Hammack, membre de la Fed',
@@ -556,7 +558,8 @@ function frenchEconomicTitle(title){
  };
  if(exact[key])return exact[key];
  if(/lagarde.*speech|speech.*lagarde/.test(key))return 'Discours de Christine Lagarde, présidente de la BCE';
- if(/powell.*speech|speech.*powell/.test(key))return 'Discours de Jerome Powell, président de la Fed';
+ if(/warsh.*speech|speech.*warsh/.test(key))return 'Discours de Kevin Warsh, président de la Fed';
+ if(/powell.*speech|speech.*powell/.test(key))return 'Discours de Jerome Powell, gouverneur de la Fed';
  if(/fomc.*(rate|decision)|(rate|decision).*fomc/.test(key))return 'Décision de la Fed sur les taux directeurs';
  if(/jobless claims/.test(key))return /continuing/.test(key)?'Inscriptions hebdomadaires au chômage (continuing claims)':'Nouvelles inscriptions hebdomadaires au chômage';
  if(/consumer price index/.test(key))return /core/.test(key)?'Inflation sous-jacente (Core CPI)':'Indice des prix à la consommation (CPI)';
@@ -575,7 +578,8 @@ function frenchEconomicTitle(title){
  if(/bostic/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours de Raphael Bostic, membre de la Fed';
  if(/daly/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours de Mary Daly, membre de la Fed';
  if(/kashkari/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours de Neel Kashkari, membre de la Fed';
- if(/powell/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours de Jerome Powell, président de la Fed';
+ if(/warsh/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours de Kevin Warsh, président de la Fed';
+ if(/powell/.test(key)&&/(speech|speaks|talks)/.test(key))return 'Discours de Jerome Powell, gouverneur de la Fed';
  if(/fed.?s? .*speech|speech.*fed|federal reserve.*speech/.test(key))return 'Intervention d’un membre de la Réserve fédérale';
  if(/employment cost index/.test(key))return 'Indice du coût de l’emploi';
  if(/private payrolls/.test(key))return 'Créations d’emplois dans le secteur privé';
