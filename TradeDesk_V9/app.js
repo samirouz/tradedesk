@@ -1291,7 +1291,7 @@ function tradeLedger(t){
  let remaining=0,avg=0,realized=0,stop=0,target=0,initialQty=0,initialEntry=0,initialRisk=0;
  for(const ev of t.events){
   const q=Number(ev.qty||0),p=Number(ev.price||0);
-  if(ev.type==='entry'){remaining=q;avg=p;initialQty=q;initialEntry=p;stop=Number(ev.stop||0);target=Number(ev.target||0);initialRisk=stop&&pv?Math.abs(initialEntry-stop)*pv*initialQty:(Number(ev.riskUsd||t.riskUsd||0)||0)}
+  if(ev.type==='entry'){remaining=q;avg=p;initialQty=q;initialEntry=p;stop=Number(ev.stop||0);target=Number(ev.target||0);initialRisk=Number(ev.riskUsd||t.initialRiskUsd||t.riskUsd||0)|| (stop&&pv?Math.abs(initialEntry-stop)*pv*initialQty:0)}
   else if(ev.type==='add'&&q>0&&p>0){avg=((avg*remaining)+(p*q))/(remaining+q);remaining+=q}
   else if((ev.type==='partial'||ev.type==='exit')&&q>0&&p>0&&remaining>0){const closed=Math.min(q,remaining);realized+=(p-avg)*dir*closed*pv;remaining-=closed;if(remaining===0)avg=0}
   else if(ev.type==='be'){stop=avg||initialEntry}
@@ -1316,18 +1316,17 @@ function openTradeForm(t=null,source='real'){
  ${select('instrument','Instrument',[...state.settings.instruments,...(isCryptoPerp(t?.instrument)&&!state.settings.instruments.includes(t.instrument)?[t.instrument]:[])],t?.instrument||state.settings.instruments[0])}
  ${select('session','Session',['Asian','London','New York','Autre'],t?.session||'London')}
  ${select('direction','Position',['Long','Short'],t?.direction||'Long')}
- <input type="hidden" name="riskId" value="${esc(t?.riskId||'')}">
  ${select('bias','Biais du marché',['Haussier','Baissier','Neutre'],t?.bias||'Neutre')}
  ${select('market','État du marché',['Tendance','Range','Consolidation','Expansion','Retournement','Indécis'],t?.market||'Indécis')}
  ${select('timeframe','Timeframe',state.settings.timeframes,t?.timeframe||'M15')}
- <div class="execution-panel full"><div class="execution-section-heading">EXÉCUTION</div><div class="execution-toggle-card full" id="tradeCustomRiskToggle"><label class="checkline"><input type="checkbox" name="customRisk" value="1" ${t?.customRisk?'checked':''}><span>Risque exceptionnel pour ce trade</span></label></div><div class="execution-field-card full ${t?.customRisk?'':'hidden'}" id="tradeCustomRiskField">${input('customRiskUsd','Risque souhaité ($)',t?.customRiskUsd??'','number',{step:'any',placeholder:'Ex. 150'})}<small class="muted">Quantité calculée automatiquement selon la distance du Stop Loss. Ton profil ne change pas.</small></div>
- <div class="execution-grid">
+ <div class="execution-panel full"><div class="execution-section-heading">EXÉCUTION</div><div class="execution-grid">
  <div class="execution-field-card">${input('entry','Entrée',t?.initialEntry??t?.entry??'','number',{step:'any',required:true})}</div>
  <div class="execution-field-card" id="tradeStopField">${input('stop','Stop Loss',t?.stop??t?.currentStop??'','number',{step:'any',required:true})}</div>
  
   <div class="execution-field-card">${input('target','Take Profit',t?.target??t?.currentTarget??'','number',{step:'any'})}</div>
- <div class="execution-field-card">${input('qty',isCryptoPerp(t?.instrument)?'Quantité ('+cryptoCoin(t.instrument)+')':'Contrats',t?.initialQty??t?.qty??'1','number',{step:isCryptoPerp(t?.instrument)?'any':'1',required:true})}</div></div>
- <div class="execution-preview"><label>R/R potentiel</label><div class="auto-r-preview" id="tradeRRPreview">—</div></div><div class="risk-limit-feedback full" id="tradeRiskFeedback" hidden></div></div>
+ <div class="execution-field-card">${input('qty',isCryptoPerp(t?.instrument)?'Quantité ('+cryptoCoin(t.instrument)+')':'Contrats',t?.initialQty??t?.qty??'1','number',{step:isCryptoPerp(t?.instrument)?'any':'1',required:true})}</div>
+ <div class="execution-field-card">${input('riskUsd','Risque réellement engagé ($)',t?.initialRiskUsd??t?.riskUsd??'','number',{step:'any',placeholder:'Ex. 200',required:true})}</div></div>
+ <div class="execution-preview"><label>R/R potentiel</label><div class="auto-r-preview" id="tradeRRPreview">—</div></div></div>
  <div class="execution-field-card full">${select('closeOutcome','Sortie',['TP atteint','SL touché','Sortie manuelle'],t?.closeReason==='SL touché'||t?.btOutcome==='SL touché'?'SL touché':t?.closeReason==='Sortie manuelle'||t?.btOutcome==='Sortie manuelle'?'Sortie manuelle':'TP atteint')}<div id="manualExitField" class="${t?.closeReason==='Sortie manuelle'||t?.btOutcome==='Sortie manuelle'?'':'hidden'}">${input('exitPrice','Prix de sortie manuel',t?.finalExitPrice??t?.btExitPrice??'','number',{step:'any'})}</div><small class="muted">Même sélection de sortie pour Trading et Backtest. En manuel, indique le prix exact.</small></div>
  <div class="execution-preview trade-result-compact"><label>Résultat réalisé calculé</label><div class="auto-r-preview" id="tradeResultPreview">—</div></div>
  <div class="form-section-title full">Compléments</div>
@@ -1341,21 +1340,16 @@ function openTradeForm(t=null,source='real'){
  const f=$('modalFields');
  attachCryptoMarketsToForm(f);
  const num=n=>{const v=String(f.querySelector('[name='+n+']')?.value??'').trim().replace(',','.');return v===''?NaN:Number(v)};
- const stopField=$('tradeStopField'),riskSelect=f.querySelector('[name=riskId]'),customToggle=f.querySelector('[name=customRisk]'),customRiskInput=f.querySelector('[name=customRiskUsd]'),customToggleBox=$('tradeCustomRiskToggle'),customRiskBox=$('tradeCustomRiskField'),qtyInput=f.querySelector('[name=qty]'),manualExitField=$('manualExitField'),closeOutcomeInput=f.querySelector('[name=closeOutcome]');
- const profileRisk=()=>{const current=state.risks.find(x=>x.id===(riskSelect?.value||''));return t&&t.riskId===riskSelect?.value&&Number(t.riskLimitUsd)>0?{...(current||{}),maxTrade:t.riskLimitUsd}:current};
- const display=(el,show,mode='grid')=>{if(!el)return;el.toggleAttribute('hidden',!show);el.classList.toggle('hidden',!show);el.style.setProperty('display',show?mode:'none','important')};
- const syncStop=()=>{display(customToggleBox,true);display(customRiskBox,!!customToggle?.checked);};
- riskSelect?.addEventListener('change',calcTrade);
- const syncCustomQty=()=>{if(!customToggle?.checked||!qtyInput)return;const e=num('entry'),sl=num('stop'),inst=f.querySelector('[name=instrument]')?.value,pv=tradeSpecFor(inst).pointValue,per=Math.abs(e-sl)*pv,target=num('customRiskUsd');if(Number.isFinite(per)&&per>0&&Number.isFinite(target)&&target>0){const decimals=tradeSpecFor(inst).szDecimals??0,scale=Math.pow(10,decimals),raw=target/per;qtyInput.value=String(isCryptoPerp(inst)?Math.floor(raw*scale)/scale:Math.floor(raw));}};
- customToggle?.addEventListener('change',()=>{display(customRiskBox,!!customToggle.checked);syncCustomQty();calcTrade()});customRiskInput?.addEventListener('input',()=>{syncCustomQty();calcTrade()});closeOutcomeInput?.addEventListener('change',()=>{display(manualExitField,closeOutcomeInput.value==='Sortie manuelle');calcTrade()});
- function calcTrade(){const e=num('entry'),sl=num('stop'),tp=num('target'),outcome=closeOutcomeInput?.value||'TP atteint',exit=outcome==='SL touché'?sl:outcome==='Sortie manuelle'?num('exitPrice'):tp,qty=num('qty'),dir=f.querySelector('[name=direction]')?.value==='Short'?-1:1,inst=f.querySelector('[name=instrument]')?.value,pv=tradeSpecFor(inst).pointValue,risk=Math.abs(e-sl)*pv*qty,referenceRisk=Number(profileRisk()?.maxTrade||state.settings.defaultRiskUsd||150),rr=$('tradeRRPreview'),res=$('tradeResultPreview');
- const validBase=Number.isFinite(e)&&e>0&&Number.isFinite(sl)&&sl>0&&qty>0&&pv>0&&Number.isFinite(risk)&&risk>0,dirLong=f.querySelector('[name=direction]')?.value!=='Short',badStop=Number.isFinite(sl)&&(dirLong?sl>=e:sl<=e),badTarget=Number.isFinite(tp)&&tp>0&&(dirLong?tp<=e:tp>=e);
- if(rr)rr.textContent=validBase&&Number.isFinite(tp)&&tp>0&&!badTarget?(Math.abs(tp-e)*pv*qty/risk).toFixed(2).replace('.',',')+' R':badTarget?'Vérifie le TP':'—';
- const limit=referenceRisk,feedback=$('tradeRiskFeedback');if(feedback){const exceeded=validBase&&limit>0&&risk>limit+0.009,targetRisk=customToggle?.checked?num('customRiskUsd'):NaN;feedback.hidden=!(validBase&&(limit>0||Number.isFinite(targetRisk)||badStop||badTarget));feedback.classList.toggle('exceeded',exceeded||badStop||badTarget);feedback.textContent=(badStop?'⚠ Stop Loss du mauvais côté du prix d’entrée. ':badTarget?'⚠ Take Profit du mauvais côté du prix d’entrée. ':'')+(validBase?((Number.isFinite(targetRisk)&&targetRisk>0?'Risque obtenu '+fmt(risk)+' $ pour un objectif de '+fmt(targetRisk)+' $ (contrats entiers). ':'')+(limit>0?(exceeded?'⚠ Dépassement de '+fmt(risk-limit)+' $ sur la limite du profil ('+fmt(limit)+' $).':'Risque dans la limite du profil ('+fmt(limit)+' $).'):'')):'' )}
- const validExit=validBase&&Number.isFinite(exit)&&exit>0,pnl=validExit?(exit-e)*dir*qty*pv:NaN,result=validExit?pnl/risk:NaN;if(res)res.textContent=Number.isFinite(result)?(pnl>0?'+':'')+result.toFixed(2).replace('.',',')+' R':'—';
+ const manualExitField=$('manualExitField'),closeOutcomeInput=f.querySelector('[name=closeOutcome]');
+ const display=(el,show)=>{if(!el)return;el.toggleAttribute('hidden',!show);el.classList.toggle('hidden',!show);el.style.setProperty('display',show?'block':'none','important')};
+ closeOutcomeInput?.addEventListener('change',()=>{display(manualExitField,closeOutcomeInput.value==='Sortie manuelle');calcTrade()});
+ function calcTrade(){const e=num('entry'),sl=num('stop'),tp=num('target'),riskUsd=num('riskUsd'),outcome=closeOutcomeInput?.value||'TP atteint',exit=outcome==='SL touché'?sl:outcome==='Sortie manuelle'?num('exitPrice'):tp,qty=num('qty'),dir=f.querySelector('[name=direction]')?.value==='Short'?-1:1,inst=f.querySelector('[name=instrument]')?.value,pv=tradeSpecFor(inst).pointValue,rr=$('tradeRRPreview'),res=$('tradeResultPreview');
+ const validLevels=Number.isFinite(e)&&e>0&&Number.isFinite(sl)&&sl>0,dirLong=f.querySelector('[name=direction]')?.value!=='Short',badStop=Number.isFinite(sl)&&(dirLong?sl>=e:sl<=e),badTarget=Number.isFinite(tp)&&tp>0&&(dirLong?tp<=e:tp>=e);
+ if(rr)rr.textContent=validLevels&&!badStop&&Number.isFinite(tp)&&tp>0&&!badTarget?(Math.abs(tp-e)/Math.abs(e-sl)).toFixed(2).replace('.',',')+' R':badStop?'Vérifie le SL':badTarget?'Vérifie le TP':'—';
+ const validPnl=validLevels&&!badStop&&Number.isFinite(qty)&&qty>0&&pv>0&&Number.isFinite(exit)&&exit>0&&Number.isFinite(riskUsd)&&riskUsd>0,pnl=validPnl?(exit-e)*dir*qty*pv:NaN,result=validPnl?pnl/riskUsd:NaN;if(res)res.textContent=Number.isFinite(result)?(pnl>0?'+':'')+result.toFixed(2).replace('.',',')+' R':'—';
  }
- ['entry','stop','target','qty','exitPrice','direction','instrument','customRiskUsd'].forEach(n=>f.querySelector('[name='+n+']')?.addEventListener('input',calcTrade));
- ['direction','instrument'].forEach(n=>f.querySelector('[name='+n+']')?.addEventListener('change',()=>{syncCryptoEntryFields(f);syncCustomQty();calcTrade()}));syncStop();syncCryptoEntryFields(f);syncCustomQty();calcTrade();
+ ['entry','stop','target','qty','riskUsd','exitPrice','direction','instrument'].forEach(n=>f.querySelector('[name='+n+']')?.addEventListener('input',calcTrade));
+ ['direction','instrument'].forEach(n=>f.querySelector('[name='+n+']')?.addEventListener('change',()=>{syncCryptoEntryFields(f);calcTrade()}));syncCryptoEntryFields(f);calcTrade();
  const refresh=()=>{const v=[...f.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);$('confluenceSummary').textContent=v.length?v.join(' · '):'Sélectionner les confluences'};
  f.querySelectorAll('[name=confluences]').forEach(x=>x.addEventListener('change',refresh));refresh();
  const refreshErr=()=>{const v=[...f.querySelectorAll('[name=errors]:checked')].map(x=>x.value);$('tradeErrorSummary').textContent=v.length?v.join(' · '):'Sélectionner les erreurs'};
@@ -1367,46 +1361,41 @@ function saveUnifiedBacktest(form){
  if(!(entry>0&&exitPrice>0&&qty>0)){toast('Renseigne une entrée, une sortie simulée et une quantité valides.');return}
  const spec=tradeSpecFor(o.instrument),tick=spec.tickSize,pv=spec.pointValue;
  for(const [label,value] of [['entrée',entry],['sortie',exitPrice],['Stop Loss',stop],['Take Profit',target]])if(value>0&&tick&&Math.abs(value/tick-Math.round(value/tick))>1e-6){toast('Le prix de '+label+' ne respecte pas le tick minimal ('+tick+').');return}
- const customRisk=!!form.querySelector('[name=customRisk]')?.checked,customRiskUsd=Number(String(o.customRiskUsd||'').replace(',','.'))||0;
+ const riskUsd=Number(String(o.riskUsd||'').replace(',','.'))||0;
  if(!(stop>0)){toast('Renseigne un Stop Loss valide : il est obligatoire.');return}
  if(dirLong?stop>=entry:stop<=entry){toast('Le Stop Loss doit être sous l’entrée en Long et au-dessus en Short.');return}
  if(target>0&&(dirLong?target<=entry:target>=entry)){toast('Le Take Profit est du mauvais côté de l’entrée.');return}
- if(customRisk&&!(customRiskUsd>0)){toast('Renseigne le risque exceptionnel souhaité.');return}
- const risk=Math.abs(entry-stop)*pv*qty;
- if(!(risk>0)){toast('Impossible de calculer le risque avec ces valeurs.');return}
- if(customRisk&&risk>customRiskUsd+0.009){toast('Risque réel de '+fmt(risk)+' $ supérieur à ton objectif de '+fmt(customRiskUsd)+' $. Réduis le nombre de contrats ou ajuste le stop.');return}
- const pnl=(exitPrice-entry)*(dirLong?1:-1)*pv*qty,result=Math.round((pnl/risk)*10000)/10000;
- o.id=id;o.status='taken';o.riskId=(o.riskId||'').split('|')[0];o.marketType=isCryptoPerp(o.instrument)?'crypto-perpetual':(o.marketType||'');o.venue=isCryptoPerp(o.instrument)?'Hyperliquid':(o.venue||'');o.coin=isCryptoPerp(o.instrument)?cryptoCoin(o.instrument):(o.coin||'');o.entry=entry;o.stop=stop;o.target=target;o.qty=qty;o.riskUsd=0;o.hasStop=true;o.customRisk=customRisk;o.customRiskUsd=customRisk?customRiskUsd:0;o.finalExitPrice=exitPrice;o.btExitPrice=exitPrice;o.btOutcome=closeReason;o.closeReason=closeReason;o.resultR=result;o.initialRiskUsd=risk;o.positionManaged=false;o.hasPartial=false;o.partialPrice=0;o.partialQty=0;o.movedToBE=false;o.earlyClose=closeReason==='Sortie manuelle';o.earlyExitPrice=closeReason==='Sortie manuelle'?exitPrice:0;
- o.errors=[...form.querySelectorAll('[name=errors]:checked')].map(x=>x.value);o.error=o.errors[0]||'';o.confluences=[...form.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);o.reason=o.notes||'';o.chartUrl=o.tvImportUrl||old?.chartUrl||'';o.riskLimitUsd=old?.riskLimitUsd??Number(state.risks.find(r=>r.id===o.riskId)?.maxTrade||0);o.riskProfileNameSnapshot=old?.riskProfileNameSnapshot||state.risks.find(r=>r.id===o.riskId)?.name||'';o.riskLimitExceeded=o.riskLimitUsd>0&&risk>o.riskLimitUsd+0.009;o.time=o.time||'';o.images=old?.images||[];
+ if(!(riskUsd>0)){toast('Renseigne le montant réellement risqué en dollars.');return}
+ const pnl=(exitPrice-entry)*(dirLong?1:-1)*pv*qty,result=Math.round((pnl/riskUsd)*10000)/10000;
+ o.id=id;o.status='taken';o.riskId=(o.riskId||'').split('|')[0];o.marketType=isCryptoPerp(o.instrument)?'crypto-perpetual':(o.marketType||'');o.venue=isCryptoPerp(o.instrument)?'Hyperliquid':(o.venue||'');o.coin=isCryptoPerp(o.instrument)?cryptoCoin(o.instrument):(o.coin||'');o.entry=entry;o.stop=stop;o.target=target;o.qty=qty;o.riskUsd=riskUsd;o.hasStop=true;o.finalExitPrice=exitPrice;o.btExitPrice=exitPrice;o.btOutcome=closeReason;o.closeReason=closeReason;o.resultR=result;o.initialRiskUsd=riskUsd;o.positionManaged=false;o.hasPartial=false;o.partialPrice=0;o.partialQty=0;o.movedToBE=false;o.earlyClose=closeReason==='Sortie manuelle';o.earlyExitPrice=closeReason==='Sortie manuelle'?exitPrice:0;
+ o.errors=[...form.querySelectorAll('[name=errors]:checked')].map(x=>x.value);o.error=o.errors[0]||'';o.confluences=[...form.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);o.reason=o.notes||'';o.chartUrl=o.tvImportUrl||old?.chartUrl||'';o.time=o.time||'';o.images=old?.images||[];
  const files=Array.from(form.querySelector('[name=images]')?.files||[]);if(o.images.length+files.length>3){toast('Maximum 3 captures par backtest.');return}
  Promise.all(files.map(fileToData)).then(imgs=>{o.images=[...(old?.images||[]),...imgs];state.opportunities=old?state.opportunities.map(x=>x.id===id?o:x):[...state.opportunities,o];save();modalDirty=false;closeModal(true);renderUnifiedJournal();renderHome();toast(old?'Backtest mis à jour':'Backtest enregistré')});
 }
 function saveTrade(form){
  if(form.querySelector('[name=journalSource]')?.value==='backtest')return saveUnifiedBacktest(form);
  const fd=new FormData(form),o=Object.fromEntries(fd.entries()),id=editingId||uid(),old=state.trades.find(t=>t.id===id),oldLedger=old?tradeLedger(old):null;
- o.id=id;o.riskId=(o.riskId||'').split('|')[0];o.marketType=isCryptoPerp(o.instrument)?'crypto-perpetual':(o.marketType||'');o.venue=isCryptoPerp(o.instrument)?'Hyperliquid':(o.venue||'');o.coin=isCryptoPerp(o.instrument)?cryptoCoin(o.instrument):(o.coin||'');o.chartUrl=o.tvImportUrl||old?.chartUrl||'';
+ o.id=id;o.riskId=(o.riskId||old?.riskId||'').split('|')[0];o.marketType=isCryptoPerp(o.instrument)?'crypto-perpetual':(o.marketType||'');o.venue=isCryptoPerp(o.instrument)?'Hyperliquid':(o.venue||'');o.coin=isCryptoPerp(o.instrument)?cryptoCoin(o.instrument):(o.coin||'');o.chartUrl=o.tvImportUrl||old?.chartUrl||'';
  const entry=Number(String(o.entry||'').replace(',','.')),manualExit=Number(String(o.exitPrice||'').replace(',','.')),qty=Number(String(o.qty||'').replace(',','.')),stop=Number(String(o.stop||'').replace(',','.'))||0,target=Number(String(o.target||'').replace(',','.'))||0,riskUsd=Number(String(o.riskUsd||'').replace(',','.'))||0;
  const closeReason=o.closeOutcome||'TP atteint';
  const exitPrice=closeReason==='SL touché'?stop:closeReason==='TP atteint'?target:manualExit;
  if(!(entry>0&&exitPrice>0&&qty>0)){toast(closeReason==='Sortie manuelle'?'Renseigne une entrée, un prix de sortie manuel et une quantité valides.':'Vérifie l’entrée, le niveau de sortie sélectionné et la quantité.');return}
  const tick=tradeSpecFor(o.instrument).tickSize;
  for(const [label,value] of [['entrée',entry],['sortie',exitPrice],['Stop Loss',stop],['Take Profit',target]])if(value>0&&tick&&Math.abs(value/tick-Math.round(value/tick))>1e-6){toast('Le prix de '+label+' ne respecte pas le tick minimal de cet instrument ('+tick+').');return}
- const hasStop=true,customRisk=!!form.querySelector('[name=customRisk]')?.checked,customRiskUsd=Number(String(o.customRiskUsd||'').replace(',','.'))||0,dirLong=o.direction!=='Short';
+ const hasStop=true,dirLong=o.direction!=='Short';
  if(hasStop&&stop>0&&(dirLong?stop>=entry:stop<=entry)){toast('Le Stop Loss doit être sous l’entrée en Long et au-dessus en Short.');return}
  if(target>0&&(dirLong?target<=entry:target>=entry)){toast('Le Take Profit doit être au-dessus de l’entrée en Long et en dessous en Short.');return}
  if(hasStop&&!(stop>0)){toast('Renseigne un Stop Loss valide ou désactive son utilisation.');return}
  if(!hasStop&&!(riskUsd>0)){toast('Sans Stop Loss, renseigne le risque prévu pour calculer le résultat en R.');return}
- if(customRisk&&!(customRiskUsd>0)){toast('Renseigne le risque exceptionnel souhaité.');return}
- const actualInitialRisk=hasStop?Math.abs(entry-stop)*tradeSpecFor(o.instrument).pointValue*qty:riskUsd;
- if(customRisk&&actualInitialRisk>customRiskUsd+0.009){toast('Risque réel de '+fmt(actualInitialRisk)+' $ supérieur à ton objectif de '+fmt(customRiskUsd)+' $. Réduis le nombre de contrats ou ajuste le stop.');return}
- o.hasStop=hasStop;o.stop=hasStop?stop:0;o.target=target;o.customRisk=customRisk;o.customRiskUsd=customRisk?customRiskUsd:0;o.riskUsd=hasStop?0:riskUsd;o.entry=entry;o.qty=qty;o.finalExitPrice=exitPrice;o.closeReason=closeReason;o.earlyClose=closeReason==='Sortie manuelle';o.earlyExitPrice=closeReason==='Sortie manuelle'?exitPrice:0;o.positionManaged=false;o.hasPartial=false;o.partialPrice=0;o.partialQty=0;o.movedToBE=false;
+ if(!(riskUsd>0)){toast('Renseigne le montant réellement risqué en dollars.');return}
+ o.hasStop=hasStop;o.stop=hasStop?stop:0;o.target=target;o.riskUsd=riskUsd;o.initialRiskUsd=riskUsd;o.entry=entry;o.qty=qty;o.finalExitPrice=exitPrice;o.closeReason=closeReason;o.earlyClose=closeReason==='Sortie manuelle';o.earlyExitPrice=closeReason==='Sortie manuelle'?exitPrice:0;o.positionManaged=false;o.hasPartial=false;o.partialPrice=0;o.partialQty=0;o.movedToBE=false;
  o.confluences=[...form.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);o.errors=[...form.querySelectorAll('[name=errors]:checked')].map(x=>x.value);o.error=o.errors[0]||'';
  delete o.exitPrice;delete o.tvImportUrl;delete o.starData;delete o.images;
  o.audit=old?.audit||[];o.createdAt=old?.createdAt||new Date().toISOString();
- const selectedRiskProfile=state.risks.find(r=>r.id===o.riskId);o.riskLimitUsd=old?.riskLimitUsd??Number(selectedRiskProfile?.maxTrade||0);o.riskProfileNameSnapshot=old?.riskProfileNameSnapshot||selectedRiskProfile?.name||'';
  if(old){
   o.events=[...(old.events||[])];o.initialQty=old.initialQty??old.qty;o.initialEntry=old.initialEntry??old.entry;o.updatedAt=new Date().toISOString();o.images=old.images||[];o.chartUrl=o.chartUrl||old.chartUrl||'';o.notes=o.notes||'';
   if(oldLedger&&oldLedger.remaining>0){
+   const entryEventIndex=o.events.findIndex(ev=>ev.type==='entry');if(entryEventIndex>=0)o.events[entryEventIndex]={...o.events[entryEventIndex],riskUsd};
    o.events.push({type:'exit',price:exitPrice,qty:oldLedger.remaining,reason:closeReason,at:new Date().toISOString(),label:closeReason});
   }else{
    // Trade déjà clôturé : remplacer la dernière sortie au lieu de conserver l'ancien TP/SL.
@@ -1419,11 +1408,12 @@ function saveTrade(form){
     if(closedQty>0)o.events.push({type:'exit',price:exitPrice,qty:closedQty,reason:closeReason,at:new Date().toISOString(),label:closeReason});
    }
   }
+  const entryEventIndex=o.events.findIndex(ev=>ev.type==='entry');if(entryEventIndex>=0)o.events[entryEventIndex]={...o.events[entryEventIndex],riskUsd};
   tradeLedger(o);o.audit.push({field:'Informations générales modifiées',at:new Date().toISOString()});
  }else{
-  o.events=[{type:'entry',price:entry,qty,stop,target,riskUsd:o.riskUsd,at:new Date().toISOString(),label:'Entrée initiale'},{type:'exit',price:exitPrice,qty,reason:'manual',at:new Date().toISOString(),label:'Clôture au prix réel'}];o.images=[];tradeLedger(o);
+  o.events=[{type:'entry',price:entry,qty,stop,target,riskUsd,at:new Date().toISOString(),label:'Entrée initiale'},{type:'exit',price:exitPrice,qty,reason:'manual',at:new Date().toISOString(),label:'Clôture au prix réel'}];o.images=[];tradeLedger(o);
  }
- const finalRiskLedger=tradeLedger(o);o.initialRiskUsd=finalRiskLedger.initialRisk;o.riskLimitExceeded=o.riskLimitUsd>0&&finalRiskLedger.initialRisk>o.riskLimitUsd+0.009;
+ tradeLedger(o);o.initialRiskUsd=riskUsd;o.riskUsd=riskUsd;
  const file=Array.from(form.querySelector('[name="images"]')?.files||[]);
  if((old?.images?.length||0)+file.length>3){toast('Maximum 3 captures par trade.');return}
  Promise.all(file.map(fileToData)).then(imgs=>{o.images=[...(old?.images||[]),...imgs];if(old)state.trades=state.trades.map(x=>x.id===id?o:x);else state.trades.push(o);let ref=state.realRefs.find(x=>x.sourceId===id);const copy={...o,sourceId:id,source:'trade réel',pnl:'',realReference:true};if(ref)state.realRefs=state.realRefs.map(x=>x.sourceId===id?copy:x);else state.realRefs.push(copy);save();modalDirty=false;closeModal(true);renderUnifiedJournal();renderHome();toast(old?'Trade mis à jour':'Trade terminé enregistré')})
@@ -1737,7 +1727,7 @@ function renderCalendar(){let y=calDate.getFullYear(),m=calDate.getMonth();$('ca
 $('calPrev').onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar()};$('calNext').onclick=()=>{calDate.setMonth(calDate.getMonth()+1);renderCalendar()};
 function renderDayDetail(){let trades=state.trades.filter(t=>t.date===selectedDay),d=state.days[selectedDay]||{},review=d.reviewText||'';let title=new Date(selectedDay+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('dayDetail').innerHTML=`<div class="section-title" style="margin-top:0"><div><h2>${title}</h2><p>${trades.length} position(s) enregistrée(s)</p></div></div>${trades.length?`<div class="panel day-positions" style="margin-top:12px"><h3>Positions de la journée</h3><div class="day-position-list">${trades.slice().sort((a,b)=>(a.time||'').localeCompare(b.time||'')).map(t=>`<button type="button" class="day-position-row" data-view-trade="${t.id}"><span>${esc(t.date)}<small>${esc(t.time||'—')}</small></span><span>${esc(t.instrument||'—')}</span><strong class="${Number(t.pnl)>0?'positive':Number(t.pnl)<0?'negative':''}">${t.pnl===''||t.pnl==null?'—':(Number(t.pnl)>0?'+':'')+fmt(t.pnl)+' $'}</strong></button>`).join('')}</div></div><div class="panel" style="margin-top:15px"><div class="section-title" style="margin:0 0 10px"><div><h2>Review personnelle</h2><p>Ton bilan de la journée, avec tes propres mots.</p></div><span class="status ${review.trim()?'good':'warn'}">${review.trim()?'Enregistrée':'À rédiger'}</span></div><textarea id="dailyReviewText" style="min-height:170px" placeholder="Écris librement ta review de la journée…">${esc(review)}</textarea><div class="form-actions"><button type="button" class="btn primary" id="saveDailyReview">Enregistrer la review</button></div></div>`:'<div class="empty">Aucune position enregistrée ce jour-là.<br>La review sera proposée uniquement lorsqu’un trade sera documenté.</div>'}`;$('dayDetail').querySelectorAll('[data-view-trade]').forEach(b=>b.onclick=()=>openTradeDetail(b.dataset.viewTrade));if(trades.length)$('saveDailyReview').onclick=()=>{state.days[selectedDay]=Object.assign({},state.days[selectedDay]||{},{reviewText:$('dailyReviewText').value,reviewUpdatedAt:new Date().toISOString()});save();renderCalendar();toast('Review enregistrée')};}
 
-function renderRisk(){const field=$('defaultRiskUsd');if(field)field.value=state.settings.defaultRiskUsd??150;const saveButton=$('saveDefaultRisk');if(saveButton)saveButton.onclick=()=>{const value=Number(field?.value);if(!(value>0)){toast('Entre un risque supérieur à 0 $.');return}state.settings.defaultRiskUsd=value;save();toast('Risque par défaut enregistré')};}
+function renderRisk(){}
 function openRiskHistory(id){const r=state.risks.find(x=>x.id===id);if(!r)return;const rows=state.trades.filter(t=>t.riskId===id).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));const html=`<div class="risk-history-head"><strong>${rows.length} trade${rows.length>1?'s':''}</strong><span>${esc(r.name)}</span></div><div class="day-position-list">${rows.length?rows.map(t=>`<button type="button" class="day-position-row" data-risk-trade="${t.id}"><span>${esc(t.date||'—')}<small>${esc(t.time||'—')}</small></span><span>${esc(t.instrument||'—')}</span><strong class="${Number(t.pnl)>0?'positive':Number(t.pnl)<0?'negative':''}">${t.pnl===''||t.pnl==null?'—':(Number(t.pnl)>0?'+':'')+fmt(t.pnl)+' $'}</strong></button>`).join(''):'<div class="empty">Aucun trade associé à ce profil.</div>'}</div>`;showModal('Historique du compte',html,'riskHistory');$('modalFields').querySelectorAll('[data-risk-trade]').forEach(b=>b.onclick=()=>{closeModal();openTradeDetail(b.dataset.riskTrade)})}
 /* Les anciens profils sont conservés dans les données pour préserver l'historique des trades. La gestion active utilise désormais un seul risque par défaut. */
 function renderAccountSettings(){const email=$('accountEmail');if(email)email.textContent=currentUser?'Connecté : '+(currentUser.email||'compte cloud'):'Aucun compte connecté';const login=$('accountCloudLogin'),out=$('accountSignOut');if(login)login.onclick=openCloudLogin;if(out)out.onclick=()=>$('signOutBtn')?.click();}async function renderHyperliquidFavorites(){
