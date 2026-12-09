@@ -17,9 +17,21 @@ function normalizeRoot(root){
  return {...root,trades:Array.isArray(root.trades)?root.trades:[],opportunities:Array.isArray(root.opportunities)?root.opportunities:[],strategies:Array.isArray(root.strategies)?root.strategies:[],campaigns:Array.isArray(root.campaigns)?root.campaigns:[],realRefs:Array.isArray(root.realRefs)?root.realRefs:[],days:root.days&&typeof root.days==='object'?root.days:{},risks:Array.isArray(root.risks)?root.risks:[],settings:root.settings&&typeof root.settings==='object'?root.settings:{}};
 }
 async function withTimeout(p,ms,label){let timer;return Promise.race([p,new Promise((_,reject)=>timer=setTimeout(()=>reject(new Error(label)),ms))]).finally(()=>clearTimeout(timer))}
+async function ensureSupabaseSdk(){
+ if(window.supabase?.createClient)return window.supabase;
+ return withTimeout(new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  script.async=true;
+  script.onload=()=>window.supabase?.createClient?resolve(window.supabase):reject(new Error('La bibliothèque Supabase est invalide.'));
+  script.onerror=()=>reject(new Error('Impossible de charger la bibliothèque Supabase. Vérifie la connexion internet puis recharge.'));
+  document.head.appendChild(script);
+ }),12000,'Chargement de Supabase trop long.');
+}
 async function init(){
- if(!window.supabase?.createClient){$('loginError').textContent='Le service de connexion ne s’est pas chargé. Recharge la page.';return}
- supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage}});
+ const sdk=await ensureSupabaseSdk();
+ supabase=sdk.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage}});
+ if(!supabase?.auth)throw new Error('Le client Supabase a été créé sans module Auth.');
  supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;data=null;showLogin()}});
  const {data:sessionData,error}=await withTimeout(supabase.auth.getSession(),10000,'Lecture de session trop longue.');
  if(error)throw error;
@@ -185,7 +197,12 @@ document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.da
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeOverlay(b.dataset.close));
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('loginBtn');btn.disabled=true;btn.textContent='Connexion…';$('loginError').textContent='';
- try{const {data:res,error}=await withTimeout(supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value}),15000,'Connexion trop longue.');if(error)throw error;if(!res.session)throw new Error('Aucune session retournée par Supabase.');user=res.user||res.session.user;await loadCloud()}
+ try{
+  if(!supabase?.auth){await init();if(!supabase?.auth)throw new Error('Supabase n’est pas initialisé. Recharge la page puis réessaie.')}
+  const {data:res,error}=await withTimeout(supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value}),15000,'Connexion trop longue.');
+  if(error)throw error;if(!res.session)throw new Error('Aucune session retournée par Supabase.');
+  user=res.user||res.session.user;await loadCloud()
+ }
  catch(err){$('loginError').textContent=err.message||'Connexion impossible.'}
  finally{btn.disabled=false;btn.textContent='Se connecter'}
 });
