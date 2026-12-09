@@ -2078,11 +2078,28 @@ function showBootOff(){}
 const KEY='tradedesk_v6_data';
 const defaults={trades:[],opportunities:[],strategies:[],campaigns:[],realRefs:[],days:{},risks:[],settings:{instruments:['MGC1!','MES1!','MNQ1!','CL1!','XAUUSD','BTCUSD'],instrumentSpecs:{'MGC1!':{name:'Micro Gold Futures',market:'CME',tickSize:0.1,tickValue:1,pointValue:10,currency:'USD',verified:true},'MES1!':{name:'Micro E-mini S&P 500',market:'CME',tickSize:0.25,tickValue:1.25,pointValue:5,currency:'USD',verified:true},'MNQ1!':{name:'Micro E-mini Nasdaq-100',market:'CME',tickSize:0.25,tickValue:0.5,pointValue:2,currency:'USD',verified:true},'CL1!':{name:'WTI Crude Oil Futures',market:'CME',tickSize:0.01,tickValue:10,pointValue:1000,currency:'USD',verified:true}},strategies:['London Structure V1','NY Reversal V1','Breakout / Retest','Pullback'],timeframes:['M5','M15','M30','H1','H4','D1'],confluences:['CHoCH','BOS','iBOS','Liquidity Sweep','FVG','Order Block','VWAP','Volume Profile','POC','Premium / Discount','High / Low de session'],errors:['Entrée anticipée','Sortie prématurée','Stop Loss déplacé','FOMO','Revenge trading','Mauvaise lecture du contexte','Non-respect du risque','Surtrading','Trade hors setup']}};
 let selectedBacktestMonth='all';
+let localDataCorrupt=false;
 let state=load(), currentPage='home', modalMode='', editingId=null, selectedDay=today(), calDate=new Date(), quickCampaignId=null, modalDirty=false;
-function load(){try{return Object.assign(structuredClone(defaults),JSON.parse(localStorage.getItem(KEY)||'{}'),{settings:Object.assign({},defaults.settings,JSON.parse(localStorage.getItem(KEY)||'{}').settings||{})})}catch(e){return structuredClone(defaults)}}
+function isPlainObject(v){return !!v&&typeof v==='object'&&!Array.isArray(v)}
+function validateTradeDeskData(d){
+ if(!isPlainObject(d))return false;
+ for(const k of ['trades','opportunities','strategies','campaigns','realRefs','risks'])if(d[k]!==undefined&&!Array.isArray(d[k]))return false;
+ if(d.days!==undefined&&!isPlainObject(d.days))return false;
+ if(d.settings!==undefined&&!isPlainObject(d.settings))return false;
+ if(isPlainObject(d.settings))for(const k of ['instruments','strategies','timeframes','confluences','errors'])if(d.settings[k]!==undefined&&!Array.isArray(d.settings[k]))return false;
+ if(isPlainObject(d.settings?.instrumentSpecs)&&Object.values(d.settings.instrumentSpecs).some(v=>!isPlainObject(v)))return false;
+ return true;
+}
+function load(){
+ try{
+  const raw=localStorage.getItem(KEY);if(!raw)return structuredClone(defaults);
+  const parsed=JSON.parse(raw);if(!validateTradeDeskData(parsed)){localDataCorrupt=true;console.error('TradeDesk : sauvegarde locale invalide, écriture bloquée pour protéger les données.');return structuredClone(defaults)}
+  return Object.assign(structuredClone(defaults),parsed,{settings:Object.assign({},defaults.settings,parsed.settings||{})});
+ }catch(e){localDataCorrupt=true;console.error('TradeDesk : lecture locale impossible, écriture bloquée pour protéger les données.',e);return structuredClone(defaults)}
+}
 
 function setCloudStatus(message,online=true){const el=$('cloudStatus');if(el){el.textContent=message;el.classList.toggle('online',!!online)}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));setCloudStatus('Données enregistrées sur cet appareil',true)}catch(e){setCloudStatus('Stockage local indisponible',false);toast('Stockage presque plein : exporte une sauvegarde et réduis les captures.')}}
+
 let supabaseClient=null,supabaseSdkPromise=null,currentUser=null,cloudSaveTimer=null,cloudBusy=false,cloudDirty=false,cloudLoadPromise=null,authMode='login',authListener=null,authFlowVersion=0;
 const LEGACY_PIN_KEYS=['tradedesk_local_pin_v1','tradedesk_local_username_v1','tradedesk_pin_unlocked_v1'];
 function clearLegacyPin(){LEGACY_PIN_KEYS.forEach(k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)})}
@@ -2140,12 +2157,16 @@ function ensureCloudRetry(){
  const b=document.createElement('button');b.type='button';b.id='cloudRetry';b.className='text-link';b.textContent='Reconnecter le cloud ↻';b.hidden=true;b.style.marginTop='8px';b.addEventListener('click',retryCloudConnection);host.insertBefore(b,host.querySelector('#signOutBtn'));
 }
 function save(){
- try{localStorage.setItem(KEY,JSON.stringify(state))}
- catch(e){toast('Stockage presque plein : exporte une sauvegarde et réduis les captures.')}
+ if(localDataCorrupt){setCloudStatus('Données locales illisibles : sauvegarde bloquée',false);toast('Écriture bloquée pour protéger une ancienne sauvegarde illisible. Importe une copie valide avant de continuer.');return false}
+ try{localStorage.setItem(KEY,JSON.stringify(state));setCloudStatus('Données enregistrées sur cet appareil',true)}
+ catch(e){setCloudStatus('Stockage local indisponible',false);toast('Stockage presque plein : exporte une sauvegarde et réduis les captures.');return false}
  if(currentUser&&supabaseClient){cloudDirty=true;clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(()=>syncToCloud(),1200)}
+ return true;
 }
 async function writeCloudSnapshot(){
  if(!currentUser||!supabaseClient)throw new Error('Session cloud absente');
+ if(localDataCorrupt)throw new Error('Sauvegarde locale illisible : écriture cloud bloquée pour protéger les données.');
+ if(!validateTradeDeskData(state)||!hasDataObject(state))throw new Error('État vide ou invalide : aucune écriture cloud effectuée pour protéger la sauvegarde existante.');
  const {error}=await supabaseClient.from('tradedesk_data').upsert({user_id:currentUser.id,data:state,updated_at:new Date().toISOString()},{onConflict:'user_id'});
  if(error)throw new Error('Écriture cloud : '+(error.message||error.code||'erreur inconnue'));
 }
@@ -2189,14 +2210,18 @@ async function loadCloudData(){
   if(typeof cloudState==='string'){
    try{cloudState=JSON.parse(cloudState)}catch(parseError){throw new Error('Les données cloud ne sont pas au format JSON attendu. Aucune donnée locale n’a été remplacée.')}
   }
+  if(cloudState!==null&&cloudState!==undefined&&!validateTradeDeskData(cloudState))throw new Error('La sauvegarde cloud a un format inattendu. Aucune donnée n’a été modifiée.');
   if(cloudState&&hasDataObject(cloudState)){
    state=mergeCloudAndLocal(state,cloudState);
+   if(!validateTradeDeskData(state))throw new Error('Fusion locale/cloud invalide : aucune sauvegarde effectuée.');
+   localDataCorrupt=false;
    await withTimeout(writeCloudSnapshot(),20000,'Synchronisation des données fusionnées trop longue');
    try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){console.warn('TradeDesk : cache local non actualisé',e)}
    cloudDirty=false;renderAll();nav('home');$('authGate').style.display='none';showBootOff();
    const c=getTradeDataCounts(state);setCloudStatus('Cloud : synchronisé · '+c.trades+' trades / '+c.backtests+' backtests',true);
    return;
   }
+  if(localDataCorrupt)throw new Error('La sauvegarde locale est illisible et aucune sauvegarde cloud exploitable n’a été trouvée. Aucune donnée n’a été écrasée.');
   if(hasLocalUserData()){
    setCloudStatus('Cloud : restauration de la sauvegarde locale…');
    await withTimeout(writeCloudSnapshot(),20000,'Écriture Supabase trop longue');
@@ -2319,10 +2344,8 @@ $('authForm').addEventListener('submit',async e=>{
    throw new Error('Supabase n’a pas retourné de session. Vérifie les identifiants et la confirmation de ton compte.');
   }
   currentUser=user;
-  // Ouvrir le dashboard dès que Supabase confirme la session.
-  $('authGate').style.display='none';
+  // Garder l’écran de connexion visible jusqu’à la fin du chargement des données.
   setCloudStatus('Cloud : connecté · récupération des données…');
-  if(currentPage!=='home')nav('home');else{renderAll();window.scrollTo(0,0)}
   errorBox.textContent='';
   try{await loadCloudData()}
   catch(syncError){
@@ -3122,7 +3145,7 @@ function renderAccountSettings(){const email=$('accountEmail');if(email)email.te
 $('addInstrument').onclick=()=>addSetting('instruments','addInstrumentInput');$('addStrategy').onclick=()=>addSetting('strategies','addStrategyInput');$('addTimeframe').onclick=()=>addSetting('timeframes','addTimeframeInput');$('addConfluence').onclick=()=>addSetting('confluences','addConfluenceInput');function addSetting(k,id){let v=$(id).value.trim();if(k==='instruments')v=v.toUpperCase();if(v&&!state.settings[k].some(x=>String(x).toLowerCase()===v.toLowerCase())){state.settings[k].push(v);$(id).value='';save();renderSettings();toast('Ajouté à la bibliothèque')}}$('saveSettings').onclick=()=>{state.settings.errors=$('errorLibrary').value.split(',').map(x=>x.trim()).filter(Boolean);save();toast('Paramètres enregistrés')};
 function exportCSV(rows,name){if(!rows.length){toast('Aucune donnée à exporter');return}let keys=[...new Set(rows.flatMap(x=>Object.keys(x)))],csv=[keys.join(';'),...rows.map(r=>keys.map(k=>JSON.stringify(typeof r[k]==='object'?JSON.stringify(r[k]):r[k]??'')).join(';'))].join('\n');download(csv,name,'text/csv;charset=utf-8')}
 function download(content,name,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}function exportJSON(){download(JSON.stringify({app:'TradeDesk',version:7,exportedAt:new Date().toISOString(),data:state},null,2),'tradedesk-sauvegarde.json','application/json');toast('Sauvegarde exportée')}$('exportAll').onclick=exportJSON;$('exportSide').onclick=exportJSON;
-$('backupCloud').onclick=async()=>{const b=$('backupCloud'),status=$('backupCloudStatus');if(!currentUser||!supabaseClient){status.textContent='Connecte-toi au compte cloud avant la sauvegarde.';toast('Connexion cloud requise');return}b.disabled=true;b.textContent='Sauvegarde…';status.textContent='Envoi des données vers Supabase…';try{await flushCloudSync();await writeCloudSnapshot();cloudDirty=false;clearTimeout(cloudSaveTimer);status.textContent='Dernière sauvegarde confirmée : '+new Date().toLocaleString('fr-FR');setCloudStatus('Cloud : sauvegarde confirmée',true);toast('Sauvegarde cloud confirmée')}catch(e){status.textContent='Échec : '+(e?.message||'sauvegarde impossible');setCloudStatus('Cloud : sauvegarde non confirmée');toast('Sauvegarde cloud échouée')}finally{b.disabled=false;b.textContent='☁ Sauvegarder sur le cloud'}};
+$('backupCloud').onclick=async()=>{const b=$('backupCloud'),status=$('backupCloudStatus');if(!currentUser||!supabaseClient){status.textContent='Connecte-toi au compte cloud avant la sauvegarde.';toast('Connexion cloud requise');return}if(localDataCorrupt||!validateTradeDeskData(state)||!hasDataObject(state)){status.textContent='Sauvegarde bloquée : données locales vides ou invalides. Aucune donnée cloud ne sera remplacée.';toast('Sauvegarde bloquée pour protéger tes données');return}b.disabled=true;b.textContent='Sauvegarde…';status.textContent='Vérification et envoi des données…';try{await flushCloudSync();await writeCloudSnapshot();cloudDirty=false;clearTimeout(cloudSaveTimer);status.textContent='Dernière sauvegarde confirmée : '+new Date().toLocaleString('fr-FR');setCloudStatus('Cloud : sauvegarde confirmée',true);toast('Sauvegarde cloud confirmée')}catch(e){status.textContent='Échec : '+(e?.message||'sauvegarde impossible');setCloudStatus('Cloud : sauvegarde non confirmée');toast('Sauvegarde cloud échouée')}finally{b.disabled=false;b.textContent='☁ Sauvegarder sur le cloud'}};
 
 function openTradeExport(){
  const months=[...new Set(state.trades.map(t=>(t.date||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort().reverse();
@@ -3149,7 +3172,7 @@ function runTradeExport(form){
  else if(scope==='Période personnalisée'){const from=data.get('exportFrom'),to=data.get('exportTo');if(!from||!to){toast('Choisis les deux dates');return}if(from>to){toast('La date de début doit précéder la date de fin');return}rows=rows.filter(t=>t.date>=from&&t.date<=to);suffix=from+'_au_'+to}
  closeModal();exportCSV(rows,`journal-trading-${suffix}.csv`);
 }
-$('tradeExport').onclick=openTradeExport;$('importAll').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text()),incoming=obj.data||obj;if(!incoming||!Array.isArray(incoming.trades)||!incoming.settings||typeof incoming.settings!=='object')throw new Error('Format de sauvegarde TradeDesk invalide');if(!currentUser||!supabaseClient)throw new Error('Connecte-toi au cloud avant d’importer une sauvegarde.');if(confirm('Remplacer toutes les données actuelles du compte par cette sauvegarde JSON ? Cette action remplacera aussi la copie cloud.')){state=Object.assign(structuredClone(defaults),incoming);try{localStorage.setItem(KEY,JSON.stringify(state))}catch(storageError){console.warn('Cache local non actualisé',storageError)}cloudDirty=true;await flushCloudSync();renderAll();toast('Sauvegarde importée et synchronisée sur le cloud');$('backupCloudStatus').textContent='Import synchronisé : '+new Date().toLocaleString('fr-FR')}}catch(err){alert('Import impossible : '+(err?.message||'erreur inconnue'))}e.target.value=''};
+$('tradeExport').onclick=openTradeExport;$('importAll').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;const previousState=state,previousCorrupt=localDataCorrupt;try{const obj=JSON.parse(await file.text()),incoming=obj?.data||obj;if(!validateTradeDeskData(incoming))throw new Error('Format de sauvegarde TradeDesk invalide ou incomplet.');if(!currentUser||!supabaseClient)throw new Error('Connecte-toi au cloud avant d’importer une sauvegarde.');if(!confirm('Une copie JSON de tes données actuelles sera téléchargée avant import. Remplacer ensuite les données du compte et la sauvegarde cloud par ce fichier ?'))return;download(JSON.stringify({app:'TradeDesk',version:7,exportedAt:new Date().toISOString(),data:previousState},null,2),'tradedesk-avant-import.json','application/json');const nextState=Object.assign(structuredClone(defaults),incoming,{settings:Object.assign({},defaults.settings,incoming.settings||{})});if(!validateTradeDeskData(nextState))throw new Error('Les données du fichier ne passent pas la vérification.');try{localStorage.setItem(KEY,JSON.stringify(nextState))}catch(storageError){throw new Error('Impossible d’enregistrer l’import sur cet appareil. Aucune donnée cloud n’a été modifiée.')}state=nextState;localDataCorrupt=false;cloudDirty=true;await flushCloudSync();renderAll();toast('Sauvegarde importée et synchronisée sur le cloud');$('backupCloudStatus').textContent='Import synchronisé : '+new Date().toLocaleString('fr-FR')}catch(err){if(state!==previousState){state=previousState;localDataCorrupt=previousCorrupt;try{localStorage.setItem(KEY,JSON.stringify(previousState))}catch(restoreError){console.error('TradeDesk : restauration locale après import impossible',restoreError)}}alert('Import impossible : '+(err?.message||'erreur inconnue'))}finally{e.target.value=''}};
 $('homeChartPeriod').addEventListener('change',()=>renderHome());
 function calculatePosition(){
  const point=Number($('calcPoint').value),capital=Number($('calcCapital').value),pct=Number($('calcRiskPct').value),entry=Number($('calcEntry').value),stop=Number($('calcStop').value),target=$('calcTarget').value===''?null:Number($('calcTarget').value);
@@ -3163,7 +3186,7 @@ $('tdLightboxClose').addEventListener('click',closeTradeLightbox);
 $('tdLightbox').addEventListener('click',e=>{if(e.target===$('tdLightbox'))closeTradeLightbox()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTradeLightbox()});
 let tdTouchStart=0;$('tdLightbox').addEventListener('touchstart',e=>{tdTouchStart=e.changedTouches[0].clientY},{passive:true});$('tdLightbox').addEventListener('touchend',e=>{if(Math.abs(e.changedTouches[0].clientY-tdTouchStart)>90)closeTradeLightbox()},{passive:true});
-function renderAll(){renderHome();renderTrading();renderBacktest();renderAnalytics();renderCalendar();renderRisk();renderSettings()}
+function renderAll(){renderHome();renderTrading();renderAnalytics();renderCalendar();renderRisk();renderSettings()}
 // Raccourcis de création
 
 try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrier:',e)}loadEconomicCalendar();try{renderAll();nav('home');showBootOff()}catch(startError){console.error('TradeDesk affichage initial:',startError);showBootOff();const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}setInterval(()=>loadEconomicCalendar(true),15*60*1000);$('authGate').style.display='flex';initCloudAuth();
