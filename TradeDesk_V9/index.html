@@ -62,7 +62,7 @@
  <div class="nav-label">CONFIGURATION</div>
  <nav class="nav"><button type="button" data-page="settings"><span class="ico">◇</span>Paramètres</button></nav>
  <div class="nav-label">OUTILS</div><nav class="nav"><button type="button" data-page="calculator"><span class="ico">＋</span>Calculateur</button><button type="button" data-page="analytics"><span class="ico">◫</span>Analytics</button><button type="button" data-page="econ"><span class="ico">◷</span>Calendrier économique</button></nav>
- <div class="side-bottom"><div class="cloud-status" id="cloudStatus">Cloud : vérification de la connexion…</div><button class="text-link" id="cloudLoginBtn" type="button" style="display:block;margin:10px 0">Se connecter au cloud ↗</button><button id="signOutBtn" type="button">Se déconnecter</button><br>TradeDesk · espace personnel<br><button type="button" class="text-link" id="exportSide">Exporter une sauvegarde →</button></div>
+ <div class="side-bottom"><div class="cloud-status" id="cloudStatus">Cloud : vérification de la connexion…</div><button class="text-link" id="cloudConnectBtn" type="button" style="display:block;margin:10px 0">Se connecter au cloud ↗</button><button id="signOutBtn" type="button">Se déconnecter</button><br>TradeDesk · espace personnel<br><button type="button" class="text-link" id="exportSide">Exporter une sauvegarde →</button></div>
 </aside>
 <main class="main">
 <header class="masthead" id="masthead">
@@ -196,7 +196,7 @@
 </div>
 <div class="global-controls"><button class="global-home" id="globalHomeBtn" type="button" aria-label="Retour à l'accueil" title="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg></button><button class="mobile-menu-toggle" id="mobileMenu" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
 
-<section class="auth-gate" id="authGate" style="display:flex" aria-label="Connexion TradeDesk">
+<section class="auth-gate" id="cloudAuthGate" style="display:flex" aria-label="Connexion TradeDesk">
  <div class="auth-shell">
   <div class="auth-brand"><span class="auth-brand-icon">T</span><span>TradeDesk</span></div>
   <div class="auth-box">
@@ -217,7 +217,7 @@
 
 <div class="modal-bg" id="modalBg"><div class="modal"><div class="modal-head"><h2 id="modalTitle">Nouvel enregistrement</h2><button type="button" class="btn" id="modalClose">✕</button></div><form id="modalForm"><div id="modalFields"></div><div class="form-actions"><button type="button" class="btn" id="modalCancel">Annuler</button><button class="btn primary" type="submit">Enregistrer</button></div></form></div></div>
 <div class="toast" id="toast"></div>
-<script src="./app.js?v=full-v8-4" defer></script>
+<script src="./app.js?v=full-v8-6" defer></script>
 
 <style id="tradedesk-economic-visual-refresh">
 /* Calendrier économique — palette pétrole / turquoise TradeDesk */
