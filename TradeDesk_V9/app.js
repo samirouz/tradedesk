@@ -648,10 +648,114 @@ function economicLearningContent(e){
 }
 function openEconomicExplanation(index){const e=economicEvents[Number(index)];if(!e)return;const x=economicLearningContent(e),title=frenchEconomicTitle(e.title),value=(v)=>v?esc(v):'—',status=e.actual?'Publié':'Pas encore publié';showModal('Comprendre cette annonce',`<div class="econ-learn"><div class="econ-learn-top"><span class="econ-pill">${esc(e.currency||'Devise inconnue')}</span><span class="econ-impact ${esc(e.impact)}">${econImpactLabel(e.impact)}</span><span class="econ-learn-date">${esc(parisDayLabel(e.time))} · ${parisTime(e.time)} · ${status}</span></div><h3>${esc(title)}</h3><section><h4>En clair, c’est quoi ?</h4><p>${esc(x.what)}</p></section><section><h4>Comment lire les chiffres ?</h4><div class="econ-learn-values">${e.forecast?'<div class="econ-value forecast"><small>Prévision</small><b>'+value(e.forecast)+'</b></div>':''}${e.previous?'<div class="econ-value previous"><small>Précédent</small><b>'+value(e.previous)+'</b></div>':''}<div class="econ-value actual"><small>Réel</small><b>${value(e.actual||'En attente')}</b></div></div><p>${esc(x.compare)}</p></section><section><h4>Quels marchés peuvent réagir ?</h4><p>${esc(x.relation)}</p></section></div>`,'econ-detail');$('modalBg').querySelector('.form-actions').style.display='none'}
 document.addEventListener('click',ev=>{const trigger=ev.target.closest('[data-econ-detail]');if(trigger){ev.preventDefault();openEconomicExplanation(trigger.dataset.econDetail)}});
+// Source secondaire gratuite : complète uniquement les valeurs réelles manquantes.
+// Le calendrier principal et son affichage restent inchangés.
+let biquoteLoading=null;
+let biquoteLastLoaded=0;
+function economicEventKey(title){
+ const s=String(title||'').toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9]+/g,' ').trim();
+ if(/core.*(cpi|consumer price)|core inflation/.test(s))return 'core_cpi';
+ if(/(cpi|consumer price index|inflation rate)/.test(s))return 'cpi';
+ if(/core.*(ppi|producer price)/.test(s))return 'core_ppi';
+ if(/(ppi|producer price index)/.test(s))return 'ppi';
+ if(/initial.*(jobless|unemployment)|initial claims/.test(s))return 'initial_jobless_claims';
+ if(/continuing.*(jobless|unemployment)|continuing claims/.test(s))return 'continuing_jobless_claims';
+ if(/non.?farm|payrolls|employment change/.test(s))return 'employment_change';
+ if(/unemployment rate/.test(s))return 'unemployment_rate';
+ if(/average hourly earnings|hourly earnings/.test(s))return 'hourly_earnings';
+ if(/employment cost index/.test(s))return 'employment_cost_index';
+ if(/fomc.*statement/.test(s))return 'fomc_statement';
+ if(/fomc.*press conference/.test(s))return 'fomc_press_conference';
+ if(/fed.*rate decision|federal funds rate|interest rate decision/.test(s))return 'fed_rate_decision';
+ if(/personal consumption|\bpce\b/.test(s))return 'pce';
+ if(/gross domestic product|\bgdp\b/.test(s))return 'gdp';
+ if(/retail sales/.test(s))return 'retail_sales';
+ if(/jolts|job openings/.test(s))return 'jolts';
+ if(/durable goods/.test(s))return 'durable_goods';
+ if(/ism.*manufacturing|manufacturing pmi/.test(s))return 'ism_manufacturing';
+ if(/ism.*services|services pmi/.test(s))return 'ism_services';
+ if(/industrial production/.test(s))return 'industrial_production';
+ if(/housing starts/.test(s))return 'housing_starts';
+ if(/trade balance/.test(s))return 'trade_balance';
+ if(/consumer confidence/.test(s))return 'consumer_confidence';
+ if(/business inventories/.test(s))return 'business_inventories';
+ return s.replace(/\b(mom|yoy|qoq|sa|saar|advance|preliminary|final)\b/g,'').replace(/\s+/g,' ').trim();
+}
+function formatBiquoteActual(e){
+ const raw=e.actual;
+ if(raw===null||raw===undefined||String(raw).trim()==='')return '';
+ const n=Number(raw);
+ if(!Number.isFinite(n))return String(raw);
+ const digits=Number.isInteger(e.digits)?Math.max(0,Math.min(4,e.digits)):((n%1===0)?0:2);
+ const value=n.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+ const multiplier=String(e.multiplier||'').toLowerCase();
+ const unit=String(e.unit||'').toLowerCase();
+ if(multiplier==='thousands')return value+'K';
+ if(multiplier==='millions')return value+'M';
+ if(multiplier==='billions')return value+'B';
+ if(unit==='percent'||unit==='%')return value+'%';
+ if(unit==='basis points')return value+' bps';
+ return value;
+}
+async function refreshBiquoteActuals(){
+ if(biquoteLoading)return biquoteLoading;
+ const now=Date.now();
+ const nearRelease=economicEvents.some(e=>{
+  if(e.actual&&String(e.actual).trim())return false;
+  const t=Date.parse(e.time);
+  return Number.isFinite(t)&&t>=now-3*60*60*1000&&t<=now+60*60*1000;
+ });
+ const minInterval=nearRelease?30*1000:5*60*1000;
+ if(now-biquoteLastLoaded<minInterval)return;
+ biquoteLoading=(async()=>{
+  try{
+   const from=new Date(Date.now()-6*60*60*1000).toISOString();
+   const to=new Date(Date.now()+36*60*60*1000).toISOString();
+   const url='https://biquote.io/api/calendar?'+new URLSearchParams({from,to,countries:'US,EU,GB,JP,AU,NZ,CA,CH,CN',importance:'low',limit:'500'});
+   const response=await fetch(url,{headers:{'Accept':'application/json'},cache:'no-store'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const feed=await response.json();
+   if(!Array.isArray(feed))throw new Error('Format biquote inattendu');
+   let changed=false;
+   for(const event of economicEvents){
+    if(event.actual!==null&&event.actual!==undefined&&String(event.actual).trim()!=='')continue;
+    const eventTime=Date.parse(event.time);
+    if(!Number.isFinite(eventTime))continue;
+    const key=economicEventKey(event.title);
+    if(!key)continue;
+    const candidates=feed.filter(item=>{
+     if(!item||item.actual===null||item.actual===undefined||String(item.actual).trim()==='')return false;
+     if(String(item.currency||'').toUpperCase()!==String(event.currency||'').toUpperCase())return false;
+     if(item.timeMode&&item.timeMode!=='exact')return false;
+     const itemTime=Date.parse(item.time);
+     return Number.isFinite(itemTime)&&Math.abs(itemTime-eventTime)<=4*60*60*1000&&economicEventKey(item.name)===key;
+    });
+    if(candidates.length!==1)continue;
+    const actual=formatBiquoteActual(candidates[0]);
+    if(!actual)continue;
+    event.actual=actual;
+    changed=true;
+   }
+   biquoteLastLoaded=Date.now();
+   if(changed){
+    try{localStorage.setItem(ECON_CACHE_KEY,JSON.stringify({savedAt:economicLastLoaded,events:economicEvents}))}catch(cacheError){console.warn('Cache annonces enrichies non enregistré',cacheError)}
+    renderEconomicHome();
+    if($('page-econ')&&$('page-econ').classList.contains('active'))renderEconomicFullList();
+   }
+   return changed;
+  }catch(err){
+   console.warn('Source secondaire du calendrier indisponible :',err);
+   biquoteLastLoaded=Date.now();
+   return false;
+  }finally{biquoteLoading=null}
+ })();
+ return biquoteLoading;
+}
 async function loadEconomicCalendar(force=false){
  if(economicLoading)return economicLoading;
  const cacheAge=economicLastLoaded?Date.now()-economicLastLoaded:Infinity;
  if(economicEvents.length)renderEconomicHome();
+ refreshBiquoteActuals();
  if(!force&&economicEvents.length&&cacheAge<5*60*1000){
   if($('page-econ').classList.contains('active'))renderEconomicFullList();
   return Promise.resolve(economicEvents);
@@ -1328,5 +1432,5 @@ let tdTouchStart=0;$('tdLightbox').addEventListener('touchstart',e=>{tdTouchStar
 function renderAll(){renderHome();renderTrading();renderAnalytics();renderCalendar();renderRisk();renderSettings()}
 // Raccourcis de création
 
-try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrier:',e)}loadEconomicCalendar();try{renderAll();nav('home');showBootOff()}catch(startError){console.error('TradeDesk affichage initial:',startError);showBootOff();const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}setInterval(()=>{if(!document.hidden)loadEconomicCalendar(true)},5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadEconomicCalendar(true)});window.addEventListener('focus',()=>loadEconomicCalendar(true));initCloudAuth();
+try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrier:',e)}loadEconomicCalendar();try{renderAll();nav('home');showBootOff()}catch(startError){console.error('TradeDesk affichage initial:',startError);showBootOff();const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}setInterval(()=>{if(!document.hidden){loadEconomicCalendar(true);refreshBiquoteActuals()}},5*60*1000);setInterval(()=>{if(!document.hidden)refreshBiquoteActuals()},30*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadEconomicCalendar(true);refreshBiquoteActuals()}});window.addEventListener('focus',()=>{loadEconomicCalendar(true);refreshBiquoteActuals()});initCloudAuth();
 })();
