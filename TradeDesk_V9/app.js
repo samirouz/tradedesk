@@ -784,7 +784,7 @@ async function refreshBiquoteActuals(){
    }
    // Dernier recours prudent : s'il ne reste qu'une annonce générique et une seule
    // annonce source à cette heure/devise, leur identité est non ambiguë.
-   const genericRemaining=economicEvents.filter(event=>genericEvent(event)&&!String(event.actual||'').trim());
+   const genericRemaining=economicEvents.filter(event=>genericEvent(event));
    for(const event of genericRemaining){
     const pool=feed.filter(item=>item&&item.name&&matchCandidate(event,item)&&!claimed.has(itemId(item)));
     const sameSlotEvents=genericRemaining.filter(other=>String(other.currency||'').toUpperCase()===String(event.currency||'').toUpperCase()&&Math.abs(Date.parse(other.time)-Date.parse(event.time))<=15*60*1000);
