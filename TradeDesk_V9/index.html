@@ -74,7 +74,7 @@ const SUPABASE_URL='https://nqlfzojgqavaatjllkgb.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_uQSq149Vn9zIaGomnoaPtQ_9_oSRBwu';
 const $=id=>document.getElementById(id);
 const specs={'MGC1!':10,'MES1!':5,'MNQ1!':2,'CL1!':1000,'XAUUSD':1,'BTCUSD':1};
-let supabase=null,user=null,data=null,filter='all',editingId=null,activeTradeId=null;
+let supabase=null,user=null,data=null,filter='all',editingId=null,activeTradeId=null,pendingTradeId=null;
 const money=n=>(Number(n)||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
@@ -110,11 +110,12 @@ async function persist(){
  const latestRoot=normalizeRoot(latest?.data);
  // Le journal V9 ne modifie que les trades. Les nouveaux trades arrivés depuis un autre appareil sont conservés.
  const byId=new Map((latestRoot.trades||[]).map(t=>[t.id,t]));
- for(const t of (data.trades||[]))byId.set(t.id,t);
+ const changed=(data.trades||[]).find(t=>t.id===pendingTradeId);
+ if(changed)byId.set(changed.id,changed);
  const merged={...latestRoot,trades:[...byId.values()]};
  const {error}=await withTimeout(supabase.from('tradedesk_data').upsert({user_id:user.id,data:merged,updated_at:new Date().toISOString()},{onConflict:'user_id'}),15000,'Écriture Supabase trop longue.');
  if(error)throw new Error('Écriture cloud : '+error.message);
- data=merged;setCloud('CLOUD · SYNCHRONISÉ',true);
+ data=merged;pendingTradeId=null;setCloud('CLOUD · SYNCHRONISÉ',true);
 }
 function getMetrics(t){
  const pv=Number(data?.settings?.instrumentSpecs?.[t.instrument]?.pointValue)||specs[t.instrument]||0;
@@ -188,6 +189,7 @@ $('tradeForm').addEventListener('submit',async e=>{
    trade={id,date:v.date,time:v.time,instrument:v.instrument,session:v.session,direction,timeframe:v.timeframe,bias:v.bias,market:v.market,notes:v.notes,entry,stop,target,qty,hasStop:true,hasPartial:false,partialQty:0,partialPrice:0,customRisk:false,customRiskUsd:0,riskUsd:0,createdAt:now,updatedAt:now,images:[],confluences:[],errors:[],audit:[],events:[{type:'entry',price:entry,qty,stop,target,at:now,label:'Entrée initiale'}]};
   }
   if(old)data.trades=data.trades.map(x=>x.id===id?trade:x);else data.trades.unshift(trade);
+  pendingTradeId=id;
   await persist();closeOverlay('formOverlay');render();
  }catch(err){$('formError').textContent=err.message||'Enregistrement impossible.'}
  finally{btn.disabled=false;btn.textContent='Enregistrer dans le cloud'}
@@ -207,7 +209,7 @@ async function closeTrade(t,m){
  const qty=m.remaining;if(!(qty>0))return;
  t.events=Array.isArray(t.events)?t.events:[{type:'entry',price:m.initialEntry,qty:m.initialQty,stop:m.stop,target:m.target,at:t.createdAt||new Date().toISOString(),label:'Entrée initiale'}];
  t.events.push({type:'exit',price,qty,reason:'manual',at:new Date().toISOString(),label:'Clôture manuelle'});
- t.finalExitPrice=price;t.updatedAt=new Date().toISOString();
+ t.finalExitPrice=price;t.updatedAt=new Date().toISOString();pendingTradeId=t.id;
  const b=$('closeCurrent');if(b){b.disabled=true;b.textContent='Enregistrement…'}
  try{await persist();closeOverlay('detailOverlay');render()}catch(e){$('detailError').textContent=e.message}
 }
