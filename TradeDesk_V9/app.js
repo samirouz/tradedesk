@@ -1167,7 +1167,7 @@ function analyticsAutoRows(){
  return [...real,...bt].filter(x=>Number.isFinite(Number(x.resultR))).sort((a,b)=>((a.date||'')+' '+(a.time||'')).localeCompare((b.date||'')+' '+(b.time||'')));
 }
 function analyticsHour(r){
- const raw=String(r.time||'').trim();const m=raw.match(/(\\d{1,2})[:hH]/);
+ const raw=String(r.time||'').trim();const m=raw.match(/(\d{1,2})[:hH]/);
  if(!m)return 'Heure non renseignée';
  const h=Math.max(0,Math.min(23,Number(m[1])));return String(h).padStart(2,'0')+'h–'+String((h+1)%24).padStart(2,'0')+'h';
 }
