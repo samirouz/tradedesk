@@ -1292,7 +1292,7 @@ function openTradeForm(t=null,source='real'){
  const html=`<div class="form-grid trade-entry-form"><input type="hidden" name="journalSource" value="${source}">
  <div class="form-section-title full">Position initiale</div>
  <div class="trade-date-time">${input('date','Date',t?.date||today(),'date',{required:true})}${input('time','Heure',t?.time||new Date().toTimeString().slice(0,5),'time')}</div>
- ${select('instrument','Instrument',state.settings.instruments,t?.instrument||state.settings.instruments[0])}
+ ${select('instrument','Instrument',[...state.settings.instruments,...(isCryptoPerp(t?.instrument)&&!state.settings.instruments.includes(t.instrument)?[t.instrument]:[])],t?.instrument||state.settings.instruments[0])}
  ${select('session','Session',['Asian','London','New York','Autre'],t?.session||'London')}
  ${select('direction','Position',['Long','Short'],t?.direction||'Long')}
  <input type="hidden" name="riskId" value="${esc(t?.riskId||'')}">
