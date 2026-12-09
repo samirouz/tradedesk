@@ -2096,3 +2096,35 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 #settings-data .settings-data-danger .settings-data-icon{color:#e0a0a0!important;border-color:rgba(193,112,112,.42)!important;background:rgba(193,112,112,.08)!important}
 #settings-data .settings-data-danger .settings-inline-note{border-color:rgba(193,112,112,.25)!important}
 @media(max-width:520px){#settings-data .settings-data-grid{grid-template-columns:1fr!important;gap:12px!important;margin-top:18px!important}#settings-data .settings-data-cloud,#settings-data .settings-data-danger{grid-column:1!important}#settings-data .settings-data-card{padding:16px!important;border-radius:17px!important;gap:13px!important}#settings-data .settings-data-actions{gap:9px!important}#settings-data .settings-data-actions .btn{font-size:13px!important;padding:11px 8px!important}}
+
+/* Journal — bouton Ajouter compact, intégré à la barre d'actions */
+#page-trading .journal-add-row{
+ display:flex!important;
+ justify-content:flex-end!important;
+ align-items:center!important;
+ margin:12px 0 15px!important;
+ padding:0!important;
+}
+#page-trading .journal-add-row .trade-new{
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:8px!important;
+ width:auto!important;
+ min-width:0!important;
+ min-height:44px!important;
+ padding:10px 19px!important;
+ border-radius:13px!important;
+ font-size:13px!important;
+ line-height:1!important;
+ font-weight:750!important;
+ letter-spacing:.1px!important;
+ box-shadow:0 4px 13px rgba(112,203,187,.14)!important;
+}
+@media(max-width:700px){
+ #page-trading .journal-add-row{margin:10px 0 13px!important}
+ #page-trading .journal-add-row .trade-new{
+  width:auto!important;min-width:0!important;min-height:43px!important;
+  padding:10px 18px!important;font-size:13px!important;border-radius:12px!important
+ }
+}
