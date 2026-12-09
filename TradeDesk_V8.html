@@ -524,26 +524,8 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 .analytics-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 .analytics-table{width:100%;border-collapse:collapse;min-width:430px;font-size:10px}.analytics-table th,.analytics-table td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.analytics-table th:first-child,.analytics-table td:first-child{text-align:left;max-width:155px;white-space:normal;overflow-wrap:anywhere}.analytics-table th{font-size:9px;color:var(--muted);font-weight:650}.analytics-table tr:last-child td{border-bottom:0}.analytics-table .best{color:var(--accent);font-weight:750}.analytics-sample{display:inline-block;padding:2px 5px;border-radius:5px;background:#f5efdf;color:#8a713d;font-size:8px;margin-left:4px}
 .analytics-footnote{font-size:10px;color:var(--muted);line-height:1.5;margin:16px 2px 6px}
-@media(max-width:430px){.analytics-controls{gap:7px}.analytics-kpi{padding:12px}.analytics-kpi strong{font-size:21px}}
-
-
-/* TradeDesk access — premium PIN keypad */
-.auth-gate,.pin-gate{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 0%,#263b35 0%,#111a19 48%,#0b1010 100%);display:flex;align-items:center;justify-content:center;padding:22px;color:#f5f7f4}
-.auth-box,.pin-box{width:min(100%,390px);background:linear-gradient(155deg,#1d2926 0%,#131b19 100%);border:1px solid #34443e;border-radius:28px;padding:28px 25px;box-shadow:0 28px 90px #0009;text-align:center}
-.auth-box .eyebrow,.pin-box .eyebrow{color:#9eb7a8;letter-spacing:2.5px;font-size:9px;font-weight:800}
-.auth-box h1,.pin-box h1{font-size:27px;letter-spacing:-.8px;margin:13px 0 7px;color:#f5f7f4}
-.auth-box p,.pin-box p{font-size:12px;color:#a8b7ae;line-height:1.6;margin:0 0 20px}
-.auth-box label{display:block;text-align:left;font-size:11px;margin:13px 0 6px;color:#b4c2b9}
-.auth-box input{width:100%;height:49px;border:1px solid #3b4d44;border-radius:13px;padding:0 13px;background:#101715;color:#f5f7f4;font:inherit}
-.auth-actions{display:grid;gap:9px;margin-top:18px}.auth-actions button{min-height:48px}.auth-switch{border:0;background:transparent;color:#a8c5b3;font:inherit;padding:10px}
-.auth-box .btn.primary,.pin-box .btn.primary{background:#c7e3d0;color:#132019;border:0;font-weight:800;border-radius:13px}
-.auth-error{font-size:12px;color:#ffaaa2;line-height:1.5;margin-top:12px;white-space:pre-wrap}.cloud-status{font-size:10px;color:var(--muted);padding:6px 10px;border:1px solid var(--line);border-radius:20px}.cloud-status.online{color:#27845b}
-.pin-gate{display:none;z-index:10000;overflow-y:auto}.pin-box{max-width:370px;padding:30px 25px 23px}
-.pin-brandmark{width:48px;height:48px;margin:0 auto 16px;border-radius:15px;background:linear-gradient(145deg,#d9f0df,#8db69b);color:#14241b;display:grid;place-items:center;font-size:21px;font-weight:900;box-shadow:0 8px 25px #8db69b33}
-.pin-user{width:100%;height:47px;border:1px solid #3b4d44;border-radius:12px;background:#101715;color:#f5f7f4;text-align:center;font:600 14px system-ui,sans-serif;outline:none;margin:8px 0 14px;padding:0 12px}
-.pin-dots{display:flex;justify-content:center;gap:13px;margin:14px 0 19px}.pin-dot{width:11px;height:11px;border:1px solid #71867a;border-radius:50%;background:transparent}.pin-dot.filled{background:#c7e3d0;border-color:#c7e3d0;box-shadow:0 0 12px #c7e3d066}
-.pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:270px;margin:0 auto}.pin-key{height:53px;border:1px solid #34443e;border-radius:14px;background:#202d28;color:#f5f7f4;font-size:20px;font-weight:650;cursor:pointer;touch-action:manipulation}.pin-key:active{background:#344a3e;transform:scale(.97)}.pin-key.subtle{font-size:11px;color:#a9b9ae}.pin-error{color:#ffaaa2;font-size:11px;min-height:18px;margin:10px 0 2px}.pin-actions{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:13px}.pin-actions button{font-size:11px}.pin-foot{color:#72857a;font-size:9px;margin-top:14px;letter-spacing:.4px}
-@media(max-height:700px){.pin-box{padding:20px}.pin-key{height:46px}.pin-dots{margin:10px 0 13px}}
+@media(max-width:430px){.analytics-controls{gap:7px}.analytics-kpi{padding:12px}.analytics-kpi strong{font-size:21px}}.cloud-status{font-size:10px;color:var(--muted);padding:6px 10px;border:1px solid var(--line);border-radius:20px}.cloud-status.online{color:#27845b}
+@media(max-height:700px){}
 \n/* Finition du menu latéral : libellés uniformes en capitales */\n.sidebar .nav button{ text-transform:uppercase; letter-spacing:.065em; font-size:12px; font-weight:650; }\n.sidebar .nav-label{ text-transform:uppercase; letter-spacing:.20em; }\n
 /* TradeDesk — correctifs de navigation et respiration mobile */
 @media(max-width:700px){
@@ -757,16 +739,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid #a9cbb4!important;bord
 .modal-bg{background:#1420199c;backdrop-filter:blur(7px)}
 .bottom-nav,.mobile-nav,.nav-bottom{background:#fffdf9!important;border:1px solid #e5e9e1!important;box-shadow:0 -8px 35px #243c2a12!important}
 .bottom-nav button.active,.mobile-nav button.active,.nav-bottom button.active{background:#e8f1e9!important;color:#286344!important;border-radius:18px!important}
-.auth-gate,.pin-gate{display:none}
-
-#pinGate{background:#f4f5f1}
-.auth-box,.pin-box{background:#fff!important;border:1px solid #e3e9e1!important;color:#1d3024!important;box-shadow:0 22px 65px #233c2b14!important}
-.auth-box h1,.pin-box h1{color:#203c2b!important}
-.auth-box p,.pin-box p,.auth-box label{color:#728076!important}
-.auth-box input,.pin-user{background:#f8faf7!important;color:#1d3024!important;border-color:#dce5dc!important}
-.auth-box .eyebrow,.pin-box .eyebrow{color:#527b60!important}
-.pin-key{background:#f3f7f2!important;color:#234a32!important;border:1px solid #e1e9e0!important;border-radius:15px!important}
-.auth-error{color:#b64c4c}
 
 #tdLightbox{position:fixed;inset:0;z-index:10020;background:rgba(8,13,10,.96);display:none;align-items:center;justify-content:center;padding:18px;touch-action:pan-y}
 #tdLightbox.open{display:flex}
@@ -774,7 +746,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #a9cbb4!important;bord
 #tdLightboxClose{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;width:46px;height:46px;border:1px solid #ffffff44;border-radius:50%;background:#ffffff1c;color:#fff;font-size:27px;line-height:1}
 #tdLightboxCaption{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:18px;right:18px;text-align:center;color:#fff9;font-size:12px}
 @media(min-width:900px){.main{padding-bottom:60px}}
-@media(max-width:600px){.main{padding:18px 14px calc(115px + env(safe-area-inset-bottom))}.masthead{align-items:flex-start;flex-direction:column}.sessions{justify-content:flex-start;gap:10px}.auth-box,.pin-box{padding:26px 22px}}
+@media(max-width:600px){.main{padding:18px 14px calc(115px + env(safe-area-inset-bottom))}.masthead{align-items:flex-start;flex-direction:column}.sessions{justify-content:flex-start;gap:10px}}
 </style>
 
 <style id="tradedesk-v9-obsidian-theme">
@@ -851,11 +823,6 @@ tbody tr:hover{background:#1b2630!important}
 .modal-bg{background:rgba(2,5,8,.82)!important;backdrop-filter:blur(10px)!important}
 .modal{background:#111820!important;color:#edf3f7!important;border:1px solid #34414d!important;border-radius:18px!important;box-shadow:0 25px 90px #000c!important}
 .modal-head{border-color:#2b3742!important}.modal-head h2{color:#f2f6f9!important}
-
-.auth-box,.pin-box{background:rgba(17,27,24,.94)!important;color:#f5f7f4!important;border:1px solid #3b4d44!important}
-.auth-box h1,.pin-box h1{color:#f5f7f4!important}.auth-box p,.pin-box p,.auth-box label{color:#aab8b0!important}
-.auth-box input,.pin-user{background:#101715!important;color:#f5f7f4!important;border-color:#3b4d44!important}
-.pin-key{background:#202d28!important;color:#f5f7f4!important;border-color:#34443e!important}
 
 #tdLightbox{background:rgba(3,6,9,.97)!important}
 @media(max-width:700px){.main{padding:16px 12px calc(112px + env(safe-area-inset-bottom))!important}.masthead{margin-bottom:18px!important}.page-head h1{font-size:25px!important}.panel{padding:13px!important}.metric{padding:12px!important}.session-card-time{font-size:18px!important}}
