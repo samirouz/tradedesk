@@ -2077,6 +2077,7 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
     <button class="auth-switch" id="authToggle" type="button">Créer mon compte</button>
    </form>
    <div class="auth-error" id="authError" role="status" aria-live="polite"></div>
+    <div id="authDiagnostic" class="auth-error" role="status" aria-live="polite" style="white-space:pre-wrap;margin-top:10px;font-size:11px;color:#aab0b8">Diagnostic : prêt</div>
    <div class="auth-security">Connexion privée · Synchronisation cloud</div>
   </div>
  </div>
@@ -2112,6 +2113,7 @@ function load(){
  }catch(e){localDataCorrupt=true;console.error('TradeDesk : lecture locale impossible, écriture bloquée pour protéger les données.',e);return structuredClone(defaults)}
 }
 
+function authDiag(message){const el=$('authDiagnostic');if(el)el.textContent='Diagnostic : '+message;console.info('[TradeDesk auth] '+message)}
 function setCloudStatus(message,online=true){const el=$('cloudStatus');if(el){el.textContent=message;el.classList.toggle('online',!!online)}}
 
 let supabaseClient=null,supabaseSdkPromise=null,currentUser=null,cloudSaveTimer=null,cloudBusy=false,cloudDirty=false,cloudLoadPromise=null,cloudWriteAllowed=false,authMode='login',authListener=null,authFlowVersion=0;let authSubmitInProgress=false;
@@ -2213,14 +2215,16 @@ function mergeCloudAndLocal(localData,cloudData){
  return merged;
 }
 async function loadCloudData(){
- if(cloudLoadPromise)return cloudLoadPromise;
+ authDiag('Début récupération des données cloud');
+ if(cloudLoadPromise){authDiag('Récupération cloud déjà en cours');return cloudLoadPromise;}
  cloudWriteAllowed=false;
  cloudLoadPromise=(async()=>{
   if(!currentUser||!supabaseClient)throw new Error('Session cloud absente');
   setCloudStatus('Cloud : récupération des données…');
   const result=await withTimeout(supabaseClient.from('tradedesk_data').select('data,updated_at').eq('user_id',currentUser.id).maybeSingle(),20000,'Lecture Supabase trop longue');
   const {data,error}=result;
-  if(error)throw new Error('Lecture cloud : '+(error.message||error.code||'erreur inconnue'));
+  if(error){authDiag('Échec lecture cloud : '+(error.message||error.code||'erreur inconnue'));throw new Error('Lecture cloud : '+(error.message||error.code||'erreur inconnue'))}
+  authDiag('Lecture cloud réussie');
   let cloudState=data?.data;
   if(typeof cloudState==='string'){
    try{cloudState=JSON.parse(cloudState)}catch(parseError){throw new Error('Les données cloud ne sont pas au format JSON attendu. Aucune donnée locale n’a été remplacée.')}
@@ -2282,6 +2286,7 @@ async function initCloudAuth(){
     // Le formulaire est l'unique propriétaire du flux SIGNED_IN :
     // il vérifie la session puis charge les données. Ne jamais lancer ici
     // une seconde récupération concurrente qui pourrait rouvrir le portail.
+    authDiag('Événement Supabase : '+event+(session?.user?' · utilisateur présent':' · sans utilisateur'));
     if(event==='SIGNED_IN')return;
     if(authSubmitInProgress&&event==='SIGNED_OUT')return;
     if(event==='SIGNED_OUT'){currentUser=null;cloudWriteAllowed=false;setCloudStatus('Cloud : déconnecté');return}
@@ -2349,6 +2354,7 @@ $('authForm').addEventListener('submit',async e=>{
  if(!email||!password){errorBox.textContent='Saisis ton adresse e-mail et ton mot de passe.';return}
  authFlowVersion++;
  authSubmitInProgress=true;
+ authDiag('Formulaire envoyé : appel Supabase en cours');
  submit.disabled=true;submit.textContent='Connexion…';
  errorBox.textContent='Vérification des identifiants…';
  try{
@@ -2356,7 +2362,8 @@ $('authForm').addEventListener('submit',async e=>{
   let result;
   if(mode==='signup')result=await withTimeout(client.auth.signUp({email,password}),15000,'Création du compte trop longue');
   else result=await withTimeout(client.auth.signInWithPassword({email,password}),15000,'Connexion trop longue');
-  if(result.error)throw result.error;
+  if(result.error){authDiag('Supabase refuse : '+(result.error.message||result.error.code||'erreur'));throw result.error}
+  authDiag('Supabase répond sans erreur');
   const session=result.data?.session;
   const user=result.data?.user||session?.user;
   if(!session||!user){
@@ -2369,6 +2376,7 @@ $('authForm').addEventListener('submit',async e=>{
   if(!verified.data?.session?.user||verified.data.session.user.id!==user.id){
    throw new Error('Connexion acceptée, mais la session ne reste pas enregistrée sur cet appareil. Aucune donnée n’a été modifiée.');
   }
+  authDiag('Session confirmée et relue dans Safari');
   currentUser=verified.data.session.user;cloudWriteAllowed=false;
   // Garder l’écran de connexion visible jusqu’à la fin du chargement des données.
   setCloudStatus('Cloud : connecté · récupération des données…');
@@ -2379,11 +2387,13 @@ $('authForm').addEventListener('submit',async e=>{
    showLocalMode('Cloud : synchronisation impossible · '+(syncError?.message||'erreur inconnue').slice(0,140));
   }
  }catch(err){
+  authDiag('Échec connexion : '+(err?.message||'erreur inconnue'));
   console.error('TradeDesk connexion:',err);
   errorBox.textContent=err?.message||'Connexion impossible. Réessaie.';
   setCloudStatus('Cloud : connexion échouée');
  }finally{
   authSubmitInProgress=false;
+  authDiag('Fin de la tentative de connexion');
   submit.disabled=false;
   submit.textContent=mode==='login'?'Se connecter':'Créer mon compte';
  }
