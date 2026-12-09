@@ -2165,7 +2165,7 @@ function getTradeDataCounts(d){return {trades:d?.trades?.length||0,backtests:d?.
 function mergeCloudAndLocal(localData,cloudData){
  const base=Object.assign(structuredClone(defaults),cloudData||{}),local=Object.assign(structuredClone(defaults),localData||{});
  const merged=Object.assign({},local,base);
- const mergeArray=(a,b)=>{const out=[],seen=new Set();[...(Array.isArray(b)?b:[]),...(Array.isArray(a)?a:[])].forEach(item=>{const key=item&&typeof item==='object'?(item.id||item.uuid||item.key):String(item);if(seen.has(key))return;seen.add(key);out.push(item)});return out};
+ const mergeArray=(a,b)=>{const out=[],seen=new Set();[...(Array.isArray(b)?b:[]),...(Array.isArray(a)?a:[])].forEach(item=>{const key=item&&typeof item==='object'?(item.id||item.uuid||item.key||JSON.stringify(item)):String(item);if(seen.has(key))return;seen.add(key);out.push(item)});return out};
  ['trades','opportunities','strategies','campaigns','realRefs','risks'].forEach(k=>merged[k]=mergeArray(local[k],base[k]));
  merged.days=Object.assign({},local.days||{},base.days||{});
  merged.settings=Object.assign({},local.settings||{},base.settings||{});
@@ -2187,6 +2187,7 @@ async function loadCloudData(){
   }
   if(cloudState&&hasDataObject(cloudState)){
    state=mergeCloudAndLocal(state,cloudState);
+   await withTimeout(writeCloudSnapshot(),20000,'Synchronisation des données fusionnées trop longue');
    try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){console.warn('TradeDesk : cache local non actualisé',e)}
    cloudDirty=false;renderAll();nav('home');$('authGate').style.display='none';showBootOff();
    const c=getTradeDataCounts(state);setCloudStatus('Cloud : synchronisé · '+c.trades+' trades / '+c.backtests+' backtests',true);
