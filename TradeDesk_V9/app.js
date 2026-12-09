@@ -652,7 +652,7 @@ function renderEconomicRows(rows,emptyText,groupByDay=true){
  sorted.forEach(e=>{const key=parisDate(new Date(e.time));if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e)});
  return [...groups.entries()].map(([day,events])=>{
   const sample=events[0],label=parisDayLabel(sample.time);
-  const marker=day===today?'AUJOURD’HUI':day===tomorrow?'DEMAIN':'AGENDA';
+  const marker=day===today?'ANNONCES DU JOUR':day===tomorrow?'DEMAIN':'AGENDA';
   const eventRows=events.map(e=>{
    const idx=economicEvents.indexOf(e);
    const values=`<div class="econ-values">${e.forecast?'<span class="econ-value forecast"><small>Prévision</small><b>'+esc(e.forecast)+'</b></span>':''}${e.previous?'<span class="econ-value previous"><small>Précédent</small><b>'+esc(e.previous)+'</b></span>':''}<span class="econ-value actual"><small>Réel</small><b>${e.actual?esc(e.actual):'En attente'}</b></span></div>`;
