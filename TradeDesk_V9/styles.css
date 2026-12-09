@@ -1924,3 +1924,81 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 .settings-accordion-content textarea{width:100%;min-height:110px;box-sizing:border-box}
 .settings-accordion-content .form-actions{display:flex;justify-content:flex-end;margin-top:12px}
 .settings-accordion-content .form-actions .btn{min-width:132px}
+
+/* TradeDesk — bibliothèque : vraies cartes-boutons accordéon */
+#settings-library details.settings-accordion{
+ display:block!important;
+ margin:14px 0!important;
+ padding:0!important;
+ border:1px solid #304650!important;
+ border-radius:17px!important;
+ background:linear-gradient(145deg,rgba(26,43,51,.98),rgba(16,28,35,.98))!important;
+ box-shadow:0 5px 16px rgba(0,0,0,.14)!important;
+ overflow:hidden!important;
+}
+#settings-library details.settings-accordion>summary{
+ appearance:none!important;
+ -webkit-appearance:none!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:space-between!important;
+ gap:12px!important;
+ width:100%!important;
+ min-height:68px!important;
+ box-sizing:border-box!important;
+ padding:16px 17px!important;
+ margin:0!important;
+ list-style:none!important;
+ cursor:pointer!important;
+ color:#edf5f5!important;
+ font-family:inherit!important;
+ font-size:16px!important;
+ line-height:1.25!important;
+ font-weight:700!important;
+}
+#settings-library details.settings-accordion>summary::-webkit-details-marker{display:none!important}
+#settings-library details.settings-accordion>summary::marker{content:""!important;display:none!important}
+#settings-library details.settings-accordion>summary:after{
+ content:"＋"!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ flex:0 0 34px!important;
+ width:34px!important;
+ height:34px!important;
+ border:1px solid #45616a!important;
+ border-radius:11px!important;
+ color:#80d7c8!important;
+ background:rgba(117,205,190,.08)!important;
+ font-size:20px!important;
+ font-weight:400!important;
+}
+#settings-library details.settings-accordion[open]>summary{
+ border-bottom:1px solid #304650!important;
+ background:rgba(111,203,188,.055)!important;
+}
+#settings-library details.settings-accordion[open]>summary:after{content:"−"!important}
+#settings-library details.settings-accordion>summary span{
+ flex:1!important;min-width:0!important;
+}
+#settings-library details.settings-accordion>summary small{
+ display:inline-flex!important;align-items:center!important;
+ flex:none!important;margin:0 0 0 auto!important;padding:5px 9px!important;
+ border:1px solid #354d56!important;border-radius:999px!important;
+ background:#172831!important;color:#a8bec0!important;
+ font-size:11px!important;line-height:1!important;font-weight:650!important;
+ white-space:nowrap!important;
+}
+#settings-library .settings-accordion-content{
+ padding:14px 15px 16px!important;
+ border:0!important;
+}
+#settings-library .settings-accordion-content>.muted{
+ margin:0 0 12px!important;font-size:12px!important;line-height:1.5!important;
+}
+#settings-library .settings-accordion-content .settings-add-row{margin-top:13px!important}
+@media(max-width:520px){
+ #settings-library details.settings-accordion{margin:12px 0!important;border-radius:15px!important}
+ #settings-library details.settings-accordion>summary{min-height:64px!important;padding:14px!important;font-size:15px!important}
+ #settings-library details.settings-accordion>summary:after{flex-basis:32px!important;width:32px!important;height:32px!important}
+}
