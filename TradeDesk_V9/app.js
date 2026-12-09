@@ -934,39 +934,40 @@ document.addEventListener('click',ev=>{const trigger=ev.target.closest('[data-ec
 let biquoteLoading=null;
 let biquoteLastLoaded=0;
 function economicEventKey(title){
- const s=String(title||'').toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9]+/g,' ').trim();
- if(!s||/^(publication economique americaine|publication de la reserve federale americaine|publication economique)$/.test(s))return '';
- if(/core.*(cpi|consumer price)|core inflation/.test(s))return 'core_cpi';
- if(/(cpi|consumer price index|inflation rate)/.test(s))return 'cpi';
- if(/core.*(ppi|producer price)/.test(s))return 'core_ppi';
- if(/(ppi|producer price index)/.test(s))return 'ppi';
- if(/initial.*(jobless|unemployment)|initial claims/.test(s))return 'initial_jobless_claims';
- if(/continuing.*(jobless|unemployment)|continuing claims/.test(s))return 'continuing_jobless_claims';
- if(/non.?farm|payrolls|employment change/.test(s))return 'employment_change';
- if(/unemployment rate/.test(s))return 'unemployment_rate';
- if(/average hourly earnings|hourly earnings/.test(s))return 'hourly_earnings';
- if(/employment cost index/.test(s))return 'employment_cost_index';
- if(/fomc.*statement/.test(s))return 'fomc_statement';
- if(/fomc.*press conference/.test(s))return 'fomc_press_conference';
- if(/fomc.*rate decision|fed.*rate decision|federal funds rate|interest rate decision/.test(s))return 'fed_rate_decision';
- if(/personal consumption|\bpce\b/.test(s))return 'pce';
- if(/gross domestic product|\bgdp\b/.test(s))return 'gdp';
- if(/retail sales/.test(s))return 'retail_sales';
- if(/jolts|job openings/.test(s))return 'jolts';
- if(/durable goods/.test(s))return 'durable_goods';
- if(/ism.*manufacturing|manufacturing pmi/.test(s))return 'ism_manufacturing';
- if(/ism.*services|services pmi/.test(s))return 'ism_services';
- if(/industrial production/.test(s))return 'industrial_production';
- if(/housing starts/.test(s))return 'housing_starts';
- if(/trade balance/.test(s))return 'trade_balance';
- if(/consumer confidence/.test(s))return 'consumer_confidence';
- if(/business inventories/.test(s))return 'business_inventories';
- if(/eia.*distillate.*stocks|distillate.*stocks/.test(s))return 'eia_distillate_stocks';
- if(/eia.*gasoline.*stocks|gasoline.*stocks/.test(s))return 'eia_gasoline_stocks';
- if(/eia.*heating oil.*stocks|heating oil.*stocks/.test(s))return 'eia_heating_oil_stocks';
- if(/eia.*crude.*stocks|crude oil inventories|crude oil stocks/.test(s))return 'eia_crude_oil_stocks';
- if(/natural gas storage|natural gas inventories/.test(s))return 'eia_natural_gas_storage';
- return s.replace(/\b(mom|yoy|qoq|sa|saar|advance|preliminary|final)\b/g,'').replace(/\s+/g,' ').trim();
+ const value=String(title||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9]+/g,' ').trim();
+ if(!value)return '';
+ if(/core.*(cpi|consumer price)|core inflation/.test(value))return 'core_cpi';
+ if(/(cpi|consumer price index|inflation rate)/.test(value))return 'cpi';
+ if(/core.*(ppi|producer price)/.test(value))return 'core_ppi';
+ if(/(ppi|producer price index)/.test(value))return 'ppi';
+ if(/initial.*(jobless|unemployment)|initial claims/.test(value))return 'initial_jobless_claims';
+ if(/continuing.*(jobless|unemployment)|continuing claims/.test(value))return 'continuing_jobless_claims';
+ if(/non.?farm|payrolls|employment change/.test(value))return 'employment_change';
+ if(/unemployment rate/.test(value))return 'unemployment_rate';
+ if(/average hourly earnings|hourly earnings/.test(value))return 'hourly_earnings';
+ if(/employment cost index/.test(value))return 'employment_cost_index';
+ if(/fomc.*press conference|conference de presse.*fed|fed press conference/.test(value))return 'fomc_press_conference';
+ if(/fomc.*(rate decision|statement)|fed.*(rate decision|decision.*taux)|decision.*fed.*taux|federal funds rate|interest rate decision/.test(value))return 'fed_rate_decision';
+ if(/projections? economiques?.*fed|fed.*economic projections|summary of economic projections|fomc projections/.test(value))return 'fomc_projections';
+ if(/annonce.*reserve federale|communique.*fed|fed statement|fomc statement/.test(value))return 'fomc_statement';
+ if(/personal consumption|\bpce\b/.test(value))return 'pce';
+ if(/gross domestic product|\bgdp\b/.test(value))return 'gdp';
+ if(/retail sales/.test(value))return 'retail_sales';
+ if(/jolts|job openings/.test(value))return 'jolts';
+ if(/durable goods/.test(value))return 'durable_goods';
+ if(/ism.*manufacturing|manufacturing pmi/.test(value))return 'ism_manufacturing';
+ if(/ism.*services|services pmi/.test(value))return 'ism_services';
+ if(/industrial production/.test(value))return 'industrial_production';
+ if(/housing starts/.test(value))return 'housing_starts';
+ if(/trade balance/.test(value))return 'trade_balance';
+ if(/consumer confidence/.test(value))return 'consumer_confidence';
+ if(/business inventories/.test(value))return 'business_inventories';
+ if(/eia.*distillate.*stocks|distillate.*stocks/.test(value))return 'eia_distillate_stocks';
+ if(/eia.*gasoline.*stocks|gasoline.*stocks/.test(value))return 'eia_gasoline_stocks';
+ if(/eia.*heating oil.*stocks|heating oil.*stocks/.test(value))return 'eia_heating_oil_stocks';
+ if(/eia.*crude.*stocks|crude oil inventories|crude oil stocks/.test(value))return 'eia_crude_oil_stocks';
+ if(/natural gas storage|natural gas inventories/.test(value))return 'eia_natural_gas_storage';
+ return '';
 }
 function economicComparableValue(value){
  if(value===null||value===undefined||String(value).trim()==='')return null;
@@ -1120,19 +1121,6 @@ function updateEconomicDropdownLabels(){const currency=getEconomicMultiSelection
 function syncEconomicSelectAll(type){const boxes=[...document.querySelectorAll(type==='currency'?'[data-econ-currency]':'[data-econ-impact]')],all=document.querySelector('[data-econ-all="'+type+'"]');if(all)all.checked=boxes.length>0&&boxes.every(x=>x.checked)}
 function renderEconomicFullList(){const host=$('economicFullList');if(!host)return;const currencies=getEconomicMultiSelection('currency'),impacts=getEconomicMultiSelection('impact'),range=Number($('econRange')?.value||7),now=new Date(),end=new Date(now.getTime()+range*86400000);let rows=economicEvents.filter(e=>{const d=new Date(e.time);return d>=new Date(now.getTime()-6*3600000)&&d<=end&&currencies.includes(e.currency)&&impacts.includes(e.impact)});host.innerHTML=renderEconomicRows(rows,`Aucune annonce ne correspond à ces filtres sur cette période.`)}
 function renderEconomicFull(){renderEconomicFullList();loadEconomicCalendar()}
-// Actualisation automatique : vérification secondaire rapprochée autour des publications,
-// calendrier principal au plus toutes les 60 secondes. Pause lorsque l’onglet est masqué.
-setInterval(()=>{
- if(document.hidden)return;
- const now=Date.now();
- if(economicEvents.some(e=>{const t=Date.parse(e.time);return Number.isFinite(t)&&t>=now-3*60*60*1000&&t<=now+60*60*1000&&(!e.actual||!String(e.actual).trim())}))refreshBiquoteActuals();
- if(!economicLoading&&now-economicLastLoaded>=15*60*1000)loadEconomicCalendar(true);
-},30*1000);
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden)return;
- if(Date.now()-economicLastLoaded>=15*60*1000)loadEconomicCalendar(true);
- else refreshBiquoteActuals();
-});
 document.querySelectorAll('[data-econ-currency],[data-econ-impact]').forEach(box=>box.addEventListener('change',()=>{const type=box.hasAttribute('data-econ-currency')?'currency':'impact';syncEconomicSelectAll(type);updateEconomicDropdownLabels();renderEconomicFullList()}));
 document.querySelectorAll('[data-econ-all]').forEach(box=>box.addEventListener('change',()=>{const type=box.dataset.econAll,selector=type==='currency'?'[data-econ-currency]':'[data-econ-impact]';document.querySelectorAll(selector).forEach(x=>x.checked=box.checked);updateEconomicDropdownLabels();renderEconomicFullList()}));
 syncEconomicSelectAll('currency');syncEconomicSelectAll('impact');updateEconomicDropdownLabels();renderEconomicFullList();
@@ -1773,5 +1761,9 @@ let tdTouchStart=0;$('tdLightbox').addEventListener('touchstart',e=>{tdTouchStar
 function renderAll(){renderHome();renderTrading();renderAnalytics();renderCalendar();renderRisk();renderSettings()}
 // Raccourcis de création
 
-try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrier:',e)}loadEconomicCalendar();try{renderAll();nav('home');showBootOff()}catch(startError){console.error('TradeDesk affichage initial:',startError);showBootOff();const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}setInterval(()=>{if(!document.hidden){if(Date.now()-economicLastLoaded>=15*60*1000)loadEconomicCalendar(true);refreshBiquoteActuals()}},30*1000);setInterval(()=>{if(!document.hidden)refreshBiquoteActuals()},30*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(Date.now()-economicLastLoaded>=15*60*1000)loadEconomicCalendar(true);else refreshBiquoteActuals()}});window.addEventListener('focus',()=>{if(Date.now()-economicLastLoaded>=15*60*1000)loadEconomicCalendar(true);else refreshBiquoteActuals()});initCloudAuth();
+try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrier:',e)}loadEconomicCalendar();try{renderAll();nav('home');showBootOff()}catch(startError){console.error('TradeDesk affichage initial:',startError);showBootOff();const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}const refreshEconomicSources=()=>{if(document.hidden)return;const now=Date.now();if(!economicLoading&&now-economicLastLoaded>=15*60*1000)loadEconomicCalendar(true);else refreshBiquoteActuals()};
+setInterval(refreshEconomicSources,30*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshEconomicSources()});
+window.addEventListener('focus',refreshEconomicSources);
+initCloudAuth();
 })();
