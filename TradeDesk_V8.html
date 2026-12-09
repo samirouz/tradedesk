@@ -7,88 +7,43 @@
 <meta name="apple-mobile-web-app-title" content="TradeDesk">
 <title>TradeDesk — Espace de trading</title>
 <style>
-:root{--bg:#111214;--surface:#17191d;--surface2:#1d2025;--line:#2a2d33;--text:#f2f3f4;--muted:#9298a2;--accent:#c8d6ce;--green:#86c9a6;--red:#e58b91;--amber:#d9bb7b;--blue:#9db6d9;--radius:13px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;letter-spacing:-.1px}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:block}.sidebar{display:none!important}.brand{padding:0 9px 31px}.brand strong{font-size:17px;letter-spacing:-.7px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.7px;margin-top:5px}.nav-label{font-size:9px;letter-spacing:1.7px;color:#737983;padding:12px 10px 8px}.nav{display:grid;gap:3px}.nav button{border:0;background:transparent;color:#aeb3bb;text-align:left;padding:11px 10px;border-radius:8px;display:flex;gap:11px;align-items:center;font-size:12px}.nav button:hover,.nav button.active{background:#22262b;color:#fff}.nav button.active{box-shadow:inset 2px 0 #c8d6ce}.nav .ico{width:17px;text-align:center;color:#aab0b8}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:13px 9px 0;color:#777e88;font-size:10px;line-height:1.7}.main{min-width:0;width:100%;max-width:1500px;margin:auto;padding:23px clamp(16px,3vw,42px) 55px}.masthead{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-bottom:17px;border-bottom:1px solid var(--line);margin-bottom:26px}.mast-left{display:flex;align-items:center;gap:12px}.wordmark{font-size:17px;font-weight:700;letter-spacing:-.7px}.mast-date{font-size:11px;color:var(--muted);margin-top:4px}.sessions{display:flex;gap:17px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.session{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--muted);white-space:nowrap}.dot{width:6px;height:6px;border-radius:50%;background:#626872}.dot.open{background:var(--green);box-shadow:0 0 0 3px #86c9a61c}.session b{color:#e2e4e7;font-size:10px;font-weight:650}.mast-actions{display:flex;gap:7px;align-items:center}.page{display:none}.page.active{display:block}.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:23px}.eyebrow{font-size:9px;color:var(--muted);letter-spacing:1.6px;text-transform:uppercase;margin-bottom:7px}.page-head h1{font-size:26px;letter-spacing:-1.1px;margin:0;font-weight:650}.subtitle{color:var(--muted);font-size:12px;margin-top:7px;line-height:1.5}.btn{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;padding:9px 12px;font-size:11px;font-weight:600}.btn:hover{background:#22262b}.btn.primary{background:#d4ded8;color:#171a18;border-color:#d4ded8}.btn.primary:hover{background:#e2ebe5}.btn.danger{background:#b63f49;color:#fff;border-color:#b63f49}.btn.danger:hover{background:#96313a;border-color:#96313a}.btn.small{padding:6px 8px;font-size:10px}.btn:disabled{opacity:.45;cursor:not-allowed}.menu-btn{display:none}.text-link{border:0;background:none;color:#c9d8cf;padding:0;font-size:11px}.muted{color:var(--muted)}.positive{color:var(--green)}.negative{color:var(--red)}.amber{color:var(--amber)}.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:25px 0 12px}.section-title h2{font-size:14px;font-weight:650;margin:0}.section-title p{font-size:10px;color:var(--muted);margin:5px 0 0}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(230px,1fr);gap:20px}.rule{border-top:1px solid var(--line);margin:17px 0}.metric-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:20px 0 22px}.metric{padding:15px 18px 15px 0;border-right:1px solid var(--line);margin-right:18px}.metric:last-child{border:0;margin:0}.metric label{display:block;color:var(--muted);font-size:10px}.metric strong{display:block;font-size:23px;font-weight:650;letter-spacing:-.8px;margin-top:8px}.metric small{font-size:10px;color:var(--muted)}.panel{border-top:1px solid var(--line);padding-top:15px;min-width:0}.panel h3{font-size:12px;font-weight:650;margin:0 0 13px}.chartbox{height:205px;position:relative}.chartbox svg{width:100%;height:100%;overflow:visible}.chart-empty{height:100%;display:grid;place-items:center;color:var(--muted);font-size:11px;border:1px dashed var(--line);border-radius:9px;text-align:center;padding:20px}.donut-wrap{display:flex;align-items:center;gap:18px}.donut{width:112px;height:112px;border-radius:50%;position:relative;display:grid;place-items:center;flex:none;background:conic-gradient(#86c9a6 var(--pct,0%),#30343b 0)}.donut:after{content:"";position:absolute;inset:9px;background:var(--bg);border-radius:50%}.donut span{position:relative;z-index:1;font-size:21px;font-weight:700}.donut-info{display:grid;gap:8px;font-size:11px;color:var(--muted)}.donut-info b{color:var(--text);font-size:12px}.feed-list{display:grid;gap:0}.feed-item{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);align-items:center}.feed-item:last-child{border:0}.feed-time{font-size:11px;color:#c7cbd1;font-variant-numeric:tabular-nums}.feed-title{font-size:11px}.feed-meta{font-size:9px;color:var(--muted);margin-top:4px}.impact{font-size:9px;border:1px solid var(--line);border-radius:5px;padding:4px 6px;color:var(--muted)}.impact.high{color:var(--red);border-color:#58383c}.notice{padding:12px 13px;border-left:2px solid var(--amber);background:#211f1a;color:#d8c99e;font-size:10px;line-height:1.6;border-radius:0 7px 7px 0}.table-wrap{overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}table{border-collapse:collapse;width:100%;min-width:650px;font-size:11px}th{text-align:left;color:var(--muted);font-size:9px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;padding:12px 10px}td{padding:12px 10px;border-top:1px solid #262a30;color:#dce0e4;white-space:nowrap}tbody tr:hover{background:#1a1d22}.empty{padding:28px 15px;text-align:center;color:var(--muted);font-size:11px;line-height:1.7}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:13px}.control,input,select,textarea{background:#171a1f;color:var(--text);border:1px solid #343941;border-radius:8px;padding:10px 11px;width:100%;font-size:12px;min-width:0;outline:none}.control:focus,input:focus,select:focus,textarea:focus{border-color:#9cafa4}.toolbar input,.toolbar select{width:auto;min-width:130px}.field{display:grid;gap:6px;min-width:0}.field label{font-size:10px;color:#aeb4bd}.field small{font-size:9px;color:var(--muted)}textarea{min-height:75px;resize:vertical;line-height:1.5}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field.full{grid-column:1/-1}.modal-bg{display:none;position:fixed;inset:0;background:#08090bdc;z-index:80;align-items:center;justify-content:center;padding:12px}.modal-bg.open{display:flex}.modal{width:min(820px,100%);max-height:94%;overflow:auto;background:#171a1f;border:1px solid #3a3f47;border-radius:13px;padding:19px}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:17px}.modal-head h2{font-size:17px;margin:0}.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.stars{display:flex;gap:3px}.star{border:0;background:transparent;color:#606873;font-size:17px;padding:1px 2px}.star.on{color:#e3c477}.tag{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:5px;padding:4px 7px;color:#c2c7ce;font-size:9px;margin:2px}.status{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:4px 7px;font-size:9px;color:var(--muted)}.status.good{color:var(--green);border-color:#385b48}.status.bad{color:var(--red);border-color:#604047}.status.warn{color:var(--amber);border-color:#594d32}.tabs{display:flex;gap:15px;border-bottom:1px solid var(--line);margin:0 0 17px;overflow:auto}.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:10px 1px;font-size:11px;white-space:nowrap}.tabs button.active{color:var(--text);border-color:#c8d6ce}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal-head{text-align:center;color:var(--muted);font-size:9px;padding:7px}.cal-day{border:1px solid var(--line);border-radius:7px;min-height:65px;padding:7px;text-align:left;background:transparent;color:var(--text);font-size:10px}.cal-day.today{border-color:#9aafa2}.cal-day.selected{background:#29332e;border-color:#93ad9d}.cal-day .cal-dot{display:block;font-size:8px;color:var(--green);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.cal-day .cal-dot.none{color:var(--amber)}.cal-day:disabled{opacity:.3}.day-detail{border-top:1px solid var(--line);padding-top:15px;margin-top:17px}.psych-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.psych-item{border:1px solid var(--line);padding:9px;border-radius:8px}.psych-item label{display:block;font-size:9px;color:var(--muted);margin-bottom:7px}.psych-item select{padding:7px}.list-rows{display:grid;gap:8px}.list-row{display:flex;gap:8px;align-items:center}.list-row input{flex:1}.campaign{border-bottom:1px solid var(--line);padding:13px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}.campaign strong{font-size:12px}.campaign small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.risk-bar{height:5px;background:#343941;border-radius:10px;overflow:hidden;margin-top:8px}.risk-bar span{display:block;height:100%;background:var(--green)}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,12px);opacity:0;background:#dce9e0;color:#151b17;padding:10px 14px;border-radius:8px;font-size:11px;font-weight:700;z-index:120;transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}.privacy{font-size:10px;color:var(--muted)}.hidden{display:none!important}
+
+:root{--bg:#111214;--surface:#17191d;--surface2:#1d2025;--line:#2a2d33;--text:#f2f3f4;--muted:#9298a2;--accent:#c8d6ce;--green:#86c9a6;--red:#e58b91;--amber:#d9bb7b;--blue:#9db6d9;--radius:13px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;letter-spacing:-.1px}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:block}.sidebar{display:none!important}.brand{padding:0 9px 31px}.brand strong{font-size:17px;letter-spacing:-.7px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.7px;margin-top:5px}.nav-label{font-size:9px;letter-spacing:1.7px;color:#737983;padding:12px 10px 8px}.nav{display:grid;gap:3px}.nav button{border:0;background:transparent;color:#aeb3bb;text-align:left;padding:11px 10px;border-radius:8px;display:flex;gap:11px;align-items:center;font-size:12px}.nav button:hover,.nav button.active{background:#22262b;color:#fff}.nav button.active{box-shadow:inset 2px 0 #c8d6ce}.nav .ico{width:17px;text-align:center;color:#aab0b8}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:13px 9px 0;color:#777e88;font-size:10px;line-height:1.7}.main{min-width:0;width:100%;max-width:1500px;margin:auto;padding:23px clamp(16px,3vw,42px) 55px}.masthead{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-bottom:17px;border-bottom:1px solid var(--line);margin-bottom:26px}.mast-left{display:flex;align-items:center;gap:12px}.wordmark{font-size:17px;font-weight:700;letter-spacing:-.7px}.sessions{display:flex;gap:17px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.session{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--muted);white-space:nowrap}.dot{width:6px;height:6px;border-radius:50%;background:#626872}.dot.open{background:var(--green);box-shadow:0 0 0 3px #86c9a61c}.session b{color:#e2e4e7;font-size:10px;font-weight:650}.mast-actions{display:flex;gap:7px;align-items:center}.page{display:none}.page.active{display:block}.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:23px}.eyebrow{font-size:9px;color:var(--muted);letter-spacing:1.6px;text-transform:uppercase;margin-bottom:7px}.page-head h1{font-size:26px;letter-spacing:-1.1px;margin:0;font-weight:650}.subtitle{color:var(--muted);font-size:12px;margin-top:7px;line-height:1.5}.btn{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;padding:9px 12px;font-size:11px;font-weight:600}.btn:hover{background:#22262b}.btn.primary{background:#d4ded8;color:#171a18;border-color:#d4ded8}.btn.primary:hover{background:#e2ebe5}.btn.danger{background:#b63f49;color:#fff;border-color:#b63f49}.btn.danger:hover{background:#96313a;border-color:#96313a}.btn.small{padding:6px 8px;font-size:10px}.btn:disabled{opacity:.45;cursor:not-allowed}.text-link{border:0;background:none;color:#c9d8cf;padding:0;font-size:11px}.muted{color:var(--muted)}.positive{color:var(--green)}.negative{color:var(--red)}.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:25px 0 12px}.section-title h2{font-size:14px;font-weight:650;margin:0}.section-title p{font-size:10px;color:var(--muted);margin:5px 0 0}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(230px,1fr);gap:20px}.rule{border-top:1px solid var(--line);margin:17px 0}.metric-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:20px 0 22px}.metric{padding:15px 18px 15px 0;border-right:1px solid var(--line);margin-right:18px}.metric:last-child{border:0;margin:0}.metric label{display:block;color:var(--muted);font-size:10px}.metric strong{display:block;font-size:23px;font-weight:650;letter-spacing:-.8px;margin-top:8px}.metric small{font-size:10px;color:var(--muted)}.panel{border-top:1px solid var(--line);padding-top:15px;min-width:0}.panel h3{font-size:12px;font-weight:650;margin:0 0 13px}.chart-empty{height:100%;display:grid;place-items:center;color:var(--muted);font-size:11px;border:1px dashed var(--line);border-radius:9px;text-align:center;padding:20px}.donut-wrap{display:flex;align-items:center;gap:18px}.donut{width:112px;height:112px;border-radius:50%;position:relative;display:grid;place-items:center;flex:none;background:conic-gradient(#86c9a6 var(--pct,0%),#30343b 0)}.donut:after{content:"";position:absolute;inset:9px;background:var(--bg);border-radius:50%}.donut span{position:relative;z-index:1;font-size:21px;font-weight:700}.donut-info{display:grid;gap:8px;font-size:11px;color:var(--muted)}.donut-info b{color:var(--text);font-size:12px}.impact{font-size:9px;border:1px solid var(--line);border-radius:5px;padding:4px 6px;color:var(--muted)}.impact.high{color:var(--red);border-color:#58383c}.table-wrap{overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}table{border-collapse:collapse;width:100%;min-width:650px;font-size:11px}th{text-align:left;color:var(--muted);font-size:9px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;padding:12px 10px}td{padding:12px 10px;border-top:1px solid #262a30;color:#dce0e4;white-space:nowrap}tbody tr:hover{background:#1a1d22}.empty{padding:28px 15px;text-align:center;color:var(--muted);font-size:11px;line-height:1.7}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:13px}.control,input,select,textarea{background:#171a1f;color:var(--text);border:1px solid #343941;border-radius:8px;padding:10px 11px;width:100%;font-size:12px;min-width:0;outline:none}.control:focus,input:focus,select:focus,textarea:focus{border-color:#9cafa4}.toolbar input,.toolbar select{width:auto;min-width:130px}.field{display:grid;gap:6px;min-width:0}.field label{font-size:10px;color:#aeb4bd}.field small{font-size:9px;color:var(--muted)}textarea{min-height:75px;resize:vertical;line-height:1.5}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field.full{grid-column:1/-1}.modal-bg{display:none;position:fixed;inset:0;background:#08090bdc;z-index:80;align-items:center;justify-content:center;padding:12px}.modal-bg.open{display:flex}.modal{width:min(820px,100%);max-height:94%;overflow:auto;background:#171a1f;border:1px solid #3a3f47;border-radius:13px;padding:19px}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:17px}.modal-head h2{font-size:17px;margin:0}.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.star{border:0;background:transparent;color:#606873;font-size:17px;padding:1px 2px}.star.on{color:#e3c477}.tag{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:5px;padding:4px 7px;color:#c2c7ce;font-size:9px;margin:2px}.status{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:4px 7px;font-size:9px;color:var(--muted)}.status.good{color:var(--green);border-color:#385b48}.status.bad{color:var(--red);border-color:#604047}.status.warn{color:var(--amber);border-color:#594d32}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal-head{text-align:center;color:var(--muted);font-size:9px;padding:7px}.cal-day{border:1px solid var(--line);border-radius:7px;min-height:65px;padding:7px;text-align:left;background:transparent;color:var(--text);font-size:10px}.cal-day.today{border-color:#9aafa2}.cal-day.selected{background:#29332e;border-color:#93ad9d}.cal-day .cal-dot{display:block;font-size:8px;color:var(--green);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.cal-day .cal-dot.none{color:var(--amber)}.cal-day:disabled{opacity:.3}.day-detail{border-top:1px solid var(--line);padding-top:15px;margin-top:17px}.list-rows{display:grid;gap:8px}.list-row{display:flex;gap:8px;align-items:center}.list-row input{flex:1}.campaign{border-bottom:1px solid var(--line);padding:13px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}.campaign strong{font-size:12px}.campaign small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.risk-bar{height:5px;background:#343941;border-radius:10px;overflow:hidden;margin-top:8px}.risk-bar span{display:block;height:100%;background:var(--green)}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,12px);opacity:0;background:#dce9e0;color:#151b17;padding:10px 14px;border-radius:8px;font-size:11px;font-weight:700;z-index:120;transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}.hidden{display:none!important}
 @media(max-width:950px){.sessions{gap:9px}.split{grid-template-columns:1fr}.metric{margin-right:10px;padding-right:10px}.metric-strip{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:700px){.app{display:block}.main{padding:13px 13px calc(82px + env(safe-area-inset-bottom))}.masthead{align-items:flex-start;flex-wrap:wrap;margin-bottom:22px;padding-bottom:13px}.mast-left{min-width:0}.menu-btn{display:none}.sessions{width:100%;justify-content:space-between;gap:5px}.session{font-size:9px}.mast-actions{margin-left:auto}.page-head h1{font-size:23px}.page-head{align-items:flex-start}.metric-strip{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.metric{border-right:0;margin:0;padding:9px 5px 9px 0}.metric strong{font-size:21px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.psych-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.modal{padding:14px}.calendar-grid{gap:2px}.cal-day{min-height:51px;padding:5px 3px;font-size:9px}.mast-actions .btn{padding:7px 8px}.donut-wrap{gap:12px}}
+@media(max-width:700px){.app{display:block}.main{padding:13px 13px calc(82px + env(safe-area-inset-bottom))}.masthead{align-items:flex-start;flex-wrap:wrap;margin-bottom:22px;padding-bottom:13px}.mast-left{min-width:0}.sessions{width:100%;justify-content:space-between;gap:5px}.session{font-size:9px}.mast-actions{margin-left:auto}.page-head h1{font-size:23px}.page-head{align-items:flex-start}.metric-strip{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.metric{border-right:0;margin:0;padding:9px 5px 9px 0}.metric strong{font-size:21px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.modal{padding:14px}.calendar-grid{gap:2px}.cal-day{min-height:51px;padding:5px 3px;font-size:9px}.mast-actions .btn{padding:7px 8px}.donut-wrap{gap:12px}}
 
-.td-logo{width:38px;height:38px;flex:none}.td-logo svg{width:100%;height:100%;display:block}.masthead{margin-bottom:20px;padding-bottom:14px}.market-board{border:1px solid var(--line);background:linear-gradient(145deg,#171b1d,#131619);border-radius:15px;padding:16px;margin-bottom:17px}.market-board-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.market-board-head h2{font-size:17px;margin:0;letter-spacing:-.4px}.paris-clock{display:grid;text-align:right;gap:3px}.paris-clock span,.next-label{font-size:8px;letter-spacing:1.5px;color:var(--muted)}.paris-clock strong{font-size:19px;font-variant-numeric:tabular-nums;letter-spacing:1px}.session-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.session-card{border:1px solid var(--line);border-radius:11px;padding:11px 10px;background:#191d21;min-width:0}.session-card-top{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:9px;letter-spacing:.8px}.session-card-top .dot{width:7px;height:7px}.session-card-time{font-size:22px;font-weight:650;letter-spacing:1px;font-variant-numeric:tabular-nums;margin:8px 0 5px}.session-card-state{font-size:9px;color:var(--muted)}.session-card-state.open{color:var(--green)}.session-card-hours{font-size:8px;color:#777f89;margin-top:7px}.next-open{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.next-open strong{font-size:13px;font-variant-numeric:tabular-nums}.next-open .countdown{font-size:19px;letter-spacing:1px}.market-footnote{font-size:8px;color:#707782;margin-top:9px;line-height:1.4}.economic-home{border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:23px}.economic-home .section-title{margin-bottom:5px}.economic-home .section-title h2{font-size:15px}.home-overview-head{margin:0 0 8px}.home-overview-head h1{font-size:19px}.menu-sheet{display:none;position:fixed;z-index:70;bottom:calc(65px + env(safe-area-inset-bottom));right:12px;width:min(240px,calc(100vw - 24px));padding:8px;background:#20242a;border:1px solid #3a4048;border-radius:12px;box-shadow:0 12px 35px #0009}.menu-sheet.open{display:grid}.menu-sheet button{border:0;border-radius:7px;background:transparent;color:var(--text);text-align:left;padding:12px;font-size:12px}.menu-sheet button:active,.menu-sheet button:hover{background:#30363e}.bottom-nav{display:grid}.main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
-@media(max-width:700px){.masthead{margin-bottom:14px;padding-top:4px}.session-cards{gap:6px}.session-card{padding:9px 7px}.session-card-time{font-size:18px}.market-board{padding:13px}.economic-home{padding:12px}.main{padding-left:12px;padding-right:12px}.page-head{margin-bottom:15px}}
-
-/* Navigation basse TradeDesk — barre compacte et cohérente avec le thème */
-.bottom-nav{
-  position:fixed;
-  z-index:80;
-  left:0;
-  right:0;
-  bottom:0;
-  display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
-  gap:0;
-  padding:7px 5px calc(7px + env(safe-area-inset-bottom));
-  background:rgba(22,24,28,.97);
-  border-top:1px solid #2a2d33;
-  box-shadow:0 -8px 24px rgba(0,0,0,.22);
-  backdrop-filter:blur(16px);
-  -webkit-backdrop-filter:blur(16px);
-}
-.bottom-nav button{
-  min-width:0;
-  min-height:48px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:4px;
-  padding:5px 2px;
-  border:0;
-  border-radius:9px;
-  background:transparent;
-  color:#9298a2;
-  font:inherit;
-  cursor:pointer;
-  -webkit-appearance:none;
-  appearance:none;
-}
-.bottom-nav button span{font-size:19px;line-height:1.1}
-.bottom-nav button small{font-size:10px;line-height:1.2;white-space:nowrap}
-.bottom-nav button.active{color:#c8d6ce;background:#252a2e}
-.bottom-nav button:active{background:#30363e}
-@media(min-width:701px){
-  .bottom-nav{left:50%;right:auto;width:min(620px,calc(100% - 32px));transform:translateX(-50%);border:1px solid #2a2d33;border-bottom:0;border-radius:14px 14px 0 0}
-}
+.td-logo{width:38px;height:38px;flex:none}.td-logo svg{width:100%;height:100%;display:block}.masthead{margin-bottom:20px;padding-bottom:14px}.economic-home{border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:23px}.economic-home .section-title{margin-bottom:5px}.economic-home .section-title h2{font-size:15px}.main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+@media(max-width:700px){.masthead{margin-bottom:14px;padding-top:4px}.economic-home{padding:12px}.main{padding-left:12px;padding-right:12px}.page-head{margin-bottom:15px}}
 
 
 /* TradeDesk V1 — identité premium lumineuse (aperçu à tester) */
 :root{--bg:#f5f3ed;--surface:#fffefa;--surface2:#f0eee7;--line:#e5e1d7;--text:#202b27;--muted:#7d8780;--accent:#234b3d;--green:#287653;--red:#bd625e;--amber:#a77c36;--blue:#536f89;--radius:17px}
 body{background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.18px}
-.main{max-width:1280px;padding-top:20px}.masthead{border-color:var(--line)}.wordmark{font-size:19px;letter-spacing:-.8px;font-weight:750}.mast-date,.subtitle,.muted{color:var(--muted)}
+.main{max-width:1280px;padding-top:20px}.masthead{border-color:var(--line)}.wordmark{font-size:19px;letter-spacing:-.8px;font-weight:750}.subtitle,
+.muted{color:var(--muted)}
 .btn{background:var(--surface);border-color:var(--line);color:var(--text);border-radius:11px;padding:10px 13px}.btn:hover{background:var(--surface2)}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.primary:hover{background:#315d4d}.text-link{color:var(--accent)}
-.panel,.economic-home,.market-board{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:0 5px 18px rgba(46,55,46,.035)}.panel{border-top:1px solid var(--line)}.market-board{background:linear-gradient(145deg,#fffefa,#f0f3eb)}.session-card{background:#fffefa;border-color:var(--line);border-radius:13px}.session-card-time{color:var(--accent)}.session-card-hours,.market-footnote{color:#8a938c}.paris-clock strong{color:var(--accent)}.economic-home{margin-bottom:22px}.metric-strip{border-color:var(--line)}.metric{border-color:var(--line)}.metric strong{color:var(--text);font-weight:700}.metric label{color:var(--muted)}.donut{background:conic-gradient(var(--green) var(--pct,0%),#e6e7df 0)}.donut:after{background:var(--surface)}.donut-info b{color:var(--text)}
-input,select,textarea,.control{background:#fffefa;color:var(--text);border-color:#dedbd1;border-radius:11px}input:focus,select:focus,textarea:focus,.control:focus{border-color:#789887;box-shadow:0 0 0 3px rgba(40,118,83,.09)}.field label{color:#59675f}.modal{background:#fffefa;color:var(--text);border-color:var(--line);border-radius:19px;box-shadow:0 20px 70px rgba(25,35,29,.18)}.modal-bg{background:rgba(31,42,35,.38);backdrop-filter:blur(5px)}.modal-head h2{color:var(--text)}.table-wrap{border-color:var(--line)}td{color:var(--text);border-color:var(--line)}tbody tr:hover{background:#f5f4ee}th{color:var(--muted)}.cal-day{background:#fffefa;color:var(--text);border-color:var(--line);border-radius:10px;min-height:62px}.cal-day.today{border-color:#719783}.cal-day.selected{background:#e7efe8;border-color:#719783}.cal-day .cal-dot{color:var(--green)}.day-detail{border-color:var(--line)}.notice{background:#f8f1df;color:#795f2c;border-color:#c49b53;border-radius:10px}.status{border-color:var(--line);color:var(--muted)}.status.good{color:var(--green);border-color:#b9d5c4}.status.bad{color:var(--red);border-color:#e3c1bd}.status.warn{color:var(--amber);border-color:#e2d3ae}.risk-bar{background:#e8e8df}.risk-bar span{background:var(--green)}.menu-sheet{background:#fffefa;border-color:var(--line);box-shadow:0 12px 35px rgba(35,45,37,.14)}.menu-sheet button{color:var(--text)}.menu-sheet button:hover{background:var(--surface2)}.bottom-nav{background:rgba(255,254,250,.96);border-color:var(--line);box-shadow:0 -5px 24px rgba(37,48,39,.07);backdrop-filter:blur(16px)}.bottom-nav button{color:#7e8981}.bottom-nav button.active{color:var(--accent);background:#e9efe9}.toast{background:var(--accent);color:white}
-@media(max-width:700px){.main{padding:12px 13px calc(88px + env(safe-area-inset-bottom))}.page-head h1{font-size:25px;letter-spacing:-.8px}.metric-strip{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:8px 12px}.metric{padding:10px 5px}.metric strong{font-size:22px}.market-board{padding:13px}.session-card-time{font-size:18px}.session-card{padding:10px 7px}.session-card-hours{font-size:7px}.economic-home{padding:13px}.panel{padding:14px}.bottom-nav{padding:7px 5px calc(7px + env(safe-area-inset-bottom));border-radius:17px 17px 0 0}.bottom-nav button small{font-size:10px}.modal{max-height:90dvh;padding:16px;border-radius:18px}.calendar-grid{gap:4px}.cal-day{min-height:52px;padding:6px 4px}.cal-day .cal-dot{font-size:7px}}
+.panel,
+.economic-home{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:0 5px 18px rgba(46,55,46,.035)}.panel{border-top:1px solid var(--line)}.economic-home{margin-bottom:22px}.metric-strip{border-color:var(--line)}.metric{border-color:var(--line)}.metric strong{color:var(--text);font-weight:700}.metric label{color:var(--muted)}.donut{background:conic-gradient(var(--green) var(--pct,0%),#e6e7df 0)}.donut:after{background:var(--surface)}.donut-info b{color:var(--text)}
+input,select,textarea,.control{background:#fffefa;color:var(--text);border-color:#dedbd1;border-radius:11px}input:focus,select:focus,textarea:focus,.control:focus{border-color:#789887;box-shadow:0 0 0 3px rgba(40,118,83,.09)}.field label{color:#59675f}.modal{background:#fffefa;color:var(--text);border-color:var(--line);border-radius:19px;box-shadow:0 20px 70px rgba(25,35,29,.18)}.modal-bg{background:rgba(31,42,35,.38);backdrop-filter:blur(5px)}.modal-head h2{color:var(--text)}.table-wrap{border-color:var(--line)}td{color:var(--text);border-color:var(--line)}tbody tr:hover{background:#f5f4ee}th{color:var(--muted)}.cal-day{background:#fffefa;color:var(--text);border-color:var(--line);border-radius:10px;min-height:62px}.cal-day.today{border-color:#719783}.cal-day.selected{background:#e7efe8;border-color:#719783}.cal-day .cal-dot{color:var(--green)}.day-detail{border-color:var(--line)}.status{border-color:var(--line);color:var(--muted)}.status.good{color:var(--green);border-color:#b9d5c4}.status.bad{color:var(--red);border-color:#e3c1bd}.status.warn{color:var(--amber);border-color:#e2d3ae}.risk-bar{background:#e8e8df}.risk-bar span{background:var(--green)}.toast{background:var(--accent);color:white}
+@media(max-width:700px){.main{padding:12px 13px calc(88px + env(safe-area-inset-bottom))}.page-head h1{font-size:25px;letter-spacing:-.8px}.metric-strip{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:8px 12px}.metric{padding:10px 5px}.metric strong{font-size:22px}.economic-home{padding:13px}.panel{padding:14px}.modal{max-height:90dvh;padding:16px;border-radius:18px}.calendar-grid{gap:4px}.cal-day{min-height:52px;padding:6px 4px}.cal-day .cal-dot{font-size:7px}}
 
 
 /* TradeDesk — refonte visuelle fidèle à la maquette mobile premium */
 :root{--bg:#f7f4ee;--surface:#fffefa;--surface2:#f2efe7;--line:#e7e1d6;--text:#17231e;--muted:#78847d;--accent:#155b3b;--green:#16834f;--red:#d46b68;--amber:#b1843c;--blue:#294c86;--radius:20px}
 body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI",sans-serif;letter-spacing:-.2px}
-.main{max-width:1180px;padding-top:22px}.masthead{border:0;margin-bottom:12px;padding:8px 0 12px}.td-logo{width:44px;height:44px}.td-logo svg rect{fill:#e7efe8}.td-logo svg path{stroke:#155b3b}.wordmark{font-size:22px;letter-spacing:-1px}.mast-date{font-size:12px}
-.home-greeting{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:12px 0 20px}.home-greeting h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,5vw,43px);font-weight:500;letter-spacing:-1.5px;margin:0}.home-greeting h1 em{font-style:normal;color:#17633f}.home-greeting p{font-size:13px;color:#69766f;margin:6px 0 0}.home-period{border:1px solid var(--line);background:var(--surface);padding:10px 13px;border-radius:13px;display:grid;gap:3px;min-width:130px}.home-period span{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}.home-period strong{font-size:11px}
+.main{max-width:1180px;padding-top:22px}.masthead{border:0;margin-bottom:12px;padding:8px 0 12px}.td-logo{width:44px;height:44px}.td-logo svg rect{fill:#e7efe8}.td-logo svg path{stroke:#155b3b}.wordmark{font-size:22px;letter-spacing:-1px}
+.home-greeting{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:12px 0 20px}.home-greeting h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,5vw,43px);font-weight:500;letter-spacing:-1.5px;margin:0}.home-greeting h1 em{font-style:normal;color:#17633f}.home-greeting p{font-size:13px;color:#69766f;margin:6px 0 0}
 .panel,.home-hero{background:var(--surface);border:1px solid var(--line);border-radius:21px;padding:18px;box-shadow:0 7px 22px rgba(54,62,48,.055)}.home-hero{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;align-items:center;min-height:185px;background:linear-gradient(115deg,#fffefa 0%,#f4f5ed 100%);margin-bottom:14px;overflow:hidden}.hero-copy{display:grid;gap:7px}.hero-copy .eyebrow{margin:0;color:#78877c}.hero-copy strong{font-size:37px;letter-spacing:-1.5px;color:#17633f}.hero-copy small{color:var(--muted);font-size:11px}.hero-chart{height:145px;min-width:0}.hero-chart svg{width:100%;height:100%;overflow:visible}.hero-chart .chart-empty{border:0;background:linear-gradient(180deg,transparent,#e8f1e7);border-radius:15px;color:#89948c}
 .home-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 15px}.home-kpi{display:flex;align-items:center;gap:11px;padding:15px 13px;background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 16px rgba(54,62,48,.04);min-width:0}.kpi-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;font-size:20px;flex:none;background:#edf4ed;color:#17633f}.kpi-icon.gold{background:#f7f0e3;color:#ad8137}.kpi-icon.blue{background:#edf0f8;color:#294c86}.home-kpi label{display:block;font-size:10px;color:var(--muted)}.home-kpi strong{display:block;font-size:21px;letter-spacing:-.6px;margin-top:4px;white-space:nowrap}
-.home-lower-grid{display:block;margin-bottom:14px}.home-card-title{display:flex;align-items:center;gap:9px;margin-bottom:17px}.home-card-title h2{font-size:15px;margin:0;font-weight:700}.title-mark{font-size:20px;color:#17633f}.gold-text{color:#a77b35}.home-summary .donut{width:112px;height:112px;background:conic-gradient(#16834f var(--pct,0%),#e6e9e2 0)}.home-summary .donut:after{background:var(--surface)}.home-summary .donut-info{grid-template-columns:1fr 1fr;gap:13px 18px}.home-summary .donut-info b{font-size:15px;color:var(--text)}.discipline-value{font-size:36px;color:#17633f;font-weight:750;letter-spacing:-1px}.home-discipline p{font-size:12px;margin:3px 0 8px}.home-discipline>small{font-size:10px;color:var(--muted)}
-.home-bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.home-bottom-grid .panel{min-width:0}.session-card{background:#fffefa;border:1px solid var(--line);border-radius:14px}.session-card-time{color:#244c3b}.next-open{border-color:var(--line)}.next-open strong{color:#244c3b}.market-footnote{color:#89938c}.economic-home{background:var(--surface)}.feed-item{border-color:var(--line)}.feed-time{color:#526158}.section-title h2{font-size:15px}.table-wrap{border-color:var(--line);border-radius:13px;background:var(--surface)}
-.bottom-nav{background:rgba(255,254,250,.96);border:1px solid var(--line);box-shadow:0 -5px 24px rgba(45,55,44,.08);backdrop-filter:blur(18px);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.bottom-nav button{color:#78847d;border-radius:13px;min-height:54px}.bottom-nav button span{font-size:20px}.bottom-nav button small{font-size:10px}.bottom-nav button.active{background:#e9f1e9;color:#155b3b;font-weight:700}
+.home-lower-grid{display:block;margin-bottom:14px}.home-card-title{display:flex;align-items:center;gap:9px;margin-bottom:17px}.home-card-title h2{font-size:15px;margin:0;font-weight:700}.title-mark{font-size:20px;color:#17633f}.home-summary .donut{width:112px;height:112px;background:conic-gradient(#16834f var(--pct,0%),#e6e9e2 0)}.home-summary .donut:after{background:var(--surface)}.home-summary .donut-info{grid-template-columns:1fr 1fr;gap:13px 18px}.home-summary .donut-info b{font-size:15px;color:var(--text)}.economic-home{background:var(--surface)}.section-title h2{font-size:15px}.table-wrap{border-color:var(--line);border-radius:13px;background:var(--surface)}
 input,select,textarea,.control{background:#fffefa;color:var(--text);border-color:#e2ddd2;border-radius:12px}.btn{background:#fffefa;color:var(--text);border-color:var(--line);border-radius:12px}.btn.primary{background:#155b3b;color:#fff;border-color:#155b3b}.modal{background:#fffefa;color:var(--text);border-color:var(--line)}.modal-bg{background:rgba(28,39,32,.4)}.cal-day{background:#fffefa;color:var(--text);border-color:var(--line)}.cal-day.selected{background:#e9f1e9;border-color:#77a188}.toast{background:#155b3b;color:#fff}
-@media(max-width:700px){.main{padding:10px 13px calc(90px + env(safe-area-inset-bottom))}.masthead{padding:5px 0 10px;margin-bottom:7px}.mast-actions .btn{font-size:10px}.home-greeting{align-items:flex-start;margin:10px 1px 15px}.home-greeting h1{font-size:32px}.home-greeting p{font-size:11px;max-width:235px;line-height:1.45}.home-period{min-width:0;padding:8px 9px}.home-period span{font-size:8px}.home-period strong{font-size:9px}.home-hero{grid-template-columns:1fr;gap:2px;padding:15px;min-height:0}.hero-copy{grid-template-columns:1fr auto;align-items:center;gap:4px}.hero-copy .eyebrow{grid-column:1/-1}.hero-copy strong{font-size:34px}.hero-copy small{align-self:end;margin-bottom:7px}.hero-chart{height:115px;margin-top:0}.home-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.home-kpi{padding:11px 9px;gap:8px;border-radius:15px}.kpi-icon{width:33px;height:33px;font-size:17px}.home-kpi label{font-size:9px}.home-kpi strong{font-size:19px}.home-lower-grid{grid-template-columns:1fr;gap:10px}.panel{padding:15px;border-radius:18px}.home-card-title{margin-bottom:14px}.home-card-title h2{font-size:14px}.home-summary .donut-wrap{justify-content:flex-start}.home-summary .donut-info{flex:1}.home-discipline{padding:14px 16px}.discipline-value{font-size:31px}.home-bottom-grid{grid-template-columns:1fr;gap:10px}.home-bottom-grid .session-cards{gap:6px}.home-bottom-grid .session-card{padding:10px 7px}.home-bottom-grid .session-card-time{font-size:18px}.home-bottom-grid .session-card-hours{font-size:8px}.bottom-nav{left:0;right:0;width:100%;transform:none;border-radius:18px 18px 0 0;border-bottom:0}.bottom-nav button{min-height:49px}.bottom-nav button small{font-size:9px}.page-head h1{font-family:Georgia,serif;font-weight:500}.metric-strip{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 11px}.metric strong{color:var(--text)}.metric{padding:9px 4px}}
+@media(max-width:700px){.main{padding:10px 13px calc(90px + env(safe-area-inset-bottom))}.masthead{padding:5px 0 10px;margin-bottom:7px}.mast-actions .btn{font-size:10px}.home-greeting{align-items:flex-start;margin:10px 1px 15px}.home-greeting h1{font-size:32px}.home-greeting p{font-size:11px;max-width:235px;line-height:1.45}.home-hero{grid-template-columns:1fr;gap:2px;padding:15px;min-height:0}.hero-copy{grid-template-columns:1fr auto;align-items:center;gap:4px}.hero-copy .eyebrow{grid-column:1/-1}.hero-copy strong{font-size:34px}.hero-copy small{align-self:end;margin-bottom:7px}.hero-chart{height:115px;margin-top:0}.home-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.home-kpi{padding:11px 9px;gap:8px;border-radius:15px}.kpi-icon{width:33px;height:33px;font-size:17px}.home-kpi label{font-size:9px}.home-kpi strong{font-size:19px}.home-lower-grid{grid-template-columns:1fr;gap:10px}.panel{padding:15px;border-radius:18px}.home-card-title{margin-bottom:14px}.home-card-title h2{font-size:14px}.home-summary .donut-wrap{justify-content:flex-start}.home-summary .donut-info{flex:1}.page-head h1{font-family:Georgia,serif;font-weight:500}.metric-strip{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 11px}.metric strong{color:var(--text)}.metric{padding:9px 4px}}
 @media(min-width:701px){.home-kpis{gap:14px}.home-hero{grid-template-columns:220px minmax(0,1fr)}.home-lower-grid{grid-template-columns:1fr 1fr}}
 
 
 /* Accueil — ajustements demandés : sobriété, confidentialité, horloges et période du graphique */
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .mast-actions{margin-left:auto}
-.privacy-toggle{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--accent);box-shadow:0 3px 12px rgba(35,50,40,.06);padding:0}
-.privacy-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.privacy-toggle[aria-pressed="true"]{background:#e6efe8;border-color:#a9c4b1;color:#155b3b}
 .home-greeting{margin:12px 1px 14px;align-items:center}
 .home-greeting h1{font-size:clamp(30px,5vw,40px)}
 .world-clocks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 17px}
@@ -112,7 +67,6 @@ input,select,textarea,.control{background:#fffefa;color:var(--text);border-color
 @media(max-width:700px){
  .masthead{border:0;margin-bottom:4px;padding:5px 0 7px}
  .mast-actions{gap:0}
- .privacy-toggle{width:38px;height:38px}
  .home-greeting{margin:9px 1px 12px}
  .home-greeting h1{font-size:31px}
  .world-clocks{gap:7px;margin-bottom:13px}
@@ -132,18 +86,13 @@ input,select,textarea,.control{background:#fffefa;color:var(--text);border-color
  .home-lower-grid{margin-top:12px}
 }
 @media(max-width:360px){.clock-face{width:38px;height:38px}.clock-time{font-size:14px}.world-clock{padding:8px 4px}}
-/* Le mode discret masque les valeurs sensibles dans tout le dashboard, pas les libellés. */
-body.privacy-on .home-kpi strong,body.privacy-on #homeTotalR,body.privacy-on .discipline-value,body.privacy-on .donut span,body.privacy-on .donut-info b,body.privacy-on .home-summary b,body.privacy-on .home-hero text,body.privacy-on .metric strong,body.privacy-on td[data-sensitive],body.privacy-on .sensitive-value{filter:blur(8px);user-select:none}
-body.privacy-on .home-hero .hero-chart svg{filter:blur(7px)}
 
 
 /* Calendrier économique TradingView — intégration gratuite */
 .econ-caption{font-size:10px;color:var(--muted);margin:0 0 10px;line-height:1.5}
-.economic-list{display:grid;gap:0;min-width:0}.econ-event{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:11px;align-items:center;padding:13px 2px;border-bottom:1px solid var(--line)}.econ-event:last-child{border-bottom:0}.econ-event-time{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap}.econ-event-title{font-size:12px;font-weight:650;line-height:1.35;color:var(--text)}.econ-event-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;line-height:1.4}.econ-pill{display:inline-flex;align-items:center;gap:3px;padding:3px 6px;border:1px solid var(--line);border-radius:999px;background:#f7f8f4;color:var(--muted);font-size:9px;white-space:nowrap}.econ-pill b{color:var(--text);font-weight:700}.econ-pill.actual{border-color:#c9dfd0;background:#f0f7f1}.econ-pill.forecast{border-color:#e7d8b6;background:#fffaf0}.econ-pill.previous{border-color:#d9dfe5;background:#f5f7f9}.econ-impact{font-size:9px;border-radius:6px;padding:5px 7px;white-space:nowrap;border:1px solid var(--line);color:var(--muted)}.econ-impact.high{color:#b64d56;border-color:#e8c6c7;background:#fff4f3}.econ-impact.medium{color:#98702c;border-color:#e7d8b6;background:#fffaf0}.econ-impact.low{color:#64766a;border-color:#d4ded6;background:#f5f8f4}.econ-day{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:13px 2px 5px;font-weight:700}.econ-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:9px;align-items:end;margin:16px 0 12px}.econ-filters label{display:grid;gap:5px;font-size:9px;color:var(--muted)}.econ-filters select{background:var(--surface);color:var(--text);padding:9px 8px}.econ-filters .btn{height:36px}.econ-expand-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#f7f8f3;color:var(--accent);font:600 11px inherit;cursor:pointer}.econ-expand-btn span{font-size:14px}
-.econ-source{font-size:9px;color:var(--muted);padding-top:12px;border-top:1px solid var(--line);line-height:1.5}.econ-source a{color:var(--accent)}.econ-intro{font-size:11px;color:var(--muted);line-height:1.65;background:#f3f4ed;border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-top:13px}
-.tv-credit{font-size:9px;color:var(--muted);text-align:right;margin-top:8px}
-.tv-credit a{color:var(--accent);text-decoration:none}
-@media(max-width:700px){.econ-full-panel{padding:13px}.econ-intro{font-size:10px}.econ-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.econ-filters .btn{grid-column:1/-1}.econ-event{grid-template-columns:54px minmax(0,1fr) auto;gap:8px}.econ-event-title{font-size:11px}.econ-impact{font-size:8px;padding:4px 5px}}
+.economic-list{display:grid;gap:0;min-width:0}.econ-event{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:11px;align-items:center;padding:13px 2px;border-bottom:1px solid var(--line)}.econ-event:last-child{border-bottom:0}.econ-event-time{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap}.econ-event-title{font-size:12px;font-weight:650;line-height:1.35;color:var(--text)}.econ-pill{display:inline-flex;align-items:center;gap:3px;padding:3px 6px;border:1px solid var(--line);border-radius:999px;background:#f7f8f4;color:var(--muted);font-size:9px;white-space:nowrap}.econ-pill b{color:var(--text);font-weight:700}.econ-pill.actual{border-color:#c9dfd0;background:#f0f7f1}.econ-pill.forecast{border-color:#e7d8b6;background:#fffaf0}.econ-pill.previous{border-color:#d9dfe5;background:#f5f7f9}.econ-impact{font-size:9px;border-radius:6px;padding:5px 7px;white-space:nowrap;border:1px solid var(--line);color:var(--muted)}.econ-impact.high{color:#b64d56;border-color:#e8c6c7;background:#fff4f3}.econ-impact.medium{color:#98702c;border-color:#e7d8b6;background:#fffaf0}.econ-impact.low{color:#64766a;border-color:#d4ded6;background:#f5f8f4}.econ-day{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:13px 2px 5px;font-weight:700}.econ-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:9px;align-items:end;margin:16px 0 12px}.econ-filters label{display:grid;gap:5px;font-size:9px;color:var(--muted)}.econ-filters select{background:var(--surface);color:var(--text);padding:9px 8px}.econ-filters .btn{height:36px}.econ-expand-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#f7f8f3;color:var(--accent);font:600 11px inherit;cursor:pointer}.econ-expand-btn span{font-size:14px}
+.econ-source{font-size:9px;color:var(--muted);padding-top:12px;border-top:1px solid var(--line);line-height:1.5}.econ-source a{color:var(--accent)}
+@media(max-width:700px){.econ-full-panel{padding:13px}.econ-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.econ-filters .btn{grid-column:1/-1}.econ-event{grid-template-columns:54px minmax(0,1fr) auto;gap:8px}.econ-event-title{font-size:11px}.econ-impact{font-size:8px;padding:4px 5px}}
 
 
 /* Fiche de trade — résultat calculé compact */
@@ -170,10 +119,10 @@ body.privacy-on .home-hero .hero-chart svg{filter:blur(7px)}
 #page-trading .trade-history-head span{font-size:11px;color:var(--muted)}
 #page-trading .trade-cards{display:grid;gap:9px}
 #page-trading .trade-card{display:block;width:100%;text-align:left;padding:14px 15px;background:var(--surface);border:1px solid var(--line);border-radius:16px;color:var(--text);box-shadow:0 4px 13px rgba(45,55,44,.035)}
-#page-trading .trade-card-top,#page-trading .trade-card-main,#page-trading .trade-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#page-trading .trade-card-top,
+#page-trading .trade-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #page-trading .trade-card-instrument{font-size:16px;font-weight:750;letter-spacing:-.3px}
 #page-trading .trade-card-result{font-size:15px;font-weight:750}
-#page-trading .trade-card-main{margin-top:8px;font-size:12px;font-weight:650}
 #page-trading .trade-card-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 #page-trading .trade-card-levels>span{display:grid;gap:4px;min-width:0}
 #page-trading .trade-card-levels small{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -196,9 +145,7 @@ body.privacy-on .home-hero .hero-chart svg{filter:blur(7px)}
 #page-trading .trade-month-meta strong{color:var(--accent);font-size:11px}
 #page-trading .trade-month-content{padding:0 9px 9px;display:grid;gap:8px}
 #page-trading .trade-month-content .trade-card{background:var(--surface);box-shadow:none}
-#page-trading .trade-analysis-toggle{margin:17px 2px 0}
-#page-trading .trade-analysis-toggle .text-link{font-size:12px;font-weight:650}
-@media(max-width:700px){#page-trading .trade-head h1{font-size:32px}#page-trading .trade-new{min-width:112px;min-height:54px;padding:9px 12px}#page-trading .trade-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#page-trading .trade-export{grid-column:auto;min-height:40px}#page-trading .trade-stats .metric-strip{grid-template-columns:repeat(2,minmax(0,1fr));padding:7px 9px}#page-trading .trade-stats .metric{padding:10px 7px}#page-trading .trade-stats .metric:nth-child(2){border-right:0}#page-trading .trade-stats .metric:nth-child(3){border-top:1px solid var(--line)}#page-trading .trade-stats .metric:nth-child(4){border-top:1px solid var(--line);border-right:0}#page-trading .trade-card{padding:13px 12px}#page-trading .trade-card-main{align-items:flex-start;flex-direction:column;gap:4px}#page-trading .trade-card-date{white-space:normal} }
+@media(max-width:700px){#page-trading .trade-head h1{font-size:32px}#page-trading .trade-new{min-width:112px;min-height:54px;padding:9px 12px}#page-trading .trade-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#page-trading .trade-export{grid-column:auto;min-height:40px}#page-trading .trade-stats .metric-strip{grid-template-columns:repeat(2,minmax(0,1fr));padding:7px 9px}#page-trading .trade-stats .metric{padding:10px 7px}#page-trading .trade-stats .metric:nth-child(2){border-right:0}#page-trading .trade-stats .metric:nth-child(3){border-top:1px solid var(--line)}#page-trading .trade-stats .metric:nth-child(4){border-top:1px solid var(--line);border-right:0}#page-trading .trade-card{padding:13px 12px}#page-trading .trade-card-date{white-space:normal} }
 
 
 /* Backtest — reprend exactement le système visuel de Trading */
@@ -220,10 +167,10 @@ body.privacy-on .home-hero .hero-chart svg{filter:blur(7px)}
 #page-backtest .trade-history-head span{font-size:11px;color:var(--muted)}
 #page-backtest .trade-cards{display:grid;gap:9px}
 #page-backtest .trade-card{display:block;width:100%;text-align:left;padding:14px 15px;background:var(--surface);border:1px solid var(--line);border-radius:16px;color:var(--text);box-shadow:0 4px 13px rgba(45,55,44,.035)}
-#page-backtest .trade-card-top,#page-backtest .trade-card-main,#page-backtest .trade-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#page-backtest .trade-card-top,
+#page-backtest .trade-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #page-backtest .trade-card-instrument{font-size:16px;font-weight:750;letter-spacing:-.3px}
 #page-backtest .trade-card-result{font-size:15px;font-weight:750}
-#page-backtest .trade-card-main{margin-top:8px;font-size:12px;font-weight:650}
 #page-backtest .trade-card-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 #page-backtest .trade-card-levels>span{display:grid;gap:4px;min-width:0}
 #page-backtest .trade-card-levels small{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -240,9 +187,7 @@ body.privacy-on .home-hero .hero-chart svg{filter:blur(7px)}
 #page-backtest .trade-month-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end;font-size:10px;color:var(--muted)}
 #page-backtest .trade-month-meta strong{color:var(--accent);font-size:11px}
 #page-backtest .trade-month-content .trade-card{background:var(--surface);box-shadow:none}
-#page-backtest .trade-analysis-toggle{margin:17px 2px 0}
-#page-backtest .trade-analysis-toggle .text-link{font-size:12px;font-weight:650}
-@media(max-width:700px){#page-backtest .trade-head h1{font-size:32px}#page-backtest .trade-new{min-width:112px;min-height:54px;padding:9px 12px}#page-backtest .trade-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#page-backtest .trade-export{grid-column:auto;min-height:40px}#page-backtest .trade-stats .metric-strip{grid-template-columns:repeat(2,minmax(0,1fr));padding:7px 9px}#page-backtest .trade-stats .metric{padding:10px 7px}#page-backtest .trade-stats .metric:nth-child(2){border-right:0}#page-backtest .trade-stats .metric:nth-child(3){border-top:1px solid var(--line)}#page-backtest .trade-stats .metric:nth-child(4){border-top:1px solid var(--line);border-right:0}#page-backtest .trade-card{padding:13px 12px}#page-backtest .trade-card-main{align-items:flex-start;flex-direction:column;gap:4px}#page-backtest .trade-card-date{white-space:normal} }
+@media(max-width:700px){#page-backtest .trade-head h1{font-size:32px}#page-backtest .trade-new{min-width:112px;min-height:54px;padding:9px 12px}#page-backtest .trade-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#page-backtest .trade-export{grid-column:auto;min-height:40px}#page-backtest .trade-stats .metric-strip{grid-template-columns:repeat(2,minmax(0,1fr));padding:7px 9px}#page-backtest .trade-stats .metric{padding:10px 7px}#page-backtest .trade-stats .metric:nth-child(2){border-right:0}#page-backtest .trade-stats .metric:nth-child(3){border-top:1px solid var(--line)}#page-backtest .trade-stats .metric:nth-child(4){border-top:1px solid var(--line);border-right:0}#page-backtest .trade-card{padding:13px 12px}#page-backtest .trade-card-date{white-space:normal} }
 
 
 /* Backtest — mêmes statistiques compactes que Trading */
@@ -263,29 +208,19 @@ body.privacy-on .home-hero .hero-chart svg{filter:blur(7px)}
 #page-backtest .mini-win-ring strong{font-size:10px;font-weight:750;color:#202923;position:relative;z-index:1}
 #page-backtest .metric-mark{width:8px;height:8px;border-radius:50%;background:#c9cfc8;flex:none}
 #page-backtest .metric-mark.neutral{background:#c9b783}
-body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backtest .metric-value{filter:blur(7px);user-select:none}
 @media(max-width:380px){#page-backtest .trade-stats .trade-metric-grid.compact-metrics{padding:5px 10px}#page-backtest .compact-metrics .trade-metric{padding:12px 4px;gap:6px}#page-backtest .compact-metrics .trade-metric:nth-child(odd){padding-right:9px}#page-backtest .compact-metrics .trade-metric:nth-child(even){padding-left:9px}#page-backtest .compact-metrics .metric-value{font-size:20px}}
 
 /* Ajustements page Trading — version de travail */
 #page-trading .trade-head .eyebrow{display:none}
 #page-trading .trade-head h1{font-family:Georgia,"Times New Roman",serif;font-size:36px;font-weight:500;letter-spacing:-1.2px}
 #page-trading .trade-head-actions{display:flex;align-items:center;gap:10px}
-#page-trading .trade-privacy{width:38px;height:38px;flex:none;color:#155b3b;background:#fffefa}
 #page-trading .trade-filters{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px}
 #page-trading .trade-export-bottom{display:flex;justify-content:flex-start;margin:22px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
 #page-trading .trade-stats .trade-metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px;background:var(--surface);border:1px solid var(--line);border-radius:21px;padding:20px 14px;margin:0 0 24px;box-shadow:0 6px 20px rgba(54,62,48,.045)}
 #page-trading .trade-metric{display:flex;flex-direction:column;align-items:center;gap:9px;min-width:0}
 #page-trading .trade-metric-label{font-size:12px;color:#78847d;font-weight:550}
-#page-trading .trade-ring{width:min(100%,142px);aspect-ratio:1;position:relative;display:grid;place-items:center}
-#page-trading .trade-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-#page-trading .trade-ring circle{fill:none;stroke-width:9}
-#page-trading .trade-ring .ring-track{stroke:#e8ece5}
-#page-trading .trade-ring .ring-progress{stroke:#16834f;stroke-linecap:round;stroke-dasharray:307.9;stroke-dashoffset:0;transition:stroke-dashoffset .25s}
-#page-trading .trade-ring .ring-static{stroke:#16834f;stroke-linecap:round}
-#page-trading .trade-ring-value{position:relative;z-index:1;font-size:clamp(19px,5vw,27px);font-weight:750;letter-spacing:-.8px;text-align:center;max-width:90%;overflow-wrap:anywhere}
 #page-trading .trade-metric small{font-size:10px;color:var(--muted);margin-top:-5px}
-body.privacy-on #page-trading .trade-ring-value,body.privacy-on #page-trading .trade-card-result{filter:blur(8px);user-select:none}
-@media(max-width:700px){#page-trading .trade-head h1{font-size:35px}#page-trading .trade-head-actions{gap:8px}#page-trading .trade-new{min-width:112px;min-height:52px}#page-trading .trade-stats .trade-metric-grid{gap:18px 8px;padding:18px 10px}#page-trading .trade-ring{width:min(100%,132px)}#page-trading .trade-ring-value{font-size:24px}#page-trading .trade-filters{grid-template-columns:repeat(2,minmax(0,1fr))}#page-trading .trade-export-bottom{margin-top:20px}}
+@media(max-width:700px){#page-trading .trade-head h1{font-size:35px}#page-trading .trade-head-actions{gap:8px}#page-trading .trade-new{min-width:112px;min-height:52px}#page-trading .trade-stats .trade-metric-grid{gap:18px 8px;padding:18px 10px}#page-trading .trade-filters{grid-template-columns:repeat(2,minmax(0,1fr))}#page-trading .trade-export-bottom{margin-top:20px}}
 
 /* Journal complet des trades — tableau type tableur, avec navigation par mois */
 #page-trade-log .trade-page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:6px 0 18px}
@@ -307,8 +242,7 @@ body.privacy-on #page-trading .trade-ring-value,body.privacy-on #page-trading .t
  #page-trade-log .trade-page-head h1,#page-backtest-log .trade-page-head h1{font-size:clamp(25px,7vw,32px);line-height:1.12;letter-spacing:-.8px;max-width:100%;overflow-wrap:anywhere}
  #page-trade-log .trade-page-head>.btn,#page-backtest-log .trade-page-head>.btn{width:100%;min-height:48px}
 }
-#page-trade-log .trade-log-toolbar select:focus,#page-backtest .bt-log-toolbar select:focus{outline:2px solid var(--accent);outline-offset:2px}
-#page-backtest .bt-log-toolbar{margin:12px 0 16px}
+#page-trade-log .trade-log-toolbar select:focus{outline:2px solid var(--accent);outline-offset:2px}
 #page-trade-log .trade-log-meta{font-size:11px;color:var(--muted);margin:4px 0 10px}
 #page-trade-log .trade-log-table-wrap{width:100%;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface);-webkit-overflow-scrolling:touch}
 #page-trade-log .trade-log-table{border-collapse:separate;border-spacing:0;min-width:1800px;width:max-content;font-size:11px}
@@ -340,14 +274,12 @@ body.privacy-on #page-trading .trade-ring-value,body.privacy-on #page-trading .t
 #page-trading .metric-mark.positive{background:#39865c}
 #page-trading .metric-mark.negative{background:#c85b5b}
 #page-trading .metric-mark.neutral{background:#c9b783}
-body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-trading .metric-value{filter:blur(7px);user-select:none}
 @media(max-width:380px){#page-trading .trade-stats .trade-metric-grid.compact-metrics{padding:5px 10px}#page-trading .compact-metrics .trade-metric{padding:12px 4px;gap:6px}#page-trading .compact-metrics .trade-metric:nth-child(odd){padding-right:9px}#page-trading .compact-metrics .trade-metric:nth-child(even){padding-left:9px}#page-trading .compact-metrics .metric-value{font-size:20px}}
 
 /* Pastilles de direction — identité commune Trading / Backtest */
 .direction-badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:750;line-height:1.2;letter-spacing:.035em;white-space:nowrap;vertical-align:middle;border:1px solid transparent}
 .direction-badge.long{color:#28764d;background:#edf6ef;border-color:#d5e8d9}
 .direction-badge.short{color:#bd4c4c;background:#fbefee;border-color:#f0d6d3}
-.trade-card-main .direction-badge{margin-right:5px}
 #modalFields .direction-badge{font-size:11px;padding:5px 10px}
 
 .form-section-title{grid-column:1/-1;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green);padding:10px 0 2px;border-bottom:1px solid var(--line);margin-top:4px}.trade-entry-form .field.full{grid-column:1/-1}.trade-entry-form small{display:block;color:var(--muted);font-size:11px;line-height:1.45;margin-top:7px}
@@ -385,7 +317,6 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 .trade-detail-thumb{display:block;padding:0;border:1px solid #e6e1d7;background:#f5f3ed;border-radius:10px;overflow:hidden;aspect-ratio:4/5;cursor:zoom-in}
 .trade-detail-thumb img{display:block;width:100%;height:100%;object-fit:contain}
 .trade-detail-link{display:inline-flex;margin-top:12px;color:#286b49;font-size:12px;font-weight:650;text-decoration:none}
-.trade-detail-error{color:#b84c4c!important}
 .trade-detail-history{border-top:1px solid #eee9df;padding:14px 0;color:#69766d}
 .trade-detail-history summary{font-size:11px;font-weight:650;cursor:pointer}
 .trade-audit-row{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #f0eee8;font-size:10px}.trade-audit-row span{color:#929b94;min-width:75px}.trade-audit-row b{color:#536057;font-weight:600}.trade-audit-pnl{font-style:normal;font-weight:750;white-space:nowrap;margin-left:auto}.trade-audit-pnl.positive{color:var(--green)}.trade-audit-pnl.negative{color:var(--red)}.trade-audit-row{align-items:center;flex-wrap:wrap}.trade-audit-row b{flex:1;min-width:0}
@@ -399,7 +330,6 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 #page-backtest .trade-page-head h1{margin:0;font-family:var(--display,Georgia,serif);font-size:clamp(34px,8vw,48px);font-weight:500;letter-spacing:-1.5px}
 #page-backtest .trade-filters{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:18px}
 #page-backtest .trade-filters select,#page-backtest .trade-filters input{width:100%;min-width:0;height:48px;border:1px solid var(--line);border-radius:13px;background:var(--surface);padding:0 13px;color:var(--text);font:inherit}
-#page-backtest .trade-metrics{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:10px;margin:0 0 25px;overflow:hidden}
 #page-backtest .trade-metric{min-height:104px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:9px;position:relative}
 #page-backtest .trade-metric:nth-child(odd){border-right:1px solid var(--line)}
 #page-backtest .trade-metric:nth-child(-n+2){border-bottom:1px solid var(--line)}
@@ -433,7 +363,8 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 #page-backtest .trade-month-meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;font-size:10px;color:var(--muted)}#page-backtest .trade-month-meta strong{color:var(--accent)}
 #page-backtest .trade-month-content{padding:0 9px 9px;display:grid;gap:8px}
 #page-backtest .trade-card{width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:13px;color:var(--text);display:grid;gap:9px;box-shadow:none}
-#page-backtest .trade-card-top,#page-backtest .trade-card-main,#page-backtest .trade-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#page-backtest .trade-card-top,
+#page-backtest .trade-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:9px}
 #page-backtest .trade-card-instrument{font-weight:780;font-size:17px}#page-backtest .trade-card-result{font-weight:780;font-size:16px}#page-backtest .trade-card-date,#page-backtest .trade-card-bottom{font-size:11px;color:var(--muted)}#page-backtest .trade-card-open{color:var(--accent);font-weight:700}
 #page-backtest .trade-export-bottom{display:flex;justify-content:flex-end;margin:20px 0 8px}
 @media(max-width:390px){#page-backtest .trade-page-head .btn{font-size:12px;padding:11px}#page-backtest .trade-metric{padding:11px;min-height:96px}}
@@ -451,11 +382,6 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 .cal-day .cal-count{font-size:clamp(7px,1.8vw,9px);line-height:1.2;max-width:100%}
 .cal-day .cal-pnl{display:block;width:100%;max-width:100%;font-size:clamp(8px,2vw,11px);font-weight:750;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:-.35px}
 @media(max-width:390px){.cal-day{min-height:54px;padding:5px 3px}.cal-day .cal-count{font-size:7px}.cal-day .cal-pnl{font-size:8px;letter-spacing:-.5px}}
-
-
-.tv-import-box{display:grid;gap:9px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
-.tv-import-status{font-size:11px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
-.ocr-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .confluence-dropdown{border:1px solid var(--line);border-radius:9px;overflow:hidden}.error-dropdown{margin-top:7px}.error-dropdown summary{line-height:1.45}.error-dropdown .confluence-picker{max-height:220px}
 .confluence-dropdown summary{padding:12px;cursor:pointer;list-style:none;font-size:12px}
 .confluence-dropdown summary:after{content:'⌄';float:right;color:var(--muted)}
@@ -465,9 +391,7 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 .exit-panel{border:1px solid var(--line);border-radius:9px;padding:12px;display:grid;gap:10px}
 .checkline{display:flex;align-items:center;gap:9px;font-size:12px}
 .exit-subfields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media(max-width:520px){.ocr-map,.exit-subfields{grid-template-columns:1fr}.confluence-dropdown .confluence-picker{grid-template-columns:1fr}}
-
-.sl-toggle-field{min-width:0;width:100%;overflow:hidden}.sl-toggle-field label.checkline{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;width:100%!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.4!important}.sl-toggle-field label.checkline input{display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important}.sl-toggle-field label.checkline span{display:block!important;flex:1 1 auto!important;min-width:0!important;text-align:left!important}
+@media(max-width:520px){.exit-subfields{grid-template-columns:1fr}.confluence-dropdown .confluence-picker{grid-template-columns:1fr}}
 
 /* Execution form — calculator-inspired cards */
 .execution-panel{grid-column:1/-1;display:grid;gap:12px;min-width:0}
@@ -499,15 +423,11 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 /* Trade form V9 — compact mobile layout and reliable multi-selects */
 .trade-date-time{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
 .trade-date-time>.field{min-width:0}
-.multi-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
-.multi-choice-option{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;min-width:0;width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);font-size:12px!important;color:var(--text)!important;line-height:1.35;overflow-wrap:anywhere}
-.multi-choice-option input{appearance:auto!important;-webkit-appearance:checkbox!important;width:18px!important;height:18px!important;min-width:18px!important;flex:0 0 18px!important;margin:0!important;accent-color:var(--green)}
-.multi-choice-option span{display:block;min-width:0;flex:1;white-space:normal;overflow-wrap:anywhere}
 .confluence-dropdown .confluence-picker{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;max-height:260px;overflow-y:auto;overflow-x:hidden}
 .confluence-dropdown .confluence-option{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:100%;min-width:0;gap:9px!important;padding:10px!important;box-sizing:border-box;overflow:hidden}
 .confluence-dropdown .confluence-option input{appearance:auto!important;-webkit-appearance:checkbox!important;flex:0 0 18px!important;width:18px!important;height:18px!important;min-width:18px!important;margin:0!important;accent-color:var(--green)}
 .confluence-dropdown .confluence-option span{display:block;flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}
-@media(max-width:520px){.trade-date-time{gap:9px}.multi-choice-grid,.confluence-dropdown .confluence-picker{grid-template-columns:1fr}}
+@media(max-width:520px){.trade-date-time{gap:9px}}
 
 /* Analytics V1 */
 .analytics-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
@@ -525,7 +445,6 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 .analytics-table{width:100%;border-collapse:collapse;min-width:430px;font-size:10px}.analytics-table th,.analytics-table td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.analytics-table th:first-child,.analytics-table td:first-child{text-align:left;max-width:155px;white-space:normal;overflow-wrap:anywhere}.analytics-table th{font-size:9px;color:var(--muted);font-weight:650}.analytics-table tr:last-child td{border-bottom:0}.analytics-table .best{color:var(--accent);font-weight:750}.analytics-sample{display:inline-block;padding:2px 5px;border-radius:5px;background:#f5efdf;color:#8a713d;font-size:8px;margin-left:4px}
 .analytics-footnote{font-size:10px;color:var(--muted);line-height:1.5;margin:16px 2px 6px}
 @media(max-width:430px){.analytics-controls{gap:7px}.analytics-kpi{padding:12px}.analytics-kpi strong{font-size:21px}}.cloud-status{font-size:10px;color:var(--muted);padding:6px 10px;border:1px solid var(--line);border-radius:20px}.cloud-status.online{color:#27845b}
-@media(max-height:700px){}
 \n/* Finition du menu latéral : libellés uniformes en capitales */\n.sidebar .nav button{ text-transform:uppercase; letter-spacing:.065em; font-size:12px; font-weight:650; }\n.sidebar .nav-label{ text-transform:uppercase; letter-spacing:.20em; }\n
 /* TradeDesk — correctifs de navigation et respiration mobile */
 @media(max-width:700px){
@@ -581,7 +500,6 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 
 /* Calendrier économique — filtres multi-sélection */
 .econ-filters-multi{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(110px,.55fr) auto;align-items:start}
-.econ-multi-group{min-width:0}.econ-filter-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;font-weight:700;color:var(--text);margin-bottom:8px}
 .econ-select-all{display:flex!important;grid-auto-flow:column;align-items:center;gap:5px!important;font-size:9px!important;color:var(--accent)!important;font-weight:600}
 .econ-checks{display:flex;flex-wrap:wrap;gap:6px}
 .econ-check{display:inline-flex!important;grid-auto-flow:column;align-items:center;gap:5px!important;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:10px!important;color:var(--text)!important;cursor:pointer}
@@ -589,7 +507,7 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 .econ-check:has(input:checked){background:#eaf2eb;border-color:#a9c5b1;color:var(--accent)!important;font-weight:700}
 .econ-range{min-width:0}.econ-range select{width:100%;margin-top:5px}
 .econ-filters-multi>.btn{margin-top:22px}
-@media(max-width:700px){.econ-filters-multi{grid-template-columns:1fr 1fr;gap:12px}.econ-multi-group:first-child{grid-column:1/-1}.econ-range{grid-column:1}.econ-filters-multi>.btn{grid-column:2;align-self:end;margin-top:20px}.econ-checks{gap:5px}.econ-check{padding:7px 8px}}
+@media(max-width:700px){.econ-filters-multi{grid-template-columns:1fr 1fr;gap:12px}.econ-range{grid-column:1}.econ-filters-multi>.btn{grid-column:2;align-self:end;margin-top:20px}.econ-checks{gap:5px}.econ-check{padding:7px 8px}}
 
 /* Annonces économiques — lecture claire et mini-cours au toucher */
 .econ-event-button{display:block;width:100%;padding:0;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;text-align:left;cursor:pointer}
@@ -598,10 +516,10 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 .econ-event-time-wrap{display:grid;gap:5px;align-content:center}.econ-event-currency{font-size:10px;font-weight:750;color:var(--accent);letter-spacing:.5px}
 .econ-event-content{display:grid;gap:7px;min-width:0}.econ-event-title{font-size:12px;font-weight:700;line-height:1.35;color:var(--text)}
 .econ-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.econ-value{display:grid;gap:3px;min-width:0;padding:5px 6px;border:1px solid var(--line);border-radius:7px;background:#faf9f5}.econ-value small{font-size:8px;color:var(--muted)}.econ-value b{font-size:10px;color:var(--text);overflow-wrap:anywhere}.econ-value.forecast{background:#fffaf0;border-color:#e7d8b6}.econ-value.previous{background:#f5f7f9;border-color:#d9dfe5}.econ-value.actual{background:#f0f7f1;border-color:#c9dfd0}
-.econ-event-side{display:grid;justify-items:end;gap:7px}.econ-learn-hint{font-size:8px;color:var(--accent);white-space:nowrap;font-weight:650}.econ-event-status{font-size:8px;color:var(--muted)}
+.econ-event-side{display:grid;justify-items:end;gap:7px}.econ-event-status{font-size:8px;color:var(--muted)}
 .econ-learn{display:grid;gap:14px}.econ-learn-top{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.econ-learn-date{font-size:10px;color:var(--muted)}.econ-learn h3{font-size:18px;line-height:1.3;margin:0;color:var(--text)}.econ-learn section{padding-top:12px;border-top:1px solid var(--line)}.econ-learn h4{font-size:12px;margin:0 0 7px;color:var(--accent)}.econ-learn p{font-size:12px;line-height:1.65;color:#46534b;margin:0}.econ-learn-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0}.econ-learn-values>div{display:grid;gap:5px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#faf9f5;min-width:0}.econ-learn-values small{font-size:9px;color:var(--muted)}.econ-learn-values b{font-size:13px;overflow-wrap:anywhere}.econ-learn-note{background:#f5f3eb;border-radius:10px;padding:12px!important;border:0!important}
 #modalBg.detail-mode .form-actions{display:none!important}
-@media(max-width:700px){.econ-event{grid-template-columns:48px minmax(0,1fr) auto;gap:7px;padding:12px 1px}.econ-event-time{font-size:11px}.econ-event-title{font-size:11px}.econ-values{gap:4px}.econ-value{padding:5px 4px}.econ-value small{font-size:7px}.econ-value b{font-size:9px}.econ-learn p{font-size:12px}.econ-learn-values{gap:5px}.econ-learn-values>div{padding:7px 6px}.econ-learn-values b{font-size:11px}}
+@media(max-width:700px){.econ-event{grid-template-columns:48px minmax(0,1fr) auto;gap:7px;padding:12px 1px}.econ-event-time{font-size:11px}.econ-values{gap:4px}.econ-value{padding:5px 4px}.econ-value small{font-size:7px}.econ-value b{font-size:9px}.econ-learn p{font-size:12px}.econ-learn-values{gap:5px}.econ-learn-values>div{padding:7px 6px}.econ-learn-values b{font-size:11px}}
 
 /* Calendrier économique — contraste renforcé et filtres compacts en menus */
 #page-econ .econ-event-button{color:#eef4f1!important;background:transparent!important}
@@ -615,7 +533,6 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 #page-econ .econ-value.forecast{background:#fff8e9!important;border-color:#dfc58e!important}
 #page-econ .econ-value.previous{background:#f1f4f7!important;border-color:#c4ced8!important}
 #page-econ .econ-value.actual{background:#eaf5ed!important;border-color:#b8d5c1!important}
-#page-econ .econ-learn-hint{color:#75d2c2!important;font-size:10px!important}
 #page-econ .econ-impact{font-size:10px!important;font-weight:700!important}
 #page-econ .econ-day{color:#aabbb3!important;font-size:11px!important}
 #page-econ .econ-dropdown{position:relative;min-width:0}
@@ -633,7 +550,6 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 #page-econ .econ-filter-menu .econ-range{grid-column:1;display:grid;gap:6px;color:#aabbb3;font-size:11px}
 #page-econ .econ-filter-menu .econ-range select{min-height:52px;background:#172a2d!important;color:#eef5f1!important;border:1px solid #466058!important;border-radius:12px!important}
 #page-econ .econ-filter-menu>#econRefresh{grid-column:2;min-height:52px;background:#234b3d!important;color:#f4faf6!important;border:1px solid #46745f!important;border-radius:12px!important}
-#page-econ .econ-intro{background:#172a2d!important;border-color:#344d4a!important;color:#d4e0db!important;font-size:12px!important}
 @media(max-width:700px){
  #page-econ .econ-filters-multi.econ-filter-menu{grid-template-columns:1fr 1fr;gap:9px}
  #page-econ .econ-event{grid-template-columns:48px minmax(0,1fr);gap:9px;padding:15px 2px}
@@ -657,7 +573,6 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 .econ-value.forecast{background:#fff8e9!important;border-color:#dfc58e!important}
 .econ-value.previous{background:#f1f4f7!important;border-color:#c4ced8!important}
 .econ-value.actual{background:#eaf5ed!important;border-color:#b8d5c1!important}
-.econ-learn-hint{color:#238d7d!important;font-size:9px!important;font-weight:700!important}
 
 /* Journal filters: compact trigger, expandable controls */
 .journal-filter-tools{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:12px 0 16px}
@@ -689,9 +604,6 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 #modalBg.econ-detail .econ-learn-values>div:has(small:first-child){background:#1b3037!important}
 #modalBg.econ-detail .econ-learn-values>div:has(small:first-child) small{color:#a7bbbe!important}
 #modalBg.econ-detail .econ-learn-values>div:has(small:first-child) b{color:#f0f5f4!important}
-
-/* Calendrier économique — harmonisation finale avec les cartes de l'accueil */
-#page-econ .econ-intro{display:none!important}
 #page-econ .econ-full-panel>.row .status{display:none!important}
 #page-econ .econ-filters-multi.econ-filter-menu{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px!important;align-items:start!important}
 #page-econ .econ-dropdown{position:relative!important;min-width:0!important}
@@ -716,29 +628,30 @@ body.privacy-on #page-trading .mini-win-ring strong,body.privacy-on #page-tradin
 #modalBg.detail-mode .econ-learn-values>div:has(small:first-child) b{color:#83d9ca!important}
 #modalBg.detail-mode .econ-learn p{color:#b9c9cc!important}
 #modalBg.detail-mode .econ-learn h4{color:#83d9ca!important}
-</style>
-<style>
+
+
 /* TradeDesk V9 — interface inspirée des journaux de trading premium */
 :root{--bg:#f4f5f1;--surface:#ffffff;--surface2:#f7f8f5;--line:#e5e9e2;--text:#17251e;--muted:#758279;--accent:#dcebe0;--green:#28734d;--red:#c65c5c;--amber:#b88738;--blue:#5c7fa7;--radius:18px}
 body{background:var(--bg);color:var(--text);font-size:14px;letter-spacing:-.15px}
 .main{padding:24px clamp(16px,3vw,42px) 110px;max-width:1440px}
 .masthead{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
 .wordmark{font-size:19px;letter-spacing:-.8px;color:#1d3c2b}
-.mast-date,.session{color:#77847b}.session b{color:#243a2d}
-.card,.panel,.metric,.stat-card,.section-card,.chart-card{background:#fff!important;border:1px solid #e6ebe4!important;border-radius:18px!important;box-shadow:0 5px 22px rgba(26,48,34,.035)!important}
+.session{color:#77847b}.session b{color:#243a2d}
+.card,
+.panel,
+.metric{background:#fff!important;border:1px solid #e6ebe4!important;border-radius:18px!important;box-shadow:0 5px 22px rgba(26,48,34,.035)!important}
 h1,h2,h3{color:#1b3024;letter-spacing:-.55px}
 button,.btn{transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
 .btn.primary,.primary{background:#dcebe0!important;color:#1e5638!important;border:1px solid #c8ddce!important;border-radius:13px!important;font-weight:750}
 .btn:not(.primary){border-radius:12px}
 input,select,textarea{background:#fbfcfa!important;border:1px solid #dfe6de!important;border-radius:11px!important;color:#203127!important}
 input:focus,select:focus,textarea:focus{outline:2px solid #a9cbb4!important;border-color:#6c9c7c!important}
-.metric label,.muted,.subtle{color:#77847b}
+.metric label,
+.muted{color:#77847b}
 .metric strong{color:#203c2b}
 .tag{border-radius:999px!important}
 .modal{background:#fff!important;color:#1c2c22!important;border:1px solid #e4e9e2!important;border-radius:22px!important;box-shadow:0 20px 70px #17251e26}
 .modal-bg{background:#1420199c;backdrop-filter:blur(7px)}
-.bottom-nav,.mobile-nav,.nav-bottom{background:#fffdf9!important;border:1px solid #e5e9e1!important;box-shadow:0 -8px 35px #243c2a12!important}
-.bottom-nav button.active,.mobile-nav button.active,.nav-bottom button.active{background:#e8f1e9!important;color:#286344!important;border-radius:18px!important}
 
 #tdLightbox{position:fixed;inset:0;z-index:10020;background:rgba(8,13,10,.96);display:none;align-items:center;justify-content:center;padding:18px;touch-action:pan-y}
 #tdLightbox.open{display:flex}
@@ -747,9 +660,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid #a9cbb4!important;bord
 #tdLightboxCaption{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:18px;right:18px;text-align:center;color:#fff9;font-size:12px}
 @media(min-width:900px){.main{padding-bottom:60px}}
 @media(max-width:600px){.main{padding:18px 14px calc(115px + env(safe-area-inset-bottom))}.masthead{align-items:flex-start;flex-direction:column}.sessions{justify-content:flex-start;gap:10px}}
-</style>
 
-<style id="tradedesk-v9-obsidian-theme">
+
 /* TradeDesk V9 — Obsidian / graphite. Refonte visuelle de l'espace connecté uniquement. */
 :root{
  --bg:#090c10;--surface:#11161d;--surface2:#171e27;--line:#27313c;
@@ -762,14 +674,24 @@ body{background:radial-gradient(ellipse at 50% -18%,#1b2932 0%,#0b1016 48%,#080b
 .main{max-width:1480px;padding:24px clamp(15px,3vw,44px) calc(108px + env(safe-area-inset-bottom))!important}
 .masthead{border-bottom:1px solid #27323d!important;padding-bottom:17px!important;margin-bottom:25px!important}
 .wordmark{color:#f3f7fa!important;font-size:20px!important;letter-spacing:-.9px!important}
-.mast-date,.session{color:#8c99a7!important}.session b{color:#e2eaf0!important}
+.session{color:#8c99a7!important}.session b{color:#e2eaf0!important}
 .eyebrow{color:#91a0ae!important;letter-spacing:1.7px!important}
 .page-head h1,h1,h2,h3,.section-title h2,.panel h3{color:#f0f4f7!important}
 .subtitle,.muted,.metric label,.field label,.section-title p{color:#93a0ad!important}
 /* Surfaces: profondeur et contraste, sans empiler des cartes inutiles */
-.card,.panel,.metric,.stat-card,.section-card,.chart-card,.market-board,.economic-home,
-.settings-index a,.settings-inline-note,.auto-r-preview,.psych-item,.settings-section,
-.trade-detail-data,.trade-detail-results,.review-reminder,.campaign,.list-row,
+.card,
+.panel,
+.metric,
+.economic-home,
+.settings-index a,
+.settings-inline-note,
+.auto-r-preview,
+.settings-section,
+.trade-detail-data,
+.trade-detail-results,
+.review-reminder,
+.campaign,
+.list-row,
 #page-trading .compact-metrics .trade-metric{
  background:linear-gradient(145deg,rgba(23,31,40,.97),rgba(15,21,28,.98))!important;
  color:var(--text)!important;border:1px solid #293541!important;border-radius:16px!important;
@@ -777,11 +699,7 @@ body{background:radial-gradient(ellipse at 50% -18%,#1b2932 0%,#0b1016 48%,#080b
 }
 .panel{padding:16px!important}.metric{padding:15px!important;margin:0!important;border-right:1px solid #293541!important}
 .metric strong,.trade-detail-data b{color:#f1f6f9!important}
-.market-board{background:radial-gradient(ellipse at 90% 0%,#263b35 0%,#151e25 45%,#111820 100%)!important;border-color:#34463f!important}
-.market-board-head h2{color:#f2f7f5!important}.paris-clock strong,.session-card-time{color:#f3f7fa!important}
-.session-card{background:#111820!important;border:1px solid #2d3a44!important;border-radius:12px!important}
-.session-card-top,.session-card-state,.session-card-hours{color:#9aa7b3!important}
-.session-card-state.open,.positive{color:var(--green)!important}.negative{color:var(--red)!important}.amber{color:var(--amber)!important}
+.positive{color:var(--green)!important}.negative{color:var(--red)!important}
 /* Boutons et navigation */
 button,.btn{transition:background .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease}
 .btn{background:#151d26!important;color:#dce5ec!important;border:1px solid #34414d!important;border-radius:10px!important}
@@ -790,11 +708,6 @@ button,.btn{transition:background .16s ease,border-color .16s ease,transform .16
 .btn.primary:hover,.primary:hover{background:#d5ff83!important}
 .btn.danger{background:#2a171b!important;color:#ff969b!important;border-color:#65333b!important}
 .text-link{color:var(--accent)!important}
-.bottom-nav,.mobile-nav,.nav-bottom{background:rgba(13,18,24,.94)!important;border:1px solid #2b3742!important;border-bottom:0!important;box-shadow:0 -12px 38px rgba(0,0,0,.38)!important;backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important}
-.bottom-nav button,.mobile-nav button,.nav-bottom button{color:#8996a3!important;border-radius:12px!important}
-.bottom-nav button.active,.mobile-nav button.active,.nav-bottom button.active{background:linear-gradient(145deg,#293b2a,#1b2a22)!important;color:var(--accent)!important;box-shadow:inset 0 0 0 1px #536b3b!important}
-.menu-sheet{background:#111820!important;border-color:#33414d!important;box-shadow:0 18px 50px #000b!important}
-.menu-sheet button{color:#e4ebf0!important}.menu-sheet button:hover{background:#202c37!important}
 /* Champs */
 input,select,textarea,.control{background:#0c1218!important;color:#edf3f7!important;border:1px solid #34414d!important;border-radius:10px!important}
 input::placeholder,textarea::placeholder{color:#687684!important}
@@ -804,7 +717,6 @@ select option{background:#111820;color:#edf3f7}
 /* Tableaux, onglets, calendrier */
 .table-wrap{border-color:#2b3742!important}table{color:#e4ebf0!important}th{color:#91a0ae!important}td{color:#dce5ec!important;border-top-color:#26323d!important}
 tbody tr:hover{background:#1b2630!important}
-.tabs{border-color:#2b3742!important}.tabs button{color:#8997a5!important}.tabs button.active{color:#f1f6f9!important;border-color:var(--accent)!important}
 .tag,.status,.impact{background:#141d26!important;border-color:#34414d!important;color:#bdc8d2!important}
 .status.good{color:var(--green)!important;border-color:#45633c!important}.status.bad{color:var(--red)!important;border-color:#693940!important}.status.warn{color:var(--amber)!important;border-color:#665332!important}
 .calendar-grid .cal-day{background:#111820!important;border-color:#2b3742!important;color:#e6edf2!important}
@@ -813,7 +725,8 @@ tbody tr:hover{background:#1b2630!important}
 /* Analytics et graphiques */
 .chart-empty{background:#0e141b!important;border-color:#34414d!important;color:#8997a5!important}
 .donut:after{background:#111820!important}.donut{background:conic-gradient(var(--accent) var(--pct,0%),#34414d 0)!important}
-.analytics-quality,.notice,.review-reminder{background:#211e16!important;color:#e9d5a5!important;border-color:#665333!important}
+.analytics-quality,
+.review-reminder{background:#211e16!important;color:#e9d5a5!important;border-color:#665333!important}
 .analytics-sample{background:#302817!important;color:#f3c96f!important}
 .trade-detail-results{background:#141d26!important;border-color:#34414d!important}.trade-detail-data{background:#0d141b!important;border-color:#34414d!important}
 .trade-detail-thumb{background:#0d141b!important;border-color:#34414d!important}
@@ -825,10 +738,9 @@ tbody tr:hover{background:#1b2630!important}
 .modal-head{border-color:#2b3742!important}.modal-head h2{color:#f2f6f9!important}
 
 #tdLightbox{background:rgba(3,6,9,.97)!important}
-@media(max-width:700px){.main{padding:16px 12px calc(112px + env(safe-area-inset-bottom))!important}.masthead{margin-bottom:18px!important}.page-head h1{font-size:25px!important}.panel{padding:13px!important}.metric{padding:12px!important}.session-card-time{font-size:18px!important}}
-</style>
+@media(max-width:700px){.main{padding:16px 12px calc(112px + env(safe-area-inset-bottom))!important}.masthead{margin-bottom:18px!important}.page-head h1{font-size:25px!important}.panel{padding:13px!important}.metric{padding:12px!important}}
 
-<style>
+
 /* TradeDesk V8 — dark UI consistency pass */
 :root{
  --bg:#080d12!important;--surface:#111922!important;--surface2:#17222d!important;
@@ -839,12 +751,23 @@ tbody tr:hover{background:#1b2630!important}
 html,body{background:#080d12!important;color:#edf3f8!important}
 #app,.app,.main,.page,.page.active{color:#edf3f8}
 /* Neutralize leftover light-theme surfaces that were leaking through */
-.panel,.home-panel,.home-summary,.home-discipline,.home-kpi,.home-card,
-.metric-strip,.trade-metric-grid,.trade-metrics,.analytics-kpi,.analytics-section,
-.analytics-table-wrap,.trade-stats,.trade-history,.trade-month,
-#page-trading .trade-month,#page-backtest .trade-month,
-.trade-detail-section,.trade-detail-results,.trade-detail-data,
-.calendar-panel,.calendar-card,.risk-card,.settings-card,.review-card,
+.panel,
+.home-summary,
+.home-kpi,
+.home-card,
+.metric-strip,
+.trade-metric-grid,
+.analytics-kpi,
+.analytics-section,
+.analytics-table-wrap,
+.trade-stats,
+.trade-history,
+.trade-month,
+#page-trading .trade-month,
+#page-backtest .trade-month,
+.trade-detail-section,
+.trade-detail-results,
+.trade-detail-data,
 #page-trading .trade-stats .trade-metric-grid{
  background-color:#111922!important;color:#edf3f8!important;border-color:#293744!important;
  box-shadow:none!important;
@@ -863,15 +786,13 @@ html,body{background:#080d12!important;color:#edf3f8!important}
  background:#0d151e!important;color:#edf3f8!important;border:1px solid #30404e!important;
  box-shadow:none!important;
 }
-#page-trading .trade-card-instrument,#page-backtest .trade-card-instrument,
-#page-trading .trade-card-main,#page-backtest .trade-card-main{color:#edf3f8!important}
+#page-trading .trade-card-instrument,
+#page-backtest .trade-card-instrument{color:#edf3f8!important}
 /* Metric panels: no cream frame, no low-contrast values */
 #page-trading .trade-stats .trade-metric-grid{background:#111922!important;border:1px solid #293744!important;padding:15px!important;gap:14px 12px!important}
 #page-trading .trade-metric-label,#page-backtest .trade-metric-label{color:#a9b7c4!important}
-#page-trading .trade-ring strong,#page-trading .trade-ring span{color:#edf3f8!important}
-#page-trading .trade-ring .ring-track,#page-backtest .mini-win-ring .ring-track{stroke:#344452!important}
-#page-trading .trade-ring .ring-progress,#page-backtest .mini-win-ring .ring-progress{stroke:#55c58a!important}
-#page-backtest .trade-metrics{background:#111922!important;border:1px solid #293744!important}
+#page-backtest .mini-win-ring .ring-track{stroke:#344452!important}
+#page-backtest .mini-win-ring .ring-progress{stroke:#55c58a!important}
 #page-backtest .trade-metric{color:#edf3f8!important}
 #page-backtest .mini-win-ring strong{color:#edf3f8!important}
 #page-backtest .metric-value{color:#c7f36b!important}
@@ -900,11 +821,6 @@ select option{background:#111922!important;color:#edf3f8!important}
 table,th,td{color:#dce6ef!important}th{color:#9aa9b7!important}td{border-color:#293744!important}
 tbody tr:hover{background:#18232e!important}
 .chart-empty{background:#0d151e!important;color:#9aa9b7!important;border-color:#344452!important}
-/* Nav: coherent with the rest of the app */
-.bottom-nav,.mobile-nav,.nav-bottom{background:rgba(9,15,21,.97)!important;border:1px solid #293744!important;box-shadow:0 -8px 30px #0006!important;backdrop-filter:blur(18px)!important}
-.bottom-nav button,.mobile-nav button,.nav-bottom button{color:#9aa9b7!important}
-.bottom-nav button.active,.mobile-nav button.active,.nav-bottom button.active{background:#1b2b20!important;color:#c7f36b!important;border:1px solid #526c36!important}
-.bottom-nav button.active small,.bottom-nav button.active svg,.mobile-nav button.active{color:#c7f36b!important}
 /* Detail modal and image viewer */
 .modal{background:#111922!important;color:#edf3f8!important;border-color:#344452!important}
 .modal-bg{background:#03070bdc!important}
@@ -925,9 +841,8 @@ tbody tr:hover{background:#18232e!important}
  #page-trading .trade-metric-label,#page-backtest .trade-metric-label{font-size:11px}
 }
 
-</style>
 
-<style id="tradedesk-v8-cohesive-midnight">
+
 /* TradeDesk — Midnight Teal / warm titanium. One coherent system across the app. */
 :root{
  --bg:#0a1116!important;--surface:#121c23!important;--surface2:#19262e!important;
@@ -943,7 +858,8 @@ body{background:radial-gradient(ellipse at 50% -24%,#1a3036 0%,#0d171d 43%,#090f
 h1,h2,h3,h4,h5,.page-head h1,.section-title h2,.home-card-title h2,.trade-history-head h2{color:#edf4f3!important}
 p,.subtitle,.muted,.metric label,.field label,.section-title p,.trade-month-meta,.trade-card-date,.trade-card-bottom,.econ-caption{color:#9aadb2!important}
 small{color:inherit}
-.eyebrow,.clock-city,.session-card-top,.session-card-hours{color:#91a6ac!important}
+.eyebrow,
+.clock-city{color:#91a6ac!important}
 .home-greeting{margin:13px 1px 17px!important;padding:0!important;border:0!important}
 .home-greeting h1{color:#edf4f3!important;font-family:Georgia,'Times New Roman',serif!important;font-weight:500!important;letter-spacing:-1.25px!important}
 .home-greeting h1 em{color:#70cbbb!important}
@@ -961,12 +877,31 @@ small{color:inherit}
 .clock-time{font-size:clamp(14px,4vw,19px)!important;letter-spacing:.45px!important;font-weight:750!important;font-variant-numeric:tabular-nums!important;color:#eaf1f1!important;white-space:nowrap!important}
 .clock-state{font-size:9px!important;color:#9aadb2!important}.clock-state.open{color:#70c99e!important}
 /* Common surfaces: cards, panels, summaries, KPI and nested areas */
-.panel,.card,.home-panel,.home-summary,.home-discipline,.home-kpi,.home-card,.metric-strip,
-.trade-metric-grid,.trade-metrics,.analytics-kpi,.analytics-section,.analytics-table-wrap,
-.trade-stats,.trade-history,.trade-month,.trade-detail-section,.trade-detail-results,
-.trade-detail-data,.calendar-panel,.calendar-card,.risk-card,.settings-card,.review-card,
-.settings-section,.settings-index a,.settings-inline-note,.auto-r-preview,.psych-item,
-.campaign,.list-row,.trade-detail-thumb,.economic-home,.market-board,.home-hero{
+.panel,
+.card,
+.home-summary,
+.home-kpi,
+.home-card,
+.metric-strip,
+.trade-metric-grid,
+.analytics-kpi,
+.analytics-section,
+.analytics-table-wrap,
+.trade-stats,
+.trade-history,
+.trade-month,
+.trade-detail-section,
+.trade-detail-results,
+.trade-detail-data,
+.settings-section,
+.settings-index a,
+.settings-inline-note,
+.auto-r-preview,
+.campaign,
+.list-row,
+.trade-detail-thumb,
+.economic-home,
+.home-hero{
  background:linear-gradient(145deg,#15222a 0%,#111b22 100%)!important;
  color:#eaf1f1!important;border:1px solid #293d46!important;
  box-shadow:0 8px 24px #0002!important;
@@ -981,11 +916,7 @@ small{color:inherit}
 .metric strong,.home-kpi strong,.trade-detail-data b{color:#edf4f3!important}
 .home-hero{background:linear-gradient(145deg,#17272e,#111b22)!important}
 .hero-copy strong{color:#70cbbb!important}
-.market-board{background:radial-gradient(ellipse at 90% 0%,#1d3b3b 0%,#15242b 52%,#111b22 100%)!important}
-.session-card{background:#17262d!important;border:1px solid #2e454b!important;border-radius:14px!important}
-.session-card-time,.paris-clock strong{color:#eaf1f1!important}
-.session-card-state,.session-card-hours{color:#9aadb2!important}
-.session-card-state.open,.positive{color:#70c99e!important}.negative{color:#e77f86!important}.amber{color:#d7b276!important}
+.positive{color:#70c99e!important}.negative{color:#e77f86!important}
 /* Trading / Backtest history: remove pale legacy month wrappers and white frames */
 #page-trading .trade-month,#page-backtest .trade-month{background:#121d24!important;border:1px solid #2d424a!important;border-radius:17px!important;overflow:hidden!important}
 #page-trading .trade-month summary,#page-backtest .trade-month summary{background:#192831!important;color:#edf4f3!important;border-bottom:1px solid #2b4048!important}
@@ -994,11 +925,11 @@ small{color:inherit}
 .trade-month-name,#page-trading .trade-month-name,#page-backtest .trade-month-name{color:#edf4f3!important}
 .trade-month-meta,#page-trading .trade-month-meta,#page-backtest .trade-month-meta{color:#9aadb2!important}
 .trade-month-meta strong,#page-trading .trade-month-meta strong,#page-backtest .trade-month-meta strong{color:#70cbbb!important}
-#page-trading .trade-stats .trade-metric-grid,#page-backtest .trade-metrics{background:#121d24!important;border:1px solid #2d424a!important;border-radius:17px!important;box-shadow:none!important}
+#page-trading .trade-stats .trade-metric-grid{background:#121d24!important;border:1px solid #2d424a!important;border-radius:17px!important;box-shadow:none!important}
 #page-trading .trade-metric-label,#page-backtest .trade-metric-label{color:#9aadb2!important}
-#page-trading .trade-ring strong,#page-trading .trade-ring span,#page-backtest .mini-win-ring strong{color:#edf4f3!important}
-#page-trading .trade-ring .ring-track,#page-backtest .mini-win-ring .ring-track{stroke:#344b52!important}
-#page-trading .trade-ring .ring-progress,#page-backtest .mini-win-ring .ring-progress{stroke:#70c99e!important}
+#page-backtest .mini-win-ring strong{color:#edf4f3!important}
+#page-backtest .mini-win-ring .ring-track{stroke:#344b52!important}
+#page-backtest .mini-win-ring .ring-progress{stroke:#70c99e!important}
 #page-backtest .metric-value{color:#70cbbb!important}
 #page-trading .metric-mark.positive,#page-backtest .metric-mark.positive{background:#70c99e!important}
 #page-trading .metric-mark.negative,#page-backtest .metric-mark.negative{background:#e77f86!important}
@@ -1019,20 +950,22 @@ select option{background:#121d24!important;color:#eaf1f1!important}
 .status.warn,.econ-pill.forecast,.econ-impact.medium{background:#30291f!important;color:#e0bd83!important;border-color:#655337!important}
 .econ-pill.previous{background:#1a2a32!important;color:#bdcbd0!important;border-color:#38505a!important}
 /* Economic calendar, separators, tables and charts */
-.economic-home,.econ-intro,.econ-expand-btn,.analytics-quality,.analytics-sample,.notice{background:#17262d!important;color:#d7e2e2!important;border-color:#344a52!important}
-.econ-event,.feed-item,.campaign,.settings-subsection,.day-detail,.trade-detail-history,.trade-detail-actions,.trade-audit-row{border-color:#2b4048!important}
-.econ-event-title,.feed-title{color:#eaf1f1!important}.econ-event-time,.feed-time{color:#83d9ca!important}
+.economic-home,
+.econ-expand-btn,
+.analytics-quality,
+.analytics-sample{background:#17262d!important;color:#d7e2e2!important;border-color:#344a52!important}
+.econ-event,
+.campaign,
+.settings-subsection,
+.day-detail,
+.trade-detail-history,
+.trade-detail-actions,
+.trade-audit-row{border-color:#2b4048!important}
+.econ-event-title{color:#eaf1f1!important}.econ-event-time{color:#83d9ca!important}
 .table-wrap,.analytics-table-wrap{background:#121d24!important;border:1px solid #2b4048!important;border-radius:13px!important;overflow:auto!important}
 table,th,td{color:#dce7e7!important}th{color:#9aadb2!important}td{border-top-color:#2b4048!important}tbody tr:hover{background:#1a2a32!important}
 .chart-empty{background:#101a20!important;color:#9aadb2!important;border-color:#344a52!important}
 .donut{background:conic-gradient(#70c99e var(--pct,0%),#34464d 0)!important}.donut:after{background:#121d24!important}
-.tabs{border-color:#2b4048!important}.tabs button{color:#9aadb2!important}.tabs button.active{color:#edf4f3!important;border-color:#70cbbb!important}
-/* Navigation: discreet translucent petrol, no lime-green glow */
-.bottom-nav,.mobile-nav,.nav-bottom{background:rgba(12,20,25,.96)!important;border:1px solid #2b4048!important;border-bottom:0!important;box-shadow:0 -10px 30px #0007!important;backdrop-filter:blur(20px)!important;-webkit-backdrop-filter:blur(20px)!important}
-.bottom-nav button,.mobile-nav button,.nav-bottom button{color:#91a5aa!important}
-.bottom-nav button.active,.mobile-nav button.active,.nav-bottom button.active{background:linear-gradient(145deg,#1e3a3b,#172e30)!important;color:#83d9ca!important;border:1px solid #426c68!important;box-shadow:inset 0 1px 0 #ffffff0c!important}
-.bottom-nav button.active small,.bottom-nav button.active svg{color:#83d9ca!important}
-.menu-sheet{background:#121d24!important;border-color:#344a52!important}.menu-sheet button{color:#eaf1f1!important}.menu-sheet button:hover{background:#1d3038!important}
 /* Modal, toast, image viewer; login gate remains untouched */
 .modal-bg{background:#03090dcc!important;backdrop-filter:blur(10px)!important}
 .modal{background:#121d24!important;color:#eaf1f1!important;border:1px solid #344a52!important;border-radius:18px!important}
@@ -1058,13 +991,10 @@ table,th,td{color:#dce7e7!important}th{color:#9aadb2!important}td{border-top-col
  .home-greeting-divider.clocks-divider{margin:14px 3px 17px!important}
  .page-head h1{font-size:26px!important}
  .panel{padding:14px!important}
- .bottom-nav{border-radius:18px 18px 0 0!important}
 }
 @media(max-width:350px){.world-clocks{gap:5px!important}.world-clock{padding:9px 2px!important}.clock-time{font-size:12px!important}.clock-face{width:34px!important;height:34px!important}}
-</style>
 
 
-<style id="tradedesk-v9-final-polish">
 /* TradeDesk V9 — finition globale : suppression des cadres de structure, contraste et navigation */
 :root{
  --bg:#0a1116;--surface:#121c23;--surface2:#19262e;--line:#293b43;
@@ -1084,34 +1014,48 @@ table,th,td{color:#dce7e7!important}th{color:#9aadb2!important}td{border-top-col
 /* Retire les cadres rectangulaires externes des wrappers analytiques et statistiques.
    Les tableaux, cartes et blocs de données internes gardent leur propre surface. */
 .analytics-table-wrap{border:0!important;border-radius:14px!important;box-shadow:none!important;overflow-x:auto!important}
-#page-trading .trade-stats .trade-metric-grid,
-#page-backtest .trade-metrics{
+#page-trading .trade-stats .trade-metric-grid{
  border:0!important;outline:0!important;box-shadow:none!important;
  background:transparent!important;padding:0!important;border-radius:0!important;
 }
 .trade-stats,.trade-history,.trade-detail-section,.trade-detail-results,
 .trade-detail-data,.trade-detail-thumb,.trade-audit-row{outline:0!important}
 /* Suppression des cadres carrés résiduels appliqués aux sections, pas aux contrôles. */
-.app .analytics-section,.app .settings-section,.app .risk-section,
-.app .review-section,.app .calendar-section,.app .economic-section{
+.app .analytics-section,
+.app .settings-section{
  outline:0!important;box-shadow:none!important;
 }
 /* Hiérarchie typographique : lisibilité homogène sur toutes les pages. */
 body,.app,.main,.page{color:#edf4f3!important}
-body p,body .muted,body .subtitle,body small,body label,
-body .trade-month-meta,body .trade-card-date,body .trade-card-bottom,
-body .analytics-section>p,body .analytics-footnote,body .field small,
-body .feed-meta,body .econ-caption,body .clock-state,body .session-card-hours{
+body p,
+body .muted,
+body .subtitle,
+body small,
+body label,
+body .trade-month-meta,
+body .trade-card-date,
+body .trade-card-bottom,
+body .analytics-section>p,
+body .analytics-footnote,
+body .field small,
+body .econ-caption,
+body .clock-state{
  color:#a7b7bb!important;opacity:1!important;
 }
-body h1,body h2,body h3,body h4,body .page-head h1,
-body .trade-month-name,body .trade-card-instrument,body .trade-card-main,
-body .analytics-kpi strong,body .home-kpi strong{color:#f0f6f5!important}
+body h1,
+body h2,
+body h3,
+body h4,
+body .page-head h1,
+body .trade-month-name,
+body .trade-card-instrument,
+body .analytics-kpi strong,
+body .home-kpi strong{color:#f0f6f5!important}
 body input,body select,body textarea,body .control{color:#edf4f3!important}
 body input::placeholder,body textarea::placeholder{color:#91a2a9!important;opacity:1!important}
 body th{color:#a7b7bb!important}body td{color:#e0e9e9!important}
-#page-trading .mini-win-ring strong,#page-backtest .mini-win-ring strong,
-#page-trading .trade-ring-value{color:#edf4f3!important;text-shadow:0 1px 2px #0008!important}
+#page-trading .mini-win-ring strong,
+#page-backtest .mini-win-ring strong{color:#edf4f3!important;text-shadow:0 1px 2px #0008!important}
 .analytics-sample{background:#25342f!important;color:#d9e9a5!important;border:1px solid #455b43!important}
 /* Accueil : aucune ligne sous le logo/œil. L'unique séparation reste après les horloges. */
 #masthead{border:0!important;border-bottom:0!important;box-shadow:none!important;padding-bottom:0!important;margin-bottom:15px!important}
@@ -1120,35 +1064,8 @@ body th{color:#a7b7bb!important}body td{color:#e0e9e9!important}
 /* La phrase descriptive sous le titre des annonces n'apporte rien sur mobile. */
 #page-home .economic-home .econ-caption{display:none!important}
 #page-home .economic-home .home-card-title{margin-bottom:15px!important}
-/* Navigation basse : dock flottant, intégré à l'interface plutôt qu'une bande collée à l'écran. */
-.bottom-nav,.mobile-nav,.nav-bottom{
- position:fixed!important;left:12px!important;right:12px!important;bottom:calc(9px + env(safe-area-inset-bottom))!important;
- width:auto!important;max-width:680px!important;margin:0 auto!important;transform:none!important;
- display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
- padding:7px 6px!important;border:1px solid #30464d!important;border-radius:20px!important;
- border-bottom:1px solid #30464d!important;background:rgba(13,23,29,.94)!important;
- box-shadow:0 12px 34px #0008, inset 0 1px 0 #ffffff0a!important;
- backdrop-filter:blur(24px) saturate(135%)!important;-webkit-backdrop-filter:blur(24px) saturate(135%)!important;
- z-index:100!important;
-}
-.bottom-nav button,.mobile-nav button,.nav-bottom button{
- min-width:0!important;min-height:53px!important;padding:6px 2px!important;
- display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
- gap:4px!important;border:1px solid transparent!important;border-radius:14px!important;
- background:transparent!important;color:#9aadb2!important;
-}
-.bottom-nav button span,.mobile-nav button span,.nav-bottom button span{font-size:19px!important;line-height:1.1!important}
-.bottom-nav button small,.mobile-nav button small,.nav-bottom button small{font-size:9px!important;line-height:1.1!important;color:inherit!important}
-.bottom-nav button.active,.mobile-nav button.active,.nav-bottom button.active{
- background:linear-gradient(145deg,#1d3938,#172b30)!important;color:#83d9ca!important;
- border:1px solid #3b6965!important;box-shadow:inset 0 1px 0 #ffffff10,0 3px 10px #0003!important;
-}
 .main{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
-@media(min-width:701px){.bottom-nav,.mobile-nav,.nav-bottom{left:50%!important;right:auto!important;width:min(680px,calc(100% - 32px))!important;transform:translateX(-50%)!important}}
 @media(max-width:700px){
- .bottom-nav,.mobile-nav,.nav-bottom{left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;border-radius:18px!important}
- .bottom-nav button,.mobile-nav button,.nav-bottom button{min-height:49px!important}
- .bottom-nav button small,.mobile-nav button small,.nav-bottom button small{font-size:8.5px!important}
  .main{padding-bottom:calc(125px + env(safe-area-inset-bottom))!important}
 }
 
@@ -1161,15 +1078,6 @@ body.modal-open{overflow:hidden;position:fixed;width:100%;overscroll-behavior:no
   input,textarea,.control{font-size:16px!important}
   select{font-size:13px!important;line-height:1.25!important;padding-top:8px!important;padding-bottom:8px!important}
   .chart-period-wrap select{font-size:13px!important;max-width:132px!important;padding:8px 25px 8px 10px!important}
-  .bottom-nav,.mobile-nav,.nav-bottom{
-    position:fixed!important;left:10px!important;right:10px!important;
-    bottom:calc(8px + env(safe-area-inset-bottom))!important;
-    width:auto!important;max-width:none!important;margin:0!important;transform:none!important;
-    z-index:100!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
-    padding:7px 6px!important;min-height:64px;
-    padding-bottom:calc(7px + env(safe-area-inset-bottom))!important;
-  }
-  .bottom-nav button,.mobile-nav button,.nav-bottom button{min-height:49px!important;touch-action:manipulation}
   .home-greeting{margin:3px 1px 11px!important;gap:8px!important}
   .home-greeting h1{line-height:1.12}
   .modal-bg{
@@ -1206,7 +1114,6 @@ body.modal-open{overflow:hidden;position:fixed;width:100%;overscroll-behavior:no
 }
 @media(max-width:380px){
   .main{padding-left:11px!important;padding-right:11px!important}
-  .bottom-nav button small,.mobile-nav button small,.nav-bottom button small{font-size:8px!important}
   .modal{padding-left:12px!important;padding-right:12px!important}
   .modal-head{margin-left:-12px!important;margin-right:-12px!important;padding-left:12px!important;padding-right:12px!important}
   .form-actions{margin-left:-12px!important;margin-right:-12px!important;padding-left:12px!important;padding-right:12px!important}
@@ -1299,7 +1206,6 @@ body.modal-open{overflow:hidden;position:fixed;width:100%;overscroll-behavior:no
  .global-controls svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
  .mobile-menu-toggle{position:static!important}
  .sidebar{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;position:fixed!important;top:0!important;right:0!important;left:auto!important;bottom:0!important;width:300px!important;height:100vh!important;overflow-y:auto!important;z-index:150!important;padding:24px 17px 18px!important;background:#101d22!important;border-left:1px solid #30464d!important;box-shadow:-14px 0 35px #0007!important;transform:translateX(110%)!important;transition:transform .22s ease!important}
- .sidebar.open{transform:translateX(0)!important}
  .drawer-head{display:flex!important;flex-direction:column!important;gap:3px!important;padding:4px 8px 16px!important;margin-bottom:8px!important;border-bottom:1px solid #2c424a!important}
  .drawer-head strong{font-size:19px!important;color:#edf5f3!important}
  .drawer-head span{font-size:9px!important;letter-spacing:2px!important;color:#81969b!important}
@@ -1308,7 +1214,6 @@ body.modal-open{overflow:hidden;position:fixed;width:100%;overscroll-behavior:no
  .sidebar .nav{display:grid!important;grid-template-columns:1fr!important;gap:3px!important}
  .sidebar .nav button{width:100%!important;min-height:43px!important}
  .sidebar-backdrop{display:block!important;position:fixed!important;inset:0!important;background:rgba(2,9,12,.55)!important;backdrop-filter:blur(2px);z-index:149!important;opacity:0!important;visibility:hidden!important;transition:opacity .2s,visibility .2s}
- .sidebar-backdrop.open{opacity:1!important;visibility:visible!important}
 }
 
 /* Mobile polish — page positioning, single-purpose controls and page rhythm */
@@ -1387,10 +1292,8 @@ body.modal-open{overflow:hidden;position:fixed;width:100%;overscroll-behavior:no
  .home-greeting-divider.clocks-divider{display:block!important;height:1px!important;min-height:1px!important;margin:18px 3px 20px!important;background:linear-gradient(90deg,transparent 0%,#38535a 10%,#38535a 90%,transparent 100%)!important;opacity:1!important}
  .economic-home{margin-top:0!important}
 }
-</style>
 
 
-<style id="tradedesk-mobile-controls-final">
 /* Correctif prioritaire : dégager la zone des commandes fixes en haut */
 @media(max-width:700px){
   body:not(.home-active) .main{
@@ -1428,9 +1331,8 @@ body.modal-open{overflow:hidden;position:fixed;width:100%;overscroll-behavior:no
     z-index:500!important;
   }
 }
-</style>
 
-<style id="tradedesk-backtest-title-one-line">
+
 @media(max-width:700px){
  #page-backtest-log .trade-page-head{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important}
  #page-backtest-log .trade-page-head>div{flex:0 1 calc(100% - 132px)!important;width:calc(100% - 132px)!important;max-width:calc(100% - 132px)!important;min-width:0!important}
@@ -1438,9 +1340,8 @@ body.modal-open{overflow:hidden;position:fixed;width:100%;overscroll-behavior:no
  #page-backtest-log .trade-page-head p{margin-top:8px!important;line-height:1.4!important}
  #page-backtest-log .trade-page-head>.btn{flex:1 0 100%!important;width:100%!important;max-width:100%!important}
 }
-</style>
 
-<style id="tradedesk-mobile-page-rhythm-v2">
+
 /* Rééquilibrage général des pages secondaires — l'accueil reste inchangé */
 @media(max-width:700px){
   body:not(.home-active) .main{
@@ -1542,9 +1443,8 @@ body.modal-open{overflow:hidden;position:fixed;width:100%;overscroll-behavior:no
   body:not(.home-active) .trade-head,
   body:not(.home-active) .trade-page-head{margin-top:0!important;margin-bottom:20px!important}
 }
-</style>
 
-<style id="tradedesk-trade-form-overflow-fix">
+
 /* Formulaire trade : corrige le débordement horizontal des cases de sorties sur iPhone */
 @media(max-width:700px){
   #modalFields,#modalFields *{box-sizing:border-box}
@@ -1672,89 +1572,6 @@ body.modal-open{overflow:hidden;position:fixed;width:100%;overscroll-behavior:no
 
 .econ-full-link{display:flex;justify-content:flex-end;margin-top:14px;padding-top:12px;border-top:1px solid rgba(112,203,187,.14)}
 .econ-full-link .text-link{white-space:nowrap}
-</style>
-<style>
-/* Backtest — styles synchronisés avec Trading */
-#page-backtest .trade-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 0 18px}
-@media(max-width:700px){#page-backtest .trade-head h1{font-size:32px}#page-backtest .trade-new{min-width:112px;min-height:54px;padding:9px 12px}#page-backtest .trade-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#page-backtest .trade-export{grid-column:auto;min-height:40px}#page-backtest .trade-stats .metric-strip{grid-template-columns:repeat(2,minmax(0,1fr));padding:7px 9px}#page-backtest .trade-stats .metric{padding:10px 7px}#page-backtest .trade-stats .metric:nth-child(2){border-right:0}#page-backtest .trade-stats .metric:nth-child(3){border-top:1px solid var(--line)}#page-backtest .trade-stats .metric:nth-child(4){border-top:1px solid var(--line);border-right:0}#page-backtest .trade-card{padding:13px 12px}#page-backtest .trade-card-main{align-items:flex-start;flex-direction:column;gap:4px}#page-backtest .trade-card-date{white-space:normal} }
-
-
-/* Backtest — reprend exactement le système visuel de Trading */
-#page-backtest .trade-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 0 18px}
-#page-backtest .trade-head .eyebrow{margin-bottom:5px}
-#page-backtest .trade-head h1{font-family:Georgia,"Times New Roman",serif;font-size:34px;font-weight:500;letter-spacing:-1.2px;margin:0}
-#page-backtest .trade-new{min-width:126px;min-height:58px;font-size:13px}
-#page-backtest .trade-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
-#page-backtest .trade-filters select,#page-backtest .trade-filters input{min-width:0;width:100%;font-size:12px;padding:10px 11px}
-#page-backtest .trade-export{grid-column:1/-1;justify-self:start}
-#page-backtest .trade-stats .metric-strip{margin:0 0 20px;background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:9px 12px}
-#page-backtest .trade-stats .metric{margin-right:0;padding:10px 8px;border-right:1px solid var(--line)}
-#page-backtest .trade-stats .metric:nth-child(2){border-right:0}
-#page-backtest .trade-stats .metric:nth-child(3),#page-backtest .trade-stats .metric:nth-child(4){border-top:1px solid var(--line)}
-#page-backtest .trade-stats .metric label{font-size:10px}
-#page-backtest .trade-stats .metric strong{font-size:23px;margin-top:5px}
-#page-backtest .trade-history-head span{font-size:11px;color:var(--muted)}
-#page-backtest .trade-cards{display:grid;gap:9px}
-#page-backtest .trade-card{display:block;width:100%;text-align:left;padding:14px 15px;background:var(--surface);border:1px solid var(--line);border-radius:16px;color:var(--text);box-shadow:0 4px 13px rgba(45,55,44,.035)}
-#page-backtest .trade-card-top,#page-backtest .trade-card-main,#page-backtest .trade-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#page-backtest .trade-card-instrument{font-size:16px;font-weight:750;letter-spacing:-.3px}
-#page-backtest .trade-card-result{font-size:15px;font-weight:750}
-#page-backtest .trade-card-main{margin-top:8px;font-size:12px;font-weight:650}
-#page-backtest .trade-card-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-#page-backtest .trade-card-levels>span{display:grid;gap:4px;min-width:0}
-#page-backtest .trade-card-levels small{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-#page-backtest .trade-card-levels strong{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-#page-backtest .trade-card-instrument{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#page-backtest .trade-card-heading,#page-backtest .trade-card-heading{display:grid;justify-items:start;gap:5px;min-width:0}
-#page-backtest .trade-card-heading .trade-card-date,#page-backtest .trade-card-heading .trade-card-date{white-space:normal;line-height:1.3}
-#page-backtest .trade-card-instrument .direction-badge{font-size:9px;padding:4px 8px}
-#page-backtest .trade-card-date{font-size:10px;font-weight:500;color:var(--muted);white-space:nowrap}
-#page-backtest .trade-card-bottom{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}
-#page-backtest .trade-card-open{color:var(--accent);font-weight:700;white-space:nowrap}
-#page-backtest .trade-month-list{display:grid;gap:10px}
-#page-backtest .trade-month{background:rgba(255,255,255,.58);border:1px solid var(--line);border-radius:15px;overflow:hidden}
-#page-backtest .trade-month summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;cursor:pointer;min-height:58px}
-#page-backtest .trade-month summary::-webkit-details-marker{display:none}
-#page-backtest .trade-month summary:after{content:'⌄';font-size:17px;color:var(--muted);transition:transform .18s ease}
-#page-backtest .trade-month[open] summary:after{transform:rotate(180deg)}
-#page-backtest .trade-month-name{font-size:13px;font-weight:750;color:var(--text);text-transform:capitalize}
-#page-backtest .trade-month-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end;font-size:10px;color:var(--muted)}
-#page-backtest .trade-month-meta strong{color:var(--accent);font-size:11px}
-#page-backtest .trade-month-content{padding:0 9px 9px;display:grid;gap:8px}
-#page-backtest .trade-month-content .trade-card{background:var(--surface);box-shadow:none}
-#page-backtest .trade-analysis-toggle{margin:17px 2px 0}
-#page-backtest .trade-analysis-toggle .text-link{font-size:12px;font-weight:650}
-@media(max-width:700px){#page-backtest .trade-head h1{font-size:32px}#page-backtest .trade-new{min-width:112px;min-height:54px;padding:9px 12px}#page-backtest .trade-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#page-backtest .trade-export{grid-column:auto;min-height:40px}#page-backtest .trade-stats .metric-strip{grid-template-columns:repeat(2,minmax(0,1fr));padding:7px 9px}#page-backtest .trade-stats .metric{padding:10px 7px}#page-backtest .trade-stats .metric:nth-child(2){border-right:0}#page-backtest .trade-stats .metric:nth-child(3){border-top:1px solid var(--line)}#page-backtest .trade-stats .metric:nth-child(4){border-top:1px solid var(--line);border-right:0}#page-backtest .trade-card{padding:13px 12px}#page-backtest .trade-card-main{align-items:flex-start;flex-direction:column;gap:4px}#page-backtest .trade-card-date{white-space:normal} }
-
-
-/* Backtest — mêmes statistiques compactes que Trading */
-#page-backtest .trade-stats .trade-metric-grid.compact-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;background:#fffefa;border:1px solid #e7e1d6;border-radius:20px;padding:7px 16px;margin:0 0 22px;box-shadow:0 4px 16px rgba(60,55,42,.035)}
-@media(max-width:380px){#page-backtest .trade-stats .trade-metric-grid.compact-metrics{padding:5px 10px}#page-backtest .compact-metrics .trade-metric{padding:12px 4px;gap:6px}#page-backtest .compact-metrics .trade-metric:nth-child(odd){padding-right:9px}#page-backtest .compact-metrics .trade-metric:nth-child(even){padding-left:9px}#page-backtest .compact-metrics .metric-value{font-size:20px}}
-
-/* Backtest — statistiques identiques à Trading */
-#page-backtest .trade-stats .trade-metric-grid.compact-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;background:#fffefa;border:1px solid #e7e1d6;border-radius:20px;padding:7px 16px;margin:0 0 22px;box-shadow:0 4px 16px rgba(60,55,42,.035)}
-#page-backtest .compact-metrics .trade-metric{min-height:86px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:14px 7px;border:0;border-bottom:1px solid #eee9df;margin:0;min-width:0}
-#page-backtest .compact-metrics .trade-metric:nth-child(odd){border-right:1px solid #eee9df;padding-right:14px}
-#page-backtest .compact-metrics .trade-metric:nth-child(even){padding-left:14px}
-#page-backtest .compact-metrics .trade-metric:nth-child(n+3){border-bottom:0}
-#page-backtest .compact-metrics .metric-copy{display:grid;gap:4px;min-width:0}
-#page-backtest .compact-metrics .trade-metric-label{font-size:11px;color:#7d8981;font-weight:600}
-#page-backtest .compact-metrics .metric-copy small{font-size:9px;color:#9aa19b}
-#page-backtest .compact-metrics .metric-value{font-size:23px;line-height:1.1;letter-spacing:-.7px;color:#202923;font-weight:750;overflow-wrap:anywhere}
-#page-backtest .compact-metrics .metric-value.positive{color:#39865c}
-#page-backtest .compact-metrics .metric-value.negative{color:#c85b5b}
-#page-backtest .mini-win-ring{width:48px;height:48px;position:relative;display:grid;place-items:center;flex:none}
-#page-backtest .mini-win-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-#page-backtest .mini-win-ring circle{fill:none;stroke-width:4}
-#page-backtest .mini-win-ring .ring-track{stroke:#e9ece6}
-#page-backtest .mini-win-ring .ring-progress{stroke:#39865c;stroke-linecap:round;stroke-dasharray:125.66;stroke-dashoffset:125.66;transition:stroke-dashoffset .3s ease,stroke .3s ease}
-#page-backtest .mini-win-ring strong{font-size:10px;font-weight:750;color:#202923;position:relative;z-index:1}
-#page-backtest .metric-mark{width:8px;height:8px;border-radius:50%;background:#c9cfc8;flex:none}
-#page-backtest .metric-mark.positive{background:#39865c}
-#page-backtest .metric-mark.negative{background:#c85b5b}
-#page-backtest .metric-mark.neutral{background:#c9b783}
-body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backtest .metric-value{filter:blur(7px);user-select:none}
-@media(max-width:380px){#page-backtest .trade-stats .trade-metric-grid.compact-metrics{padding:5px 10px}#page-backtest .compact-metrics .trade-metric{padding:12px 4px;gap:6px}#page-backtest .compact-metrics .trade-metric:nth-child(odd){padding-right:9px}#page-backtest .compact-metrics .trade-metric:nth-child(even){padding-left:9px}#page-backtest .compact-metrics .metric-value{font-size:20px}}
 
 
 /* Synchronisation finale Backtest / Trading */
@@ -1765,8 +1582,6 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 #page-backtest .trade-export-bottom{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin:22px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
 #page-backtest .trade-export-bottom select{min-width:0;max-width:210px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);padding:10px 13px;font-size:12px}
 #page-backtest .trade-export-bottom .btn{flex:none}
-#page-backtest .trade-history-head{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 10px}
-#page-backtest .trade-history-head h2{font-size:18px;margin:0;font-weight:700}
 @media(max-width:700px){#page-backtest .trade-head h1{font-size:35px}#page-backtest .trade-head-actions{gap:8px}#page-backtest .trade-new{min-width:112px;min-height:52px}#page-backtest .trade-stats .trade-metric-grid.compact-metrics{gap:0;padding:5px 10px}#page-backtest .compact-metrics .trade-metric{padding:12px 4px;gap:6px}#page-backtest .compact-metrics .trade-metric:nth-child(odd){padding-right:9px}#page-backtest .compact-metrics .trade-metric:nth-child(even){padding-left:9px}#page-backtest .compact-metrics .metric-value{font-size:20px}}
 
 
@@ -1839,9 +1654,8 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 #tdLightbox img{max-width:min(100%,1000px)!important;max-height:calc(100dvh - 110px)!important;object-fit:contain!important}
 #tdLightboxClose{z-index:2!important}
 @media(max-width:520px){#modalBg.detail-mode{padding:8px!important}#modalBg.detail-mode .modal{max-height:88dvh!important;border-radius:18px!important}#modalBg.detail-mode .modal-head{padding:15px 16px!important}#modalBg.detail-mode #modalFields{padding:0 16px 14px!important}#modalBg.detail-mode .trade-detail-hero{padding:17px 0 15px!important}#modalBg.detail-mode .trade-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 13px!important}#modalBg.detail-mode .trade-detail-results{padding:12px!important}#modalBg.detail-mode .trade-detail-results strong{font-size:20px!important}#modalBg.detail-mode .trade-detail-actions{justify-content:stretch!important}#modalBg.detail-mode .trade-detail-actions .btn{flex:1 1 auto!important}}
-</style>
 
-<style id="tradedesk-trade-result-cards">
+
 /* Résultats du trade : deux cartes autonomes, sans séparateur central */
 #modalBg.detail-mode .trade-detail-results{
  display:grid!important;
@@ -1880,16 +1694,13 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
  line-height:1.2!important;
  overflow-wrap:anywhere!important;
 }
-#modalBg.detail-mode .trade-detail-results.negative strong{color:#ff858b!important}
-#modalBg.detail-mode .trade-detail-results.neutral strong{color:#c3d0d5!important}
 @media(max-width:520px){
  #modalBg.detail-mode .trade-detail-results{gap:9px!important}
  #modalBg.detail-mode .trade-detail-results>div,
  #modalBg.detail-mode .trade-detail-results>div+div{min-height:82px!important;padding:12px!important}
- #modalBg.detail-mode .trade-detail-results strong{font-size:20px!important}
 }
-</style>
-<style id="tradedesk-v9-execution-fields">
+
+
 /* Champs d'exécution : vraies cellules lisibles, sans traits qui traversent la grille */
 #modalBg.detail-mode .trade-detail-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:10px 12px!important}
 #modalBg.detail-mode .trade-detail-data{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;min-height:72px!important;padding:12px 13px!important;background:linear-gradient(145deg,#172630,#14212a)!important;border:1px solid #2c414b!important;border-radius:12px!important;box-shadow:none!important}
@@ -1898,6 +1709,7 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 #modalBg.detail-mode .trade-detail-section{border-top:1px solid #293d47!important}
 #modalBg.detail-mode .trade-detail-section-head{margin-bottom:13px!important}
 @media(max-width:520px){#modalBg.detail-mode .trade-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}#modalBg.detail-mode .trade-detail-data{min-height:68px!important;padding:11px!important}#modalBg.detail-mode .trade-detail-data strong{font-size:14px!important}}
+
 </style>
 </head>
 <body><div id="tdLightbox" role="dialog" aria-modal="true" aria-label="Capture du trade"><button id="tdLightboxClose" type="button" aria-label="Fermer">×</button><img id="tdLightboxImage" alt="Capture du trade"><div id="tdLightboxCaption"></div></div>
@@ -2132,9 +1944,7 @@ function nav(page,fromHistory=false){
 }
 window.addEventListener('popstate',event=>{const target=event.state?.tdPage||'home';nav(target,true)});document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));$('mobileMenu').onclick=toggleMobileNav;$('sidebarBackdrop').onclick=closeMobileNav;$('globalHomeBtn').onclick=()=>nav('home');$('globalHomeBtn').hidden=true;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMobileNav()});$('modalClose').onclick=closeModal;$('modalCancel').onclick=closeModal;$('modalBg').addEventListener('click',e=>{if(e.target===$('modalBg'))closeModal()});
 function partsAt(date,zone){const p=new Intl.DateTimeFormat('en-GB',{timeZone:zone,weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(date);return Object.fromEntries(p.filter(x=>x.type!=='literal').map(x=>[x.type,x.value]))}
-function timeAt(zone){return new Intl.DateTimeFormat('fr-FR',{timeZone:zone,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date())}
 function isSessionOpen(now,zone,start,end){const p=partsAt(now,zone),h=+p.hour,d=new Date(Date.UTC(+p.year,+p.month-1,+p.day)).getUTCDay();return d>=1&&d<=5&&(h>start||h===start)&&(h<end)}
-function nextOpenAt(zone,start,end,now){const base=new Date(now);base.setMinutes(0,0,0);if(base<=now)base.setHours(base.getHours()+1);for(let i=0;i<8*24;i++){const t=new Date(base.getTime()+i*3600000),p=partsAt(t,zone),h=+p.hour,m=+p.minute,d=new Date(Date.UTC(+p.year,+p.month-1,+p.day)).getUTCDay();if(d>=1&&d<=5&&h===start&&m===0&&t>now)return t}return null}
 const sessionSpecs=[{n:'ASIE · TOKYO',z:'Asia/Tokyo',a:9,b:18},{n:'LONDRES',z:'Europe/London',a:8,b:17},{n:'NEW YORK',z:'America/New_York',a:8,b:17}];let cachedNextOpens=null,lastSessionMinute='';
 function sessions(){const now=new Date(),fmtParis=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'full'});if($('liveDate'))$('liveDate').textContent=fmtParis.format(now)+' · Paris';const clocks=sessionSpecs.map(x=>{const p=partsAt(now,x.z),h=+p.hour,m=+p.minute,sec=+p.second,open=isSessionOpen(now,x.z,x.a,x.b),hourDeg=((h%12)+m/60)*30,minDeg=(m+sec/60)*6,secDeg=sec*6;return `<div class="world-clock"><div class="clock-face" aria-hidden="true"><i class="hand hour" style="transform:translateX(-50%) rotate(${hourDeg}deg)"></i><i class="hand minute" style="transform:translateX(-50%) rotate(${minDeg}deg)"></i><i class="hand second" style="transform:translateX(-50%) rotate(${secDeg}deg)"></i><i class="pin"></i></div><div class="clock-info"><span class="clock-city">${x.n.replace(' · ',' ')}</span><strong class="clock-time">${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}</strong><span class="clock-state ${open?'open':''}">${open?'Marché ouvert':'Marché fermé'}</span></div></div>`}).join('');if($('worldClocks'))$('worldClocks').innerHTML=clocks;}
 setInterval(sessions,1000);sessions();
@@ -2735,27 +2545,6 @@ function backtestExportRecords(rows){return rows.map(o=>{const out={};Object.key
 function openBacktestExport(){const rows=getBacktestRows();if(!rows.length){toast('Aucun backtest à exporter');return}const period=selectedBacktestMonth==='all'?'Tous les mois':new Date(selectedBacktestMonth+'-01T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});showModal('Exporter les backtests',`<div class="form-grid">${select('btExportFormat','Format d’export',['CSV','Excel (XML)','JSON','PDF'],'CSV',true)}<p class="muted full" style="font-size:12px;margin:0">Période : <b>${esc(period)}</b> · ${rows.length} backtest(s). Les données d’entraînement restent séparées du journal Trading.</p></div>`,'btExport');$('modalForm').querySelector('button[type=submit]').textContent='Exporter'}
 function runBacktestExport(form){const rows=getBacktestRows();if(!rows.length){toast('Aucun backtest à exporter');return}const records=backtestExportRecords(rows),keys=[...new Set(records.flatMap(r=>Object.keys(r)))],suffix=selectedBacktestMonth==='all'?'tout':selectedBacktestMonth,base='tradedesk-backtest-'+suffix,format=new FormData(form).get('btExportFormat');closeModal();if(format==='CSV'){const csv='\\uFEFF'+[keys.join(';'),...records.map(r=>keys.map(k=>{const v=String(r[k]??'');return '"'+v.replace(/"/g,'""')+'"'}).join(';'))].join('\\r\\n');download(csv,base+'.csv','text/csv;charset=utf-8');toast('Export CSV prêt');return}if(format==='Excel (XML)'){const xml='<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Backtests"><Table>'+[keys,...records.map(r=>keys.map(k=>r[k]))].map(row=>'<Row>'+row.map(v=>{const n=typeof v==='number'||(String(v).trim()!==''&&Number.isFinite(Number(v))&&/^-?\\d+(?:[.,]\\d+)?$/.test(String(v)));return '<Cell><Data ss:Type="'+(n?'Number':'String')+'">'+xmlEscape(n?String(v).replace(',','.'):v)+'</Data></Cell>'}).join('')+'</Row>').join('')+'</Table></Worksheet></Workbook>';download(xml,base+'.xml','application/vnd.ms-excel;charset=utf-8');toast('Fichier Excel compatible prêt');return}if(format==='JSON'){download(JSON.stringify({app:'TradeDesk',version:8,type:'backtest',exportedAt:new Date().toISOString(),period:selectedBacktestMonth,backtests:rows},null,2),base+'.json','application/json');toast('Export JSON prêt');return}if(format==='PDF'){buildReadableJournalPdf('TradeDesk — Journal de backtesting',selectedBacktestMonth==='all'?'Tous les mois':new Date(selectedBacktestMonth+'-01T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}),records,base);return}}
 $('exportBT').onclick=openBacktestExport;
-function openStrategyForm(s=null){let html='<div class="form-grid">'+input('name','Nom de la stratégie',s?.name||'','text',{required:true})+select('instrument','Instrument',state.settings.instruments,s?.instrument||state.settings.instruments[0])+input('version','Version',s?.version||'V1')+select('status','Statut',['En apprentissage','En backtest','Validé','En utilisation','Archivé'],s?.status||'En apprentissage')+select('contextTf','Timeframe contexte',state.settings.timeframes,s?.contextTf||'H4')+select('executionTf','Timeframe exécution',state.settings.timeframes,s?.executionTf||'M15')+textarea('entryRules','Conditions d’entrée',s?.entryRules||'',true)+textarea('exitRules','Conditions de sortie / invalidation',s?.exitRules||'',true)+textarea('description','Description et règles complémentaires',s?.description||'',true)+'</div>';showModal(s?'Modifier la stratégie':'Nouvelle stratégie',html,'strategy',s?.id||null)}
-function saveStrategy(f){let o=Object.fromEntries(new FormData(f).entries()),old=state.strategies.find(s=>s.id===editingId);o.id=editingId||uid();if(old){o.versions=old.versions||[];if(old.version!==o.version||old.entryRules!==o.entryRules||old.exitRules!==o.exitRules){o.versions.push({version:old.version,entryRules:old.entryRules,exitRules:old.exitRules,archivedAt:new Date().toISOString()})}}else{o.versions=[];o.familyName=o.name}state.strategies=old?state.strategies.map(s=>s.id===o.id?o:s):[...state.strategies,o];save();closeModal();renderBacktest();toast('Stratégie enregistrée')}
-function openCampaignForm(strategyId=null){
- let s=state.strategies.find(x=>x.id===strategyId);
- let html=`<div class="form-grid">
- ${input('name','Nom de la campagne','','text',{required:true})}
- ${select('strategyId','Stratégie',state.strategies.map(x=>x.id+'|'+x.name+' '+x.version),s?s.id+'|'+s.name+' '+s.version:'')}
- ${input('instrument','Instrument',s?.instrument||'MGC')}
- ${input('versionLabel','Version testée',s?.version||'V1')}
- ${input('period','Période historique testée','','text')}
- ${select('status','Statut',['En préparation','En cours','Terminé','À analyser','Validé','Archivé'],'En cours')}
- ${select('sessionFilter','Filtre session',['Toutes','Asian','London','New York'], 'Toutes')}
- ${select('marketFilter','Configuration marché',['Toutes','Tendance haussière','Tendance baissière','Range','Expansion','Compression','Retournement'], 'Toutes')}
- ${select('newsFilter','Annonces économiques',['Sans filtre','Avec annonce importante','Sans annonce importante'],'Sans filtre')}
- ${select('weekdayFilter','Jour de semaine',['Tous','Lundi','Mardi','Mercredi','Jeudi','Vendredi'],'Tous')}
- ${select('minStars','Confluence minimale',['Aucune','1 étoile','2 étoiles','3 étoiles'],'Aucune')}
- ${textarea('rulesSnapshot','Règles exactes utilisées',s?.entryRules||'',true)}
- </div>`;
- showModal('Nouvelle campagne',html,'campaign');
-}
-function saveCampaign(f){let o=Object.fromEntries(new FormData(f).entries());o.id=uid();o.strategyId=(o.strategyId||'').split('|')[0];o.filters=[o.sessionFilter,o.marketFilter,o.newsFilter,o.weekdayFilter,o.minStars].filter(x=>x&&!['Toutes','Sans filtre','Tous','Aucune'].includes(x)).join(' · ')||'Aucun filtre';state.campaigns.push(o);save();closeModal();renderBacktest();toast('Campagne créée')}
 function openOpportunityForm(campaignId='',o=null,quick=false){
  const selectedRisk=o?.riskId||'',savedHasSL=o?.hasStop??!!o?.stop;
  const html=`<div class="form-grid trade-entry-form"><div class="form-section-title full">Position</div>
@@ -2835,7 +2624,7 @@ function renderDayDetail(){let trades=state.trades.filter(t=>t.date===selectedDa
 function renderRisk(){$('riskProfiles').innerHTML=state.risks.length?state.risks.map(r=>{let tr=state.trades.filter(t=>t.riskId===r.id),byDay={};tr.forEach(t=>byDay[t.date]=(byDay[t.date]||0)+Number(t.pnl||0));let worst=Math.max(0,...Object.values(byDay).map(v=>-v)),used=worst,pct=r.dailyLoss?Math.min(100,used/Number(r.dailyLoss)*100):0;return `<article class="panel risk-profile-card"><button class="risk-profile-open" type="button" data-risk-open="${r.id}"><span><strong>${esc(r.name)}</strong><small>Capital initial : ${fmt(r.capital)} $ · ${tr.length} trade(s)</small></span><b>Consulter l’historique →</b></button><div class="metric-strip" style="margin:13px 0"><div class="metric"><label>Risque max / trade</label><strong>${fmt(r.maxTrade)} $</strong></div><div class="metric"><label>Perte journalière max</label><strong>${fmt(r.dailyLoss)} $</strong></div><div class="metric"><label>Drawdown max</label><strong>${fmt(r.maxDD)} $</strong></div><div class="metric"><label>Contrats max</label><strong>${fmt(r.maxContracts,0)}</strong></div></div><div class="muted" style="font-size:10px">Pire perte nette journalière enregistrée : ${fmt(used)} $</div><div class="risk-bar"><span style="width:${pct}%"></span></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" class="btn small" data-risk-edit="${r.id}">Modifier le profil</button></div></article>`}).join(''):'<div class="empty">Aucun profil de risque configuré.</div>';$('riskProfiles').querySelectorAll('[data-risk-edit]').forEach(b=>b.onclick=()=>openRiskForm(state.risks.find(r=>r.id===b.dataset.riskEdit)));$('riskProfiles').querySelectorAll('[data-risk-open]').forEach(b=>b.onclick=()=>openRiskHistory(b.dataset.riskOpen))}
 function openRiskHistory(id){const r=state.risks.find(x=>x.id===id);if(!r)return;const rows=state.trades.filter(t=>t.riskId===id).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));const html=`<div class="risk-history-head"><strong>${rows.length} trade${rows.length>1?'s':''}</strong><span>${esc(r.name)}</span></div><div class="day-position-list">${rows.length?rows.map(t=>`<button type="button" class="day-position-row" data-risk-trade="${t.id}"><span>${esc(t.date||'—')}<small>${esc(t.time||'—')}</small></span><span>${esc(t.instrument||'—')}</span><strong class="${Number(t.pnl)>0?'positive':Number(t.pnl)<0?'negative':''}">${t.pnl===''||t.pnl==null?'—':(Number(t.pnl)>0?'+':'')+fmt(t.pnl)+' $'}</strong></button>`).join(''):'<div class="empty">Aucun trade associé à ce profil.</div>'}</div>`;showModal('Historique du compte',html,'riskHistory');$('modalFields').querySelectorAll('[data-risk-trade]').forEach(b=>b.onclick=()=>{closeModal();openTradeDetail(b.dataset.riskTrade)})}
 $('newRisk').onclick=()=>openRiskForm();function openRiskForm(r=null){let html='<div class="form-grid">'+input('name','Nom du compte',r?.name||'','text',{required:true})+input('capital','Capital initial ($)',r?.capital||'','number',{step:'any'})+input('maxTrade','Risque maximal par trade ($)',r?.maxTrade||'','number',{step:'any'})+input('dailyLoss','Perte journalière maximale ($)',r?.dailyLoss||'','number',{step:'any'})+input('maxDD','Drawdown maximal ($)',r?.maxDD||'','number',{step:'any'})+input('maxContracts','Nombre maximal de contrats',r?.maxContracts||'','number',{step:'any'})+select('ddType','Type de drawdown',['Statique','Trailing','Intraday','Autre'],r?.ddType||'Statique')+textarea('otherRules','Autres règles du compte',r?.otherRules||'',true)+'</div>';showModal(r?'Modifier le profil':'Nouveau profil de risque',html,'risk',r?.id||null)}function saveRisk(f){let o=Object.fromEntries(new FormData(f).entries()),old=state.risks.find(r=>r.id===editingId);o.id=editingId||uid();['capital','maxTrade','dailyLoss','maxDD','maxContracts'].forEach(k=>o[k]=Number(o[k]||0));state.risks=old?state.risks.map(r=>r.id===o.id?o:r):[...state.risks,o];save();closeModal();renderRisk();toast('Profil enregistré')}
-function renderAccountSettings(){const email=$('accountEmail');if(email)email.textContent='Mode local · aucune connexion requise';}function renderSettings(){renderAccountSettings();state.settings.strategies=state.settings.strategies||structuredClone(defaults.settings.strategies);state.settings.instrumentSpecs=state.settings.instrumentSpecs||{};const list=(id,key)=>{$(id).innerHTML=state.settings[key].map((v,i)=>`<div class="list-row"><input value="${esc(v)}" data-edit-list="${key}" data-index="${i}"><button type="button" class="btn small danger" data-remove-list="${key}" data-index="${i}">×</button></div>`).join('')};list('instrumentList','instruments');list('strategyList','strategies');list('timeframeList','timeframes');list('confluenceList','confluences');$('errorLibrary').value=state.settings.errors.join(', ');document.querySelectorAll('[data-edit-list]').forEach(i=>i.onchange=()=>{state.settings[i.dataset.editList][Number(i.dataset.index)]=i.value.trim();save()});document.querySelectorAll('[data-remove-list]').forEach(b=>b.onclick=()=>{state.settings[b.dataset.removeList].splice(Number(b.dataset.index),1);save();renderSettings()});renderRisk()}function showSettingsIndex(){const idx=$('settingsIndex'),head=$('#page-settings .page-head');idx.hidden=false;idx.style.display='grid';if(head)head.style.display='';document.querySelectorAll('.settings-section').forEach(x=>{x.hidden=true;x.style.display='none'})}document.querySelectorAll('[data-settings-open]').forEach(b=>b.addEventListener('click',()=>{const target=$(b.dataset.settingsOpen);if(!target)return;const idx=$('settingsIndex'),head=$('#page-settings .page-head');idx.hidden=true;idx.style.display='none';if(head)head.style.display='none';document.querySelectorAll('.settings-section').forEach(x=>{const active=x===target;x.hidden=!active;x.style.display=active?'block':'none'});window.scrollTo({top:0,behavior:'instant'})}));document.querySelectorAll('[data-settings-back]').forEach(b=>b.addEventListener('click',()=>{showSettingsIndex();window.scrollTo({top:0,behavior:'smooth'})}));
+function renderSettings(){state.settings.strategies=state.settings.strategies||structuredClone(defaults.settings.strategies);state.settings.instrumentSpecs=state.settings.instrumentSpecs||{};const list=(id,key)=>{$(id).innerHTML=state.settings[key].map((v,i)=>`<div class="list-row"><input value="${esc(v)}" data-edit-list="${key}" data-index="${i}"><button type="button" class="btn small danger" data-remove-list="${key}" data-index="${i}">×</button></div>`).join('')};list('instrumentList','instruments');list('strategyList','strategies');list('timeframeList','timeframes');list('confluenceList','confluences');$('errorLibrary').value=state.settings.errors.join(', ');document.querySelectorAll('[data-edit-list]').forEach(i=>i.onchange=()=>{state.settings[i.dataset.editList][Number(i.dataset.index)]=i.value.trim();save()});document.querySelectorAll('[data-remove-list]').forEach(b=>b.onclick=()=>{state.settings[b.dataset.removeList].splice(Number(b.dataset.index),1);save();renderSettings()});renderRisk()}function showSettingsIndex(){const idx=$('settingsIndex'),head=$('#page-settings .page-head');idx.hidden=false;idx.style.display='grid';if(head)head.style.display='';document.querySelectorAll('.settings-section').forEach(x=>{x.hidden=true;x.style.display='none'})}document.querySelectorAll('[data-settings-open]').forEach(b=>b.addEventListener('click',()=>{const target=$(b.dataset.settingsOpen);if(!target)return;const idx=$('settingsIndex'),head=$('#page-settings .page-head');idx.hidden=true;idx.style.display='none';if(head)head.style.display='none';document.querySelectorAll('.settings-section').forEach(x=>{const active=x===target;x.hidden=!active;x.style.display=active?'block':'none'});window.scrollTo({top:0,behavior:'instant'})}));document.querySelectorAll('[data-settings-back]').forEach(b=>b.addEventListener('click',()=>{showSettingsIndex();window.scrollTo({top:0,behavior:'smooth'})}));
 $('addInstrument').onclick=()=>addSetting('instruments','addInstrumentInput');$('addStrategy').onclick=()=>addSetting('strategies','addStrategyInput');$('addTimeframe').onclick=()=>addSetting('timeframes','addTimeframeInput');$('addConfluence').onclick=()=>addSetting('confluences','addConfluenceInput');function addSetting(k,id){let v=$(id).value.trim();if(k==='instruments')v=v.toUpperCase();if(v&&!state.settings[k].some(x=>String(x).toLowerCase()===v.toLowerCase())){state.settings[k].push(v);$(id).value='';save();renderSettings();toast('Ajouté à la bibliothèque')}}$('saveSettings').onclick=()=>{state.settings.errors=$('errorLibrary').value.split(',').map(x=>x.trim()).filter(Boolean);save();toast('Paramètres enregistrés')};
 function exportCSV(rows,name){if(!rows.length){toast('Aucune donnée à exporter');return}let keys=[...new Set(rows.flatMap(x=>Object.keys(x)))],csv=[keys.join(';'),...rows.map(r=>keys.map(k=>JSON.stringify(typeof r[k]==='object'?JSON.stringify(r[k]):r[k]??'')).join(';'))].join('\n');download(csv,name,'text/csv;charset=utf-8')}
 function download(content,name,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}function exportJSON(){download(JSON.stringify({app:'TradeDesk',version:7,exportedAt:new Date().toISOString(),data:state},null,2),'tradedesk-sauvegarde.json','application/json');toast('Sauvegarde exportée')}$('exportAll').onclick=exportJSON;$('exportSide').onclick=exportJSON;
@@ -2867,12 +2656,6 @@ function runTradeExport(form){
 }
 $('tradeExport').onclick=openTradeExport;$('importAll').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());let incoming=obj.data||obj;if(!incoming.trades||!incoming.settings)throw new Error('Format invalide');if(confirm('Remplacer les données locales par cette sauvegarde ?')){state=Object.assign(structuredClone(defaults),incoming);save();renderAll();toast('Sauvegarde importée')}}catch(err){alert('Import impossible : '+err.message)}e.target.value=''};$('resetData').onclick=()=>{if(confirm('Supprimer toutes les données TradeDesk enregistrées dans ce navigateur ? Exporte une sauvegarde avant de continuer.')){state=structuredClone(defaults);save();renderAll();nav('home');loadEconomicCalendar();setInterval(()=>loadEconomicCalendar(true),15*60*1000);toast('Données locales réinitialisées')}};
 $('homeChartPeriod').addEventListener('change',()=>renderHome());
-function calculatePosition(){
- const point=Number($('calcPoint').value),capital=Number($('calcCapital').value),pct=Number($('calcRiskPct').value),entry=Number($('calcEntry').value),stop=Number($('calcStop').value),target=$('calcTarget').value===''?null:Number($('calcTarget').value);
- if(!(point>0&&capital>0&&pct>0&&entry>0&&stop>0)||entry===stop){$('calcResult').innerHTML='<div class="empty">Vérifie le capital, le risque, la valeur du point, l’entrée et le stop.</div>';return}
- const riskBudget=capital*pct/100,dist=Math.abs(entry-stop),perContract=dist*point,contracts=Math.floor(riskBudget/perContract),actual=contracts*perContract,rr=target===null?null:Math.abs(target-entry)/dist;
- $('calcResult').innerHTML=`<div class="metric-strip" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0"><div class="metric"><label>Nombre de contrats</label><strong>${contracts}</strong></div><div class="metric"><label>Risque cible</label><strong>${fmt(riskBudget)} $</strong></div><div class="metric"><label>Risque estimé</label><strong>${fmt(actual)} $</strong></div><div class="metric"><label>Distance du stop</label><strong>${fmt(dist,4)}</strong></div></div><div class="muted" style="font-size:10px;line-height:1.7">${contracts>0?`Risque par contrat : ${fmt(perContract)} $.`:'Le risque cible est inférieur au risque d’un contrat.'}${rr!==null?`<br>Risk/Reward potentiel : ${fmt(rr)}R.`:''}</div>`;
-}
 (()=>{const specs={MGC:{code:'MGC',name:'Micro Gold',tickSize:.10,tickValue:1,pointValue:10,decimals:1,placeholders:{long:{entry:'4084,0',stop:'4073,0',tp:'4106,0'},short:{entry:'4084,0',stop:'4095,0',tp:'4055,0'}}},MES:{code:'MES',name:'Micro E-mini S&P 500',tickSize:.25,tickValue:1.25,pointValue:5,decimals:2,placeholders:{long:{entry:'6400,00',stop:'6395,00',tp:'6410,00'},short:{entry:'6400,00',stop:'6405,00',tp:'6390,00'}}}};let direction='long',last=null;const el=id=>document.getElementById(id),parse=v=>v===''?NaN:Number(String(v).replace(/\s/g,'').replace(',','.')),num=(v,d=2)=>new Intl.NumberFormat('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v),money=v=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(v),inst=()=>specs[el('tdCalcInstrument').value],hide=()=>{el('tdCalcResults').hidden=true;el('tdCalcTableCard').hidden=true;el('tdCalcError').textContent='';last=null},placeholders=()=>{const p=inst().placeholders[direction];el('tdCalcEntry').placeholder=p.entry;el('tdCalcStop').placeholder=p.stop;el('tdCalcTP').placeholder=p.tp},update=()=>{const x=inst();el('tdCalcInstrumentShort').textContent=x.code+' · '+x.name;el('tdCalcInfo').innerHTML='<strong>'+x.code+'</strong> · Tick minimum : '+num(x.tickSize,2)+' point · 1 tick = '+money(x.tickValue)+' · 1 point = '+money(x.pointValue)+' par contrat.';placeholders();hide()},setDirection=v=>{direction=v;el('tdCalcLong').classList.toggle('active',v==='long');el('tdCalcShort').classList.toggle('active',v==='short');placeholders();hide()},error=m=>{el('tdCalcError').textContent=m;el('tdCalcResults').hidden=true;el('tdCalcTableCard').hidden=true},near=v=>Math.abs(v-Math.round(v))<1e-7;function buildTable(per,risk){const body=el('tdCalcRiskTable');body.innerHTML='';for(let n=1;n<=10;n++){const r=per*n,ratio=r/risk,zone=ratio>1?['red','Dépassement']:ratio>.8?['orange','Proche limite']:['green','Conforme'],tr=document.createElement('tr');tr.innerHTML='<td>'+n+'</td><td>'+money(r)+'</td><td><span class="tdcalc-dot '+zone[0]+'"></span>'+zone[1]+'</td>';body.appendChild(tr)}}function calculate(){const x=inst(),entry=parse(el('tdCalcEntry').value),stop=parse(el('tdCalcStop').value),tp=parse(el('tdCalcTP').value),risk=parse(el('tdCalcRisk').value);if(![entry,stop,risk].every(Number.isFinite)||entry<=0||stop<=0||risk<=0)return error('Entre une entrée, un stop et un risque maximum valides.');if(direction==='long'&&stop>=entry)return error('Pour un achat, le stop doit être sous l’entrée.');if(direction==='short'&&stop<=entry)return error('Pour une vente, le stop doit être au-dessus de l’entrée.');if(Number.isFinite(tp)&&((direction==='long'&&tp<=entry)||(direction==='short'&&tp>=entry)))return error('Le Take Profit doit être placé dans le sens du trade.');const distance=Math.abs(entry-stop),raw=distance/x.tickSize;if(!near(raw))return error('La distance du stop ne respecte pas le tick minimum de '+x.code+' ('+num(x.tickSize,2)+').');const ticks=Math.round(raw);if(ticks<1)return error('Le stop doit être distant d’au moins un tick.');const per=ticks*x.tickValue,count=Math.floor((risk+1e-9)/per),actual=count*per;let tpTicks=null,gain=null,rr=null;if(Number.isFinite(tp)){const rawTP=Math.abs(tp-entry)/x.tickSize;if(!near(rawTP))return error('La distance du TP ne respecte pas le tick minimum de '+x.code+'.');tpTicks=Math.round(rawTP);gain=tpTicks*x.tickValue*count;rr=tpTicks/ticks}el('tdCalcError').textContent='';el('tdCalcDirection').textContent=x.code+' · '+(direction==='long'?'ACHAT':'VENTE');el('tdCalcPoints').textContent=num(distance,x.decimals);el('tdCalcTicks').textContent=num(ticks,0);el('tdCalcRiskOne').textContent=money(per);el('tdCalcRecommended').textContent=count+' contrat'+(count>1?'s':'');el('tdCalcRecommendedRisk').textContent=count?'Risque réel : '+money(actual)+' sur '+money(risk)+' maximum':'1 contrat risque '+money(per)+', au-dessus de ta limite';el('tdCalcStatus').textContent=count?'CONFORME':'TROP RISQUÉ';el('tdCalcStatus').className='tdcalc-status '+(count?'green':'red');el('tdCalcTPTicks').textContent=tpTicks===null?'—':num(tpTicks,0);el('tdCalcGain').textContent=gain===null?'—':money(gain);el('tdCalcRR').textContent=rr===null?'—':'1:'+num(rr,2);el('tdCalcFormula').innerHTML='<strong>Formule '+x.code+' :</strong> ticks × '+money(x.tickValue)+' × contrats = risque en dollars.';buildTable(per,risk);el('tdCalcResults').hidden=false;el('tdCalcTableCard').hidden=false;last={x,direction,entry,stop,tp,risk,distance,ticks,per,count,actual,tpTicks,gain,rr};el('tdCalcResults').scrollIntoView({behavior:'smooth',block:'start'})}async function copy(){if(!last)return;const r=last,lines=['TradeDesk — '+r.x.code,'Direction : '+(r.direction==='long'?'Achat / Long':'Vente / Short'),'Entrée : '+num(r.entry,r.x.decimals),'Stop : '+num(r.stop,r.x.decimals),'Distance SL : '+num(r.distance,r.x.decimals)+' points / '+num(r.ticks,0)+' ticks','Risque 1 contrat : '+money(r.per),'Taille conseillée : '+r.count+' contrat(s)','Risque réel : '+money(r.actual)+' / '+money(r.risk),Number.isFinite(r.tp)?'TP : '+num(r.tp,r.x.decimals):null,r.gain!==null?'Gain potentiel : '+money(r.gain):null,r.rr!==null?'R:R : 1:'+num(r.rr,2):null].filter(Boolean).join('\n');try{await navigator.clipboard.writeText(lines);const b=el('tdCalcCopy'),old=b.textContent;b.textContent='Résultat copié ✓';setTimeout(()=>b.textContent=old,1500)}catch{error('La copie automatique est indisponible sur ce navigateur.')}}function reset(){['tdCalcEntry','tdCalcStop','tdCalcTP'].forEach(id=>el(id).value='');el('tdCalcRisk').value='150';setDirection('long');window.scrollTo({top:0,behavior:'smooth'})}el('tdCalcInstrument').addEventListener('change',update);el('tdCalcLong').addEventListener('click',()=>setDirection('long'));el('tdCalcShort').addEventListener('click',()=>setDirection('short'));el('tdCalcRun').addEventListener('click',calculate);el('tdCalcCopy').addEventListener('click',copy);el('tdCalcReset').addEventListener('click',reset);['tdCalcEntry','tdCalcStop','tdCalcTP','tdCalcRisk'].forEach(id=>el(id).addEventListener('keydown',e=>{if(e.key==='Enter')calculate()}));update()})();
 function closeTradeLightbox(){const box=$('tdLightbox');if(!box)return;box.classList.remove('open');$('tdLightboxImage').removeAttribute('src');document.body.style.overflow=''}
 $('tdLightboxClose').addEventListener('click',closeTradeLightbox);
@@ -2886,7 +2669,8 @@ try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrie
 })();
 </script>
 
-<style id="tradedesk-economic-visual-refresh">
+<style>
+
 /* Calendrier économique — palette pétrole / turquoise TradeDesk */
 .economic-home,
 #page-econ .econ-full-panel{
@@ -2903,12 +2687,6 @@ try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrie
 .economic-home .home-card-title h2,
 #page-econ .econ-full-panel h3{color:#eaf2f1!important}
 .econ-caption{color:#91a5aa!important;font-size:10px!important;line-height:1.45!important;margin:4px 0 9px!important}
-.econ-intro{
-  background:#17262d!important;color:#aebfc1!important;
-  border:1px solid #2b4048!important;border-left:3px solid #70cbbb!important;
-  border-radius:10px!important;padding:10px 12px!important;
-  font-size:10px!important;line-height:1.55!important;margin:12px 0 14px!important
-}
 .econ-event-button{
   border-bottom:1px solid #263a42!important;
   border-radius:0!important;background:transparent!important;
@@ -2939,7 +2717,6 @@ try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrie
 .econ-value.actual small,.econ-value.actual b{color:#83d6ac!important}
 .econ-event-side{gap:6px!important;align-self:center}
 .econ-impact{font-size:8px!important;padding:4px 6px!important}
-.econ-learn-hint{font-size:8px!important;color:#70cbbb!important}
 .econ-event-status{color:#91a5aa!important}
 .econ-day{color:#83d9ca!important;font-size:9px!important;letter-spacing:1px!important;padding:13px 2px 5px!important}
 .econ-expand-btn{
@@ -2969,9 +2746,7 @@ try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrie
  .econ-value{padding:5px 5px!important;border-radius:7px!important}
  .econ-value small{font-size:7px!important}
  .econ-value b{font-size:9px!important}
- .econ-learn-hint{font-size:7px!important}
  .econ-event-side{gap:5px!important}
- .econ-intro{font-size:9px!important;padding:9px 10px!important}
 }
 @media(max-width:360px){
  .econ-event{grid-template-columns:40px minmax(0,1fr) auto!important;gap:5px!important}
@@ -2979,8 +2754,8 @@ try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrie
  .econ-value b{font-size:8px!important}
  .econ-impact{padding:3px 4px!important}
 }
-</style>
-<style id="tradedesk-unified-journal-layout">
+
+
 #page-backtest,#page-backtest-log{display:none!important}
 .journal-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px;margin:0 0 14px;background:#111f26;border:1px solid #2b4048;border-radius:13px}
 .journal-switch button{min-width:0;padding:10px 5px;border:0;border-radius:9px;background:transparent;color:#9aadb2;font-size:12px;font-weight:650;white-space:nowrap}
@@ -2990,11 +2765,9 @@ try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrie
 .journal-source-tag.backtest{background:#1b303e;color:#9bc9e7;border:1px solid #3c6177}
 #journalCount{font-size:11px;color:var(--muted)}
 @media(max-width:390px){.journal-switch button{font-size:10px;padding:10px 2px}}
-
-/* Journal unique — anciennes pages conservées en arrière-plan pour compatibilité */
-#page-backtest,#page-backtest-log{display:none!important}
 #page-trading .journal-switch{margin-top:4px;margin-bottom:16px}
 #page-trading .journal-switch button:focus-visible{outline:2px solid #83d9ca;outline-offset:2px}
 #page-trading .journal-source-tag{line-height:1.2}
+
 </style></body>
 </html>
