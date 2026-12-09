@@ -2268,3 +2268,271 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
  .econ-learn-compact .econ-learn-values>div{padding:7px 6px}
  .econ-learn-compact .econ-learn-values b{font-size:11px}
 }
+
+/* =========================================================
+   CSS consolidated from index.html — order preserved
+   ========================================================= */
+/* Consolidated from index.html inline style block 1 id="tradedesk-economic-visual-refresh" */
+/* Calendrier économique — palette pétrole / turquoise TradeDesk */
+.economic-home,
+#page-econ .econ-full-panel{
+  background:#121d24!important;
+  border:1px solid #2b4048!important;
+  border-radius:17px!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.13)!important;
+  color:#e7f0ef!important;
+}
+.economic-home{padding:15px!important;margin-bottom:20px!important}
+#page-econ .econ-full-panel{padding:16px!important}
+.economic-home .home-card-title,
+#page-econ .econ-full-panel>.row{margin-bottom:8px!important}
+.economic-home .home-card-title h2,
+#page-econ .econ-full-panel h3{color:#eaf2f1!important}
+.econ-caption{color:#91a5aa!important;font-size:10px!important;line-height:1.45!important;margin:4px 0 9px!important}
+.econ-intro{
+  background:#17262d!important;color:#aebfc1!important;
+  border:1px solid #2b4048!important;border-left:3px solid #70cbbb!important;
+  border-radius:10px!important;padding:10px 12px!important;
+  font-size:10px!important;line-height:1.55!important;margin:12px 0 14px!important
+}
+.econ-event-button{
+  border-bottom:1px solid #263a42!important;
+  border-radius:0!important;background:transparent!important;
+  transition:background .15s ease
+}
+.econ-event-button:hover,.econ-event-button:focus-visible{
+  background:#172a31!important;outline:none!important
+}
+.econ-event-button:active{background:#1b3338!important}
+.econ-event{grid-template-columns:48px minmax(0,1fr) auto!important;gap:8px!important;padding:12px 2px!important}
+.econ-event-time{font-size:11px!important;color:#83d9ca!important;font-weight:750!important}
+.econ-event-currency{font-size:9px!important;color:#70cbbb!important;letter-spacing:.7px!important}
+.econ-event-content{gap:7px!important}
+.econ-event-title{color:#eaf2f1!important;font-size:12px!important;font-weight:700!important;line-height:1.35!important}
+.econ-values{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+.econ-value{
+  min-height:0!important;padding:6px 7px!important;gap:3px!important;
+  background:#17262d!important;border:1px solid #2b4048!important;
+  border-radius:8px!important
+}
+.econ-value small{font-size:8px!important;color:#8fa4a8!important;font-weight:600!important}
+.econ-value b{font-size:10px!important;color:#e5efed!important;font-weight:700!important;line-height:1.25!important}
+.econ-value.forecast{background:#28271f!important;border-color:#554a32!important}
+.econ-value.forecast small{color:#d7b778!important}
+.econ-value.previous{background:#1a2932!important;border-color:#344b59!important}
+.econ-value.previous small{color:#a7bac8!important}
+.econ-value.actual{background:#17302b!important;border-color:#356451!important}
+.econ-value.actual small,.econ-value.actual b{color:#83d6ac!important}
+.econ-event-side{gap:6px!important;align-self:center}
+.econ-impact{font-size:8px!important;padding:4px 6px!important}
+.econ-learn-hint{font-size:8px!important;color:#70cbbb!important}
+.econ-event-status{color:#91a5aa!important}
+.econ-day{color:#83d9ca!important;font-size:9px!important;letter-spacing:1px!important;padding:13px 2px 5px!important}
+.econ-expand-btn{
+  margin-top:8px!important;background:#172a31!important;border:1px solid #344a52!important;
+  color:#83d9ca!important;border-radius:10px!important
+}
+.econ-full-link{border-top:1px solid #2b4048!important;padding-top:10px!important;margin-top:10px!important}
+.econ-full-link .text-link{color:#83d9ca!important}
+.econ-source{border-color:#2b4048!important;color:#91a5aa!important}
+.econ-source a{color:#83d9ca!important}
+.econ-filters{gap:9px!important;margin:14px 0!important}
+.econ-dropdown summary,.econ-range select,.econ-dropdown-options,.econ-check{
+  background:#17262d!important;color:#dce8e6!important;border-color:#344a52!important
+}
+.econ-dropdown summary{border-radius:10px!important}
+.econ-dropdown-options{box-shadow:0 12px 30px #0008!important}
+.econ-check:has(input:checked){background:#1d3938!important;border-color:#4b8279!important;color:#83d9ca!important}
+.econ-range{color:#91a5aa!important}
+.econ-range select{border:1px solid #344a52!important}
+#page-econ .econ-full-panel>.row .status.good{background:#17342b!important;color:#83d6ac!important;border-color:#35644e!important}
+@media(max-width:700px){
+ .economic-home{padding:13px!important}
+ #page-econ .econ-full-panel{padding:13px!important}
+ .econ-event{grid-template-columns:43px minmax(0,1fr) auto!important;gap:7px!important;padding:11px 1px!important}
+ .econ-event-title{font-size:11px!important}
+ .econ-values{gap:4px!important}
+ .econ-value{padding:5px 5px!important;border-radius:7px!important}
+ .econ-value small{font-size:7px!important}
+ .econ-value b{font-size:9px!important}
+ .econ-learn-hint{font-size:7px!important}
+ .econ-event-side{gap:5px!important}
+ .econ-intro{font-size:9px!important;padding:9px 10px!important}
+}
+@media(max-width:360px){
+ .econ-event{grid-template-columns:40px minmax(0,1fr) auto!important;gap:5px!important}
+ .econ-value{padding:4px 3px!important}
+ .econ-value b{font-size:8px!important}
+ .econ-impact{padding:3px 4px!important}
+}
+
+/* Consolidated from index.html inline style block 2 id="tradedesk-unified-journal-layout" */
+#page-backtest,#page-backtest-log{display:none!important}
+.journal-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:4px;margin:0 0 14px;background:#111f26;border:1px solid #2b4048;border-radius:13px}
+.journal-switch button{min-width:0;padding:10px 5px;border:0;border-radius:9px;background:transparent;color:#9aadb2;font-size:12px;font-weight:650;white-space:nowrap}
+.journal-switch button.active{background:#23413f;color:#83d9ca;box-shadow:inset 0 0 0 1px #47736e}
+.journal-source-tag{display:inline-flex;align-items:center;margin-left:6px;padding:3px 6px;border-radius:6px;font-size:8px;font-weight:750;letter-spacing:.03em;vertical-align:middle}
+.journal-source-tag.real{background:#17342b;color:#83d6ac;border:1px solid #35644e}
+.journal-source-tag.backtest{background:#1b303e;color:#9bc9e7;border:1px solid #3c6177}
+#journalCount{font-size:11px;color:var(--muted)}
+@media(max-width:390px){.journal-switch button{font-size:10px;padding:10px 2px}}
+
+/* Journal unique — anciennes pages conservées en arrière-plan pour compatibilité */
+#page-backtest,#page-backtest-log{display:none!important}
+#page-trading .journal-switch{margin-top:4px;margin-bottom:16px}
+#page-trading .journal-switch button:focus-visible{outline:2px solid #83d9ca;outline-offset:2px}
+#page-trading .journal-source-tag{line-height:1.2}
+
+/* Consolidated from index.html inline style block 3 id="tradedesk-cloud-auth" */
+.auth-gate{position:fixed!important;inset:0!important;z-index:10030!important;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:28px 20px!important;background:radial-gradient(ellipse at 50% 0%,#1d3932 0%,#101b19 45%,#080e10 100%)!important;color:#edf5f1!important}
+.auth-shell{width:100%;max-width:440px;margin:auto}
+.auth-brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 24px;color:#e8f4ee;font-size:21px;font-weight:800;letter-spacing:-.5px}
+.auth-brand-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#dcebe1;color:#14543d;font-size:25px;font-weight:900}
+.auth-box{width:100%;padding:30px 25px 24px!important;border:1px solid #344d45!important;border-radius:26px!important;background:linear-gradient(155deg,#142522 0%,#101a19 100%)!important;box-shadow:0 24px 70px #0007!important;text-align:left!important}
+.auth-box .eyebrow{text-align:center;color:#78cdb5;font-size:10px;letter-spacing:2.2px;font-weight:800}
+.auth-box h1{text-align:center;font-size:32px;line-height:1.15;margin:14px 0 9px;color:#f2f7f4}
+.auth-box p{text-align:center;font-size:14px;line-height:1.55;color:#aabbb4;margin:0 0 26px}
+.auth-field{margin:0 0 17px}
+.auth-box .auth-field label{display:block;margin:0 0 8px;color:#c0d0c9;font-size:13px;font-weight:650;text-align:left}
+.auth-box .auth-field input{display:block;box-sizing:border-box;width:100%;height:56px;padding:0 16px;border:1px solid #38534a;border-radius:14px;background:#0d1716;color:#f4f8f5;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+.auth-box .auth-field input:focus{border-color:#79d3bd;box-shadow:0 0 0 3px #79d3bd22}
+.auth-submit{display:block;width:100%;min-height:56px;margin:23px 0 8px;border:0!important;border-radius:14px!important;background:#79d3bd!important;color:#09221c!important;font-size:16px!important;font-weight:800!important;cursor:pointer;touch-action:manipulation}
+.auth-submit:disabled{opacity:.65;cursor:wait}
+.auth-box .auth-switch{display:block;width:100%;min-height:46px;margin:6px auto 0;border:0;background:transparent;color:#9bdac8;font-size:14px;font-weight:650;cursor:pointer;touch-action:manipulation}
+.auth-error{min-height:0;margin:12px 0 0;padding:0;color:#ffaaa2;font-size:13px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.auth-error:not(:empty){padding:11px 12px;border:1px solid #754943;border-radius:11px;background:#351f20}
+.auth-security{text-align:center;margin-top:22px;color:#70867d;font-size:10px;letter-spacing:.5px}
+@media(max-width:430px){.auth-gate{padding:22px 18px!important}.auth-box{padding:26px 20px 20px!important}.auth-box h1{font-size:29px}}
+
+/* Consolidated from index.html inline style block 4 id="tradedesk-economic-consistent-controls" */
+#page-econ .econ-event-button{display:block!important;width:100%!important;padding:0!important;border:0!important;border-bottom:1px solid #263a42!important;border-radius:0!important;background:transparent!important;color:inherit!important;text-align:left!important;cursor:pointer!important;transition:background .15s ease!important}
+#page-econ .econ-event-button:hover,#page-econ .econ-event-button:focus-visible{background:#172a31!important;outline:none!important}
+#page-econ .econ-event-button:active{background:#1b3338!important}
+#page-econ .econ-event{display:grid!important;grid-template-columns:48px minmax(0,1fr) auto!important;gap:8px!important;align-items:center!important;padding:12px 2px!important;border:0!important}
+#page-econ .econ-event-title{color:#eaf2f1!important;font-size:12px!important;font-weight:700!important;line-height:1.35!important}
+#page-econ .econ-event-time{font-size:11px!important;color:#83d9ca!important;font-weight:750!important}
+#page-econ .econ-event-currency{font-size:9px!important;color:#70cbbb!important;letter-spacing:.7px!important}
+#page-econ .econ-values{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+#page-econ .econ-value{min-height:0!important;padding:6px 7px!important;gap:3px!important;background:#17262d!important;border:1px solid #2b4048!important;border-radius:8px!important}
+#page-econ .econ-value small{font-size:8px!important;color:#8fa4a8!important;font-weight:600!important}
+#page-econ .econ-value b{font-size:10px!important;color:#e5efed!important;font-weight:700!important;line-height:1.25!important}
+#page-econ .econ-value.forecast{background:#28271f!important;border-color:#554a32!important}
+#page-econ .econ-value.forecast small{color:#d7b778!important}
+#page-econ .econ-value.previous{background:#1a2932!important;border-color:#344b59!important}
+#page-econ .econ-value.previous small{color:#a7bac8!important}
+#page-econ .econ-value.actual{background:#17302b!important;border-color:#356451!important}
+#page-econ .econ-value.actual small,#page-econ .econ-value.actual b{color:#83d6ac!important}
+#page-econ .econ-impact{font-size:8px!important;padding:4px 6px!important}
+#page-econ .econ-filters-multi.econ-filter-menu{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important;margin:15px 0!important}
+#page-econ .econ-dropdown{min-width:0!important;width:100%!important}
+#page-econ .econ-dropdown>summary{min-height:48px!important;padding:10px 12px!important;border:1px solid #344a52!important;border-radius:12px!important;background:#17262d!important;color:#eaf1f1!important;font-size:12px!important}
+#page-econ .econ-dropdown>summary strong{font-size:10px!important}
+#page-econ .econ-filter-menu .econ-range{grid-column:1!important;display:grid!important;gap:6px!important}
+#page-econ .econ-filter-menu .econ-range select{min-height:48px!important;padding:10px 12px!important;background:#17262d!important;color:#eaf1f1!important;border:1px solid #344a52!important;border-radius:12px!important}
+#page-econ .econ-filter-menu>#econRefresh{grid-column:2!important;width:100%!important;min-height:48px!important;margin:22px 0 0!important;border:1px solid #46745f!important;border-radius:12px!important;background:#234b3d!important;color:#f4faf6!important;font-weight:700!important}
+#page-econ .econ-dropdown-options .econ-check:has(input:checked){background:#1d3938!important;border-color:#4b8279!important;color:#83d9ca!important}
+@media(max-width:700px){#page-econ .econ-event{grid-template-columns:43px minmax(0,1fr) auto!important;gap:7px!important;padding:11px 1px!important}#page-econ .econ-event-title{font-size:11px!important}#page-econ .econ-values{gap:4px!important}#page-econ .econ-value{padding:5px 5px!important;border-radius:7px!important}#page-econ .econ-value small{font-size:7px!important}#page-econ .econ-value b{font-size:9px!important}}
+@media(max-width:360px){#page-econ .econ-event{grid-template-columns:40px minmax(0,1fr) auto!important;gap:5px!important}#page-econ .econ-value{padding:4px 3px!important}#page-econ .econ-value b{font-size:8px!important}#page-econ .econ-impact{padding:3px 4px!important}}
+
+/* Consolidated from index.html inline style block 5 id="tradedesk-journal-add-layout" */
+#page-trading .journal-add-row{width:100%;margin:0 0 18px}
+#page-trading .journal-add-row .trade-new{display:block;width:100%;min-height:58px;font-size:15px}
+
+/* Consolidated from index.html inline style block 6 id="tradedesk-economic-final-fix" */
+/* FIX FINAL calendrier : détails lisibles + vrais menus en liste */
+#modalBg.econ-detail .modal{background:#121d24!important;color:#eaf2f1!important;border:1px solid #2b4048!important}
+#modalBg.econ-detail .econ-learn p{color:#b9c9ca!important}
+#modalBg.econ-detail .econ-learn h3{color:#edf4f2!important}
+#modalBg.econ-detail .econ-learn h4{color:#83d9ca!important}
+#modalBg.econ-detail .econ-learn section{border-color:#2b4048!important}
+#modalBg.econ-detail .econ-learn-values{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+#modalBg.econ-detail .econ-learn-values .econ-value{display:grid!important;align-content:start!important;gap:4px!important;min-width:0!important;min-height:60px!important;padding:9px!important;border-radius:9px!important;background:#17262d!important;border:1px solid #2b4048!important}
+#modalBg.econ-detail .econ-learn-values .econ-value small{color:#9aafb2!important;font-size:10px!important;font-weight:650!important}
+#modalBg.econ-detail .econ-learn-values .econ-value b{color:#edf4f2!important;font-size:14px!important;font-weight:750!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+#modalBg.econ-detail .econ-learn-values .econ-value.forecast{background:#28271f!important;border-color:#554a32!important}
+#modalBg.econ-detail .econ-learn-values .econ-value.forecast small{color:#d7b778!important}
+#modalBg.econ-detail .econ-learn-values .econ-value.previous{background:#1a2932!important;border-color:#344b59!important}
+#modalBg.econ-detail .econ-learn-values .econ-value.previous small{color:#a7bac8!important}
+#modalBg.econ-detail .econ-learn-values .econ-value.actual{background:#17302b!important;border-color:#356451!important}
+#modalBg.econ-detail .econ-learn-values .econ-value.actual small,#modalBg.econ-detail .econ-learn-values .econ-value.actual b{color:#83d6ac!important}
+#page-econ .econ-dropdown-options{position:absolute!important;top:calc(100% + 5px)!important;left:0!important;right:auto!important;width:min(250px,calc(100vw - 64px))!important;max-height:270px!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:8px 13px!important;background:#142329!important;border:1px solid #38515a!important;border-radius:12px!important;box-shadow:0 14px 34px #000b!important;z-index:999!important}
+#page-econ .econ-dropdown-options .econ-select-all,
+#page-econ .econ-dropdown-options .econ-check{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;width:100%!important;min-height:42px!important;margin:0!important;padding:9px 3px!important;border:0!important;border-bottom:1px solid #2b4048!important;border-radius:0!important;background:transparent!important;color:#dce8e6!important;font-size:13px!important;font-weight:550!important;box-shadow:none!important}
+#page-econ .econ-dropdown-options .econ-check:last-child{border-bottom:0!important}
+#page-econ .econ-dropdown-options .econ-select-all{color:#83d9ca!important;font-weight:700!important}
+#page-econ .econ-dropdown-options .econ-check:has(input:checked){background:transparent!important;color:#83d9ca!important}
+#page-econ .econ-dropdown-options .econ-check input,
+#page-econ .econ-dropdown-options .econ-select-all input{appearance:auto!important;-webkit-appearance:checkbox!important;flex:0 0 18px!important;width:18px!important;height:18px!important;min-width:18px!important;margin:0!important;accent-color:#70cbbb!important}
+#page-econ .econ-dropdown-options .econ-checks{display:flex!important;flex-direction:column!important;gap:0!important}
+#page-econ .econ-dropdown[open]>summary{border-radius:13px!important}
+@media(max-width:700px){
+ #modalBg.econ-detail .econ-learn-values{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #modalBg.econ-detail .econ-learn-values .econ-value:last-child:nth-child(odd){grid-column:1/-1}
+ #page-econ .econ-dropdown-options{width:min(230px,calc(100vw - 58px))!important;max-height:250px!important}
+}
+
+/* Consolidated from index.html inline style block 7 id="tradedesk-custom-risk-mobile-fix" */
+@media(max-width:700px){
+ #modalFields #tradeCustomRiskToggle{display:flex!important;align-items:center!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden!important;padding:14px!important;box-sizing:border-box!important}
+ #modalFields #tradeCustomRiskToggle label.checkline{display:grid!important;grid-template-columns:22px minmax(0,1fr)!important;align-items:center!important;justify-content:initial!important;gap:11px!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;white-space:normal!important;overflow:visible!important;font-size:14px!important;line-height:1.4!important}
+ #modalFields #tradeCustomRiskToggle input[type=checkbox]{appearance:auto!important;-webkit-appearance:checkbox!important;display:block!important;position:static!important;flex:none!important;width:21px!important;min-width:21px!important;max-width:21px!important;height:21px!important;min-height:21px!important;margin:0!important;padding:0!important;transform:none!important}
+ #modalFields #tradeCustomRiskToggle label.checkline span{display:block!important;min-width:0!important;width:auto!important;max-width:100%!important;overflow-wrap:anywhere!important;word-break:normal!important;text-align:left!important}
+}
+
+/* Consolidated from index.html inline style block 8 id="tradedesk-economic-agenda-v2" */
+/* Agenda économique — refonte mobile */
+#page-econ .page-head{margin-bottom:14px!important}
+#page-econ .page-head h1{font-family:inherit!important;font-size:clamp(25px,6vw,32px)!important;font-weight:760!important;letter-spacing:-1.1px!important;line-height:1.1!important}
+#page-econ .econ-full-panel{padding:16px!important;background:#101b21!important;border:1px solid #2b4149!important;border-radius:20px!important}
+#page-econ .econ-page-intro{display:flex;align-items:center;gap:11px;margin:0 0 16px;padding:0 0 14px;border-bottom:1px solid #263b43}
+#page-econ .econ-page-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border:1px solid #36535a;border-radius:12px;background:#172a30;color:#83d9ca;font-size:20px}
+#page-econ .econ-page-intro h2{margin:0;color:#eaf2f1;font-size:15px;font-weight:750;letter-spacing:-.2px}
+#page-econ .econ-page-intro p{margin:4px 0 0;color:#91a5aa;font-size:10px;line-height:1.4}
+#page-econ .econ-filters-multi.econ-filter-menu{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin:0 0 20px!important;align-items:stretch!important}
+#page-econ .econ-dropdown>summary{min-height:46px!important;padding:9px 11px!important;border-radius:11px!important;font-size:12px!important}
+#page-econ .econ-dropdown>summary strong{font-size:10px!important}
+#page-econ .econ-filter-menu .econ-range{grid-column:1!important;display:grid!important;gap:5px!important;margin:0!important;color:#9eb0b2!important;font-size:10px!important}
+#page-econ .econ-filter-menu .econ-range select{min-height:46px!important;margin:0!important;padding:9px 11px!important;border-radius:11px!important;font-size:12px!important}
+#page-econ .econ-filter-menu>#econRefresh{grid-column:2!important;align-self:end!important;min-height:46px!important;margin:0!important;border-radius:11px!important;font-size:12px!important}
+#page-econ .econ-day-group{margin:0 0 17px!important;padding:0!important;border:1px solid #263c44!important;border-radius:14px!important;background:#111f26!important;overflow:hidden!important}
+#page-econ .econ-day-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:54px!important;padding:10px 12px!important;background:#192b31!important;border-bottom:1px solid #30464d!important}
+#page-econ .econ-day-heading-main{display:grid!important;gap:3px!important;min-width:0!important}
+#page-econ .econ-day-kicker{color:#75cbbb!important;font-size:8px!important;font-weight:800!important;letter-spacing:1.5px!important;line-height:1!important}
+#page-econ .econ-day-heading-main strong{color:#e8f1ef!important;font-size:12px!important;font-weight:750!important;letter-spacing:.25px!important;text-transform:capitalize!important}
+#page-econ .econ-day-count{flex:none!important;padding:5px 8px!important;border:1px solid #38545b!important;border-radius:20px!important;background:#14252b!important;color:#a8bec0!important;font-size:9px!important;font-weight:650!important;white-space:nowrap!important}
+#page-econ .econ-day-events{padding:0 11px!important}
+#page-econ .econ-event-button{border-bottom:1px solid #263a42!important}
+#page-econ .econ-event-button:last-child{border-bottom:0!important}
+#page-econ .econ-event{grid-template-columns:43px minmax(0,1fr) auto!important;gap:9px!important;padding:13px 0!important}
+#page-econ .econ-event-time-wrap{gap:4px!important}
+#page-econ .econ-event-time{font-size:11px!important}
+#page-econ .econ-event-currency{font-size:8px!important;letter-spacing:.7px!important}
+#page-econ .econ-event-content{gap:7px!important}
+#page-econ .econ-event-title{font-size:11px!important;line-height:1.4!important}
+#page-econ .econ-values{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+#page-econ .econ-value{min-width:0!important;padding:6px 5px!important;border-radius:7px!important}
+#page-econ .econ-value small{font-size:7px!important}
+#page-econ .econ-value b{font-size:9px!important;overflow-wrap:anywhere!important}
+#page-econ .econ-event-side{align-self:start!important;padding-top:1px!important}
+#page-econ .econ-impact{font-size:8px!important;padding:4px 6px!important;white-space:nowrap!important}
+#page-econ .econ-event-status{font-size:9px!important;color:#d2b778!important}
+#page-econ .econ-empty-state{display:grid!important;justify-items:center!important;gap:7px!important;padding:30px 16px!important;text-align:center!important;border:1px dashed #344b52!important;border-radius:13px!important;color:#a8b8b9!important}
+#page-econ .econ-empty-icon{color:#83d9ca!important;font-size:23px!important}
+#page-econ .econ-empty-state strong{color:#e6efed!important;font-size:13px!important}
+#page-econ .econ-empty-state small{font-size:10px!important;line-height:1.5!important}
+#page-econ .econ-source{margin-top:16px!important;padding-top:12px!important;font-size:9px!important;line-height:1.5!important}
+@media(max-width:390px){
+ #page-econ .econ-full-panel{padding:12px!important}
+ #page-econ .econ-day-events{padding:0 9px!important}
+ #page-econ .econ-event{grid-template-columns:39px minmax(0,1fr) auto!important;gap:7px!important}
+ #page-econ .econ-event-title{font-size:10px!important}
+ #page-econ .econ-value{padding:5px 4px!important}
+ #page-econ .econ-value b{font-size:8px!important}
+ #page-econ .econ-impact{font-size:7px!important;padding:4px 5px!important}
+}
+
+
+/* Interaction and stacking safeguards — avoid dock/menu hitbox overlap */
+button,.btn{touch-action:manipulation}
+.menu-sheet{z-index:110!important}
+#page-econ .econ-dropdown-options{z-index:130!important}
