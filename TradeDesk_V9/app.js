@@ -666,7 +666,7 @@ function economicEventKey(title){
  if(/employment cost index/.test(s))return 'employment_cost_index';
  if(/fomc.*statement/.test(s))return 'fomc_statement';
  if(/fomc.*press conference/.test(s))return 'fomc_press_conference';
- if(/fed.*rate decision|federal funds rate|interest rate decision/.test(s))return 'fed_rate_decision';
+ if(/fomc.*rate decision|fed.*rate decision|federal funds rate|interest rate decision/.test(s))return 'fed_rate_decision';
  if(/personal consumption|\bpce\b/.test(s))return 'pce';
  if(/gross domestic product|\bgdp\b/.test(s))return 'gdp';
  if(/retail sales/.test(s))return 'retail_sales';
@@ -698,6 +698,7 @@ function formatBiquoteActual(e){
  return value;
 }
 async function refreshBiquoteActuals(){
+ if(!economicEvents.length)return false;
  if(biquoteLoading)return biquoteLoading;
  const now=Date.now();
  const nearRelease=economicEvents.some(e=>{
