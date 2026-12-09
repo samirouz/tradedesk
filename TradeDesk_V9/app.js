@@ -1167,7 +1167,7 @@ function analyticsAutoRows(){
  return [...real,...bt].filter(x=>Number.isFinite(Number(x.resultR))).sort((a,b)=>((a.date||'')+' '+(a.time||'')).localeCompare((b.date||'')+' '+(b.time||'')));
 }
 function analyticsHour(r){
- const raw=String(r.time||'').trim();const m=raw.match(/(?:^|\\D)(\\d{1,2})[:hH]/);
+ const raw=String(r.time||'').trim();const m=raw.match(/(\\d{1,2})[:hH]/);
  if(!m)return 'Heure non renseignée';
  const h=Math.max(0,Math.min(23,Number(m[1])));return String(h).padStart(2,'0')+'h–'+String((h+1)%24).padStart(2,'0')+'h';
 }
@@ -1177,10 +1177,9 @@ function analyticsAutoGroup(rows,key,label){
  return analyticsGroup(mapped,'__autoKey').map(x=>({...x,label})).sort((a,b)=>b.exp-a.exp);
 }
 function analyticsAutoTable(title,rows,label){
- const ranked=rows.filter(x=>x.n>=5);
- const shown=(ranked.length?ranked:rows.filter(x=>x.n>=2)).slice(0,8);
- if(!shown.length)return '<section class="analytics-auto-section"><h3>'+esc(title)+'</h3><p class="analytics-auto-empty">Pas encore assez de données pour comparer.</p></section>';
- return '<section class="analytics-auto-section"><h3>'+esc(title)+'</h3><div class="analytics-table-wrap"><table class="analytics-table"><thead><tr><th>Configuration</th><th>N</th><th>Winrate</th><th>Expectancy</th><th>PF</th></tr></thead><tbody>'+shown.map(x=>'<tr><td>'+esc(x.name)+(x.n<5?'<span class="analytics-sample">Petit échantillon</span>':'')+'</td><td>'+x.n+'</td><td>'+(x.win===null?'—':fmt(x.win,0)+'%')+'</td><td class="'+(x.exp>0?'best':'')+'">'+(x.exp>0?'+':'')+fmt(x.exp,2)+'R</td><td>'+(x.pf===null?'—':x.pf==='∞'?'∞':fmt(x.pf,2))+'</td></tr>').join('')+'</tbody></table></div></section>';
+ const shown=rows.slice(0,8);
+ if(!shown.length)return '<section class="analytics-auto-section"><h3>'+esc(title)+'</h3><p class="analytics-auto-empty">Aucune donnée exploitable pour cette catégorie. Vérifie que les trades concernés ont une date, un résultat en R et les informations de contexte correspondantes.</p></section>';
+ return '<section class="analytics-auto-section"><h3>'+esc(title)+'</h3><div class="analytics-table-wrap"><table class="analytics-table"><thead><tr><th>Configuration</th><th>N</th><th>Winrate</th><th>Expectancy</th><th>PF</th></tr></thead><tbody>'+shown.map(x=>'<tr><td>'+esc(x.name)+(x.n<5?'<span class="analytics-sample">Échantillon faible</span>':'')+'</td><td>'+x.n+'</td><td>'+(x.win===null?'—':fmt(x.win,0)+'%')+'</td><td class="'+(x.exp>0?'best':'')+'">'+(x.exp>0?'+':'')+fmt(x.exp,2)+'R</td><td>'+(x.pf===null?'—':x.pf==='∞'?'∞':fmt(x.pf,2))+'</td></tr>').join('')+'</tbody></table></div></section>';
 }
 function renderSetupComparator(){
  const rows=analyticsAutoRows(),metrics=analyticsMetricRows(rows);
@@ -1222,7 +1221,9 @@ function renderSetupComparator(){
  const missingTime=rows.filter(r=>!String(r.time||'').trim()).length;
  const missingSession=rows.filter(r=>!String(r.session||'').trim()).length;
  const missingInstrument=rows.filter(r=>!String(r.instrument||'').trim()).length;
- $('analyticsComparatorNote').textContent=metrics.n+' trades clôturés analysés sur tout l’historique, Trading et Backtest réunis, sans tenir compte des filtres Analytics. Classement par expectancy en R. Données manquantes : heure '+missingTime+', session '+missingSession+', instrument '+missingInstrument+'. Ces champs ne sont jamais devinés. Les groupes de moins de 5 trades sont exploratoires ; un bon résultat sur peu de trades ne prouve pas qu’un setup est fiable.';
+ const validReal=closedTrades(state.trades).length;
+ const validBacktest=state.opportunities.filter(o=>o.status!=='refused'&&o.resultR!==''&&o.resultR!==null&&o.resultR!==undefined&&Number.isFinite(Number(o.resultR))).length;
+ $('analyticsComparatorNote').textContent=metrics.n+' trades clôturés analysés : '+validReal+' Trading et '+validBacktest+' Backtest, sur tout l’historique et sans tenir compte des filtres Analytics. Classement par expectancy en R. Données manquantes : heure '+missingTime+', session '+missingSession+', instrument '+missingInstrument+'. Les données absentes ne sont jamais devinées. Les groupes de moins de 5 trades restent exploratoires.';
 }
 $('openAnalyticsComparator')?.addEventListener('click',()=>{const overlay=$('analyticsComparatorOverlay');overlay.hidden=false;document.body.classList.add('modal-open');renderSetupComparator()});
 $('closeAnalyticsComparator')?.addEventListener('click',()=>{const overlay=$('analyticsComparatorOverlay');overlay.hidden=true;document.body.classList.remove('modal-open')});
