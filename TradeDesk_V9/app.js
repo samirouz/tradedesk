@@ -1161,23 +1161,47 @@ function renderAnalytics(){
  $('analyticsBreakdowns').innerHTML=dims.map(x=>analyticsTable(x[0],x[1],rows,x[2])).join('');
  renderSetupComparator();
 }
-function renderSetupComparator(){
- const dimension=$('analyticsCompareDimension')?.value||'confluenceCombo';
- const source=$('analyticsSource')?.value||'all';
- const labelMap={confluenceCombo:'Combinaison de confluences',confluences:'Confluence',instrument:'Instrument',session:'Session',timeframe:'Timeframe',market:'État du marché',bias:'Biais du marché'};
- const build=(kind)=>analyticsGroup(analyticsRows(kind),dimension);
- const total=analyticsGroup(analyticsRows(),dimension);
- const real=source==='all'?build('trading'):null;
- const bt=source==='all'?build('backtest'):null;
- const fmtMetric=v=>v===null||v===undefined?'—':(v>0?'+':'')+fmt(v,2)+'R';
- const cell=(x)=>x?'<td>'+x.n+'</td><td>'+(x.win===null?'—':fmt(x.win,0)+'%')+'</td><td class="'+(x.exp>0?'best':'')+'">'+fmtMetric(x.exp)+'</td><td>'+(x.pf===null?'—':x.pf==='∞'?'∞':fmt(x.pf,2))+'</td>':'<td colspan="4" class="analytics-no-sample">—</td>';
- const lookup=(arr,name)=>arr?.find(x=>x.name===name);
- const html=total.length?'<div class="analytics-table-wrap"><table class="analytics-table analytics-compare-table"><thead><tr><th>'+labelMap[dimension]+'</th>'+(source==='all'?'<th colspan="4">Trading</th><th colspan="4">Backtest</th>':'<th>Trades</th><th>Winrate</th><th>Expectancy</th><th>PF</th>')+'</tr>'+(source==='all'?'<tr><th></th><th>N</th><th>Win %</th><th>Exp.</th><th>PF</th><th>N</th><th>Win %</th><th>Exp.</th><th>PF</th></tr>':'')+'</thead><tbody>'+total.map(x=>'<tr><td>'+esc(x.name)+(x.n<5?'<span class="analytics-sample">Faible n</span>':'')+'</td>'+(source==='all'?cell(lookup(real,x.name))+cell(lookup(bt,x.name)):cell(x))+'</tr>').join('')+'</tbody></table></div>':'<div class="empty">Pas encore assez de trades clôturés avec un résultat en R.</div>';
- $('analyticsComparatorResults').innerHTML=html;
- const count=total.reduce((n,x)=>n+x.n,0);
- $('analyticsComparatorNote').textContent=count+' observations · Classement par expectancy moyenne en R. Les groupes de moins de 5 trades restent indicatifs ; compare aussi la taille des échantillons.';
+function analyticsAutoRows(){
+ const real=closedTrades(state.trades);
+ const bt=state.opportunities.filter(o=>o.status!=='refused'&&o.resultR!==''&&o.resultR!==null&&o.resultR!==undefined&&Number.isFinite(Number(o.resultR)));
+ return [...real,...bt].filter(x=>Number.isFinite(Number(x.resultR))).sort((a,b)=>((a.date||'')+' '+(a.time||'')).localeCompare((b.date||'')+' '+(b.time||'')));
 }
-$('analyticsCompareDimension')?.addEventListener('change',renderSetupComparator);
+function analyticsHour(r){
+ const raw=String(r.time||'').trim();const m=raw.match(/(?:^|\\D)(\\d{1,2})[:hH]/);
+ if(!m)return 'Heure non renseignée';
+ const h=Math.max(0,Math.min(23,Number(m[1])));return String(h).padStart(2,'0')+'h–'+String((h+1)%24).padStart(2,'0')+'h';
+}
+function analyticsAutoGroup(rows,key,label){
+ const mapped=rows.map(r=>({...r,__autoKey:key(r)})).filter(r=>r.__autoKey&&r.__autoKey!=='Non renseigné');
+ return analyticsGroup(mapped,'__autoKey').map(x=>({...x,label})).sort((a,b)=>b.exp-a.exp);
+}
+function analyticsAutoTable(title,rows,label){
+ const ranked=rows.filter(x=>x.n>=5);
+ const shown=(ranked.length?ranked:rows.filter(x=>x.n>=2)).slice(0,8);
+ if(!shown.length)return '<section class="analytics-auto-section"><h3>'+esc(title)+'</h3><p class="analytics-auto-empty">Pas encore assez de données pour comparer.</p></section>';
+ return '<section class="analytics-auto-section"><h3>'+esc(title)+'</h3><div class="analytics-table-wrap"><table class="analytics-table"><thead><tr><th>Configuration</th><th>N</th><th>Winrate</th><th>Expectancy</th><th>PF</th></tr></thead><tbody>'+shown.map(x=>'<tr><td>'+esc(x.name)+(x.n<5?'<span class="analytics-sample">Petit échantillon</span>':'')+'</td><td>'+x.n+'</td><td>'+(x.win===null?'—':fmt(x.win,0)+'%')+'</td><td class="'+(x.exp>0?'best':'')+'">'+(x.exp>0?'+':'')+fmt(x.exp,2)+'R</td><td>'+(x.pf===null?'—':x.pf==='∞'?'∞':fmt(x.pf,2))+'</td></tr>').join('')+'</tbody></table></div></section>';
+}
+function renderSetupComparator(){
+ const rows=analyticsAutoRows(),metrics=analyticsMetricRows(rows);
+ const groups=[
+  ['Jours de la semaine',r=>r.date?new Date(r.date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long'}):''],
+  ['Heures de trading',analyticsHour],
+  ['Sessions',r=>r.session],
+  ['Instruments',r=>r.instrument],
+  ['Timeframes',r=>r.timeframe],
+  ['Biais du marché',r=>r.bias],
+  ['États du marché',r=>r.market],
+  ['Confluences',r=>Array.isArray(r.confluences)?r.confluences:[]],
+  ['Combinaisons de confluences',r=>Array.isArray(r.confluences)&&r.confluences.length?r.confluences.slice().sort().join(' + '):''],
+  ['Erreurs associées',r=>Array.isArray(r.errors)?r.errors:(r.error&&r.error!=='Aucune'?[r.error]:[])],
+  ['Jour + session',r=>r.date&&r.session?new Date(r.date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long'})+' · '+r.session:''],
+  ['Session + instrument',r=>r.session&&r.instrument?r.session+' · '+r.instrument:''],
+  ['Session + timeframe',r=>r.session&&r.timeframe?r.session+' · '+r.timeframe:''],
+  ['Heure + instrument',r=>r.instrument&&r.time?analyticsHour(r)+' · '+r.instrument:'']
+ ];
+ $('analyticsComparatorResults').innerHTML=groups.map(([title,key])=>analyticsAutoTable(title,analyticsAutoGroup(rows,key,title),title)).join('');
+ $('analyticsComparatorNote').textContent=metrics.n+' trades clôturés analysés sur tout l’historique, Trading et Backtest réunis. Classement par expectancy en R. Les groupes de moins de 5 trades sont exploratoires ; un bon résultat sur peu de trades ne prouve pas qu’un setup est fiable.';
+}
 $('openAnalyticsComparator')?.addEventListener('click',()=>{const overlay=$('analyticsComparatorOverlay');overlay.hidden=false;document.body.classList.add('modal-open');renderSetupComparator()});
 $('closeAnalyticsComparator')?.addEventListener('click',()=>{const overlay=$('analyticsComparatorOverlay');overlay.hidden=true;document.body.classList.remove('modal-open')});
 $('analyticsComparatorOverlay')?.addEventListener('click',e=>{if(e.target.id==='analyticsComparatorOverlay'){$('analyticsComparatorOverlay').hidden=true;document.body.classList.remove('modal-open')}});
