@@ -2063,3 +2063,19 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
  #page-settings #settingsIndex .settings-category{min-height:142px!important;padding:14px!important;font-size:14px!important;border-radius:16px!important}
  #page-settings #settingsIndex .settings-category:before{font-size:8px!important;letter-spacing:1px!important}
 }
+
+/* Paramètres : grille centrée dans l'espace disponible */
+#page-settings #settingsIndex:not([hidden]){
+ min-height:calc(100dvh - 245px)!important;
+ align-content:center!important;
+}
+/* Priorité absolue à l'état masqué lors de l'ouverture d'une catégorie */
+#page-settings #settingsIndex[hidden]{
+ display:none!important;
+}
+#page-settings .settings-section[hidden]{
+ display:none!important;
+}
+#page-settings .settings-section:not([hidden]){
+ display:block!important;
+}
