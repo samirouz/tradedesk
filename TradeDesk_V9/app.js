@@ -1024,7 +1024,7 @@ async function loadEconomicCalendar(force=false){
  const cacheAge=economicLastLoaded?Date.now()-economicLastLoaded:Infinity;
  if(economicEvents.length)renderEconomicHome();
  refreshBiquoteActuals();
- if(!force&&economicEvents.length&&cacheAge<5*60*1000){
+ if(!force&&economicEvents.length&&cacheAge<15*60*1000){
   if($('page-econ').classList.contains('active'))renderEconomicFullList();
   return Promise.resolve(economicEvents);
  }
@@ -1067,11 +1067,11 @@ setInterval(()=>{
  if(document.hidden)return;
  const now=Date.now();
  if(economicEvents.some(e=>{const t=Date.parse(e.time);return Number.isFinite(t)&&t>=now-3*60*60*1000&&t<=now+60*60*1000&&(!e.actual||!String(e.actual).trim())}))refreshBiquoteActuals();
- if(!economicLoading&&now-economicLastLoaded>=60*1000)loadEconomicCalendar(true);
+ if(!economicLoading&&now-economicLastLoaded>=15*60*1000)loadEconomicCalendar(true);
 },30*1000);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)return;
- if(Date.now()-economicLastLoaded>=60*1000)loadEconomicCalendar(true);
+ if(Date.now()-economicLastLoaded>=15*60*1000)loadEconomicCalendar(true);
  else refreshBiquoteActuals();
 });
 document.querySelectorAll('[data-econ-currency],[data-econ-impact]').forEach(box=>box.addEventListener('change',()=>{const type=box.hasAttribute('data-econ-currency')?'currency':'impact';syncEconomicSelectAll(type);updateEconomicDropdownLabels();renderEconomicFullList()}));
@@ -1714,5 +1714,5 @@ let tdTouchStart=0;$('tdLightbox').addEventListener('touchstart',e=>{tdTouchStar
 function renderAll(){renderHome();renderTrading();renderAnalytics();renderCalendar();renderRisk();renderSettings()}
 // Raccourcis de création
 
-try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrier:',e)}loadEconomicCalendar();try{renderAll();nav('home');showBootOff()}catch(startError){console.error('TradeDesk affichage initial:',startError);showBootOff();const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}setInterval(()=>{if(!document.hidden){loadEconomicCalendar(true);refreshBiquoteActuals()}},5*60*1000);setInterval(()=>{if(!document.hidden)refreshBiquoteActuals()},30*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadEconomicCalendar(true);refreshBiquoteActuals()}});window.addEventListener('focus',()=>{loadEconomicCalendar(true);refreshBiquoteActuals()});initCloudAuth();
+try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrier:',e)}loadEconomicCalendar();try{renderAll();nav('home');showBootOff()}catch(startError){console.error('TradeDesk affichage initial:',startError);showBootOff();const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}setInterval(()=>{if(!document.hidden){if(Date.now()-economicLastLoaded>=15*60*1000)loadEconomicCalendar(true);refreshBiquoteActuals()}},30*1000);setInterval(()=>{if(!document.hidden)refreshBiquoteActuals()},30*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(Date.now()-economicLastLoaded>=15*60*1000)loadEconomicCalendar(true);else refreshBiquoteActuals()}});window.addEventListener('focus',()=>{if(Date.now()-economicLastLoaded>=15*60*1000)loadEconomicCalendar(true);else refreshBiquoteActuals()});initCloudAuth();
 })();
