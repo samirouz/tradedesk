@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="180x180" href="./tradedesk-icon-refined.png?v=5">
 <meta name="apple-mobile-web-app-title" content="TradeDesk">
 <title>TradeDesk — Espace de trading</title>
-<link rel="stylesheet" href="./styles.css?v=button-audit-v1">
+<link rel="stylesheet" href="./styles.css?v=clean-v1">
 
 <script>
 /* Sécurité : ne jamais conserver d'identifiants dans l'URL ou l'historique. */
@@ -22,29 +22,6 @@
   } catch (e) {}
 })();
 </script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 </head>
 <body><div id="tdLightbox" role="dialog" aria-modal="true" aria-label="Capture du trade"><button id="tdLightboxClose" type="button" aria-label="Fermer">×</button><img id="tdLightboxImage" alt="Capture du trade"><div id="tdLightboxCaption"></div></div>
@@ -62,7 +39,7 @@
  <div class="nav-label">CONFIGURATION</div>
  <nav class="nav"><button type="button" data-page="settings"><span class="ico">◇</span>Paramètres</button></nav>
  <div class="nav-label">OUTILS</div><nav class="nav"><button type="button" data-page="calculator"><span class="ico">＋</span>Calculateur</button><button type="button" data-page="analytics"><span class="ico">◫</span>Analytics</button><button type="button" data-page="econ"><span class="ico">◷</span>Calendrier économique</button></nav>
- <div class="side-bottom"><div class="cloud-status" id="cloudStatus">Cloud : vérification de la connexion…</div><button class="text-link" id="cloudConnectBtn" type="button" style="display:block;margin:10px 0">Se connecter au cloud ↗</button><button id="signOutBtn" type="button">Se déconnecter</button><br>TradeDesk · espace personnel<br><button type="button" class="text-link" id="exportSide">Exporter une sauvegarde →</button></div>
+ <div class="side-bottom"><div class="cloud-status" id="cloudStatus">Cloud : vérification de la connexion…</div><button class="text-link" id="cloudConnectBtn" type="button" >Se connecter au cloud ↗</button><button id="signOutBtn" type="button">Se déconnecter</button><br>TradeDesk · espace personnel<br><button type="button" class="text-link" id="exportSide">Exporter une sauvegarde →</button></div>
 </aside>
 <main class="main">
 <header class="masthead" id="masthead">
@@ -91,7 +68,7 @@
 </section>
 
 <section class="page" id="page-trading">
- <div class="trade-head"><div><h1>Journal</h1><p class="muted" style="margin:5px 0 0">Toutes tes performances, au même endroit.</p></div></div>
+ <div class="trade-head"><div><h1>Journal</h1><p class="muted" >Toutes tes performances, au même endroit.</p></div></div>
  <div class="journal-switch" role="tablist" aria-label="Type de journal"><button type="button" class="active" data-journal-filter="real">Trading</button><button type="button" data-journal-filter="backtest">Backtest</button></div>
  <div class="journal-action-row"><div class="journal-filter-tools"><button type="button" class="journal-filter-toggle" id="tradeFilterToggle" aria-expanded="false">☷ Filtres <span id="tradeFilterCount"></span></button><div class="trade-filters journal-filter-panel" id="tradeFilterPanel" hidden><select id="tradePeriod" aria-label="Période"><option value="all">Tout</option><option value="7">7 jours</option><option value="30">30 jours</option><option value="month">Ce mois</option><option value="year">Cette année</option></select><select id="tradeInstrument" aria-label="Instrument"><option value="">Tous les instruments</option></select><select id="tradeSession" aria-label="Session"><option value="">Toutes les sessions</option><option>Asian</option><option>London</option><option>New York</option><option>Autre</option></select><input id="tradeSearch" placeholder="Rechercher…" aria-label="Rechercher dans le journal"></div></div><div class="journal-add-row"><button type="button" class="btn primary trade-new" id="newTrade">＋ Ajouter</button></div></div>
  <!-- journal toolbar aligned --> <div class="trade-stats"><div class="trade-metric-grid compact-metrics">
@@ -124,7 +101,6 @@
  <div id="opportunityTable" class="trade-cards"><div class="empty">Aucune position testée.</div></div>
  <div class="trade-export-bottom"><select id="btMonthSelect" aria-label="Filtrer les backtests par mois"><option value="all">Tous les mois</option></select><button type="button" class="btn trade-export" id="exportBT">Exporter</button></div>
 </section>
-
 
 <section class="page" id="page-backtest-log">
  <div class="trade-page-head"><div><h1>Journal de backtesting</h1><p class="muted">Toutes les données de tes positions testées, organisées par mois.</p></div><button type="button" class="btn" id="backToBacktest">← Backtest</button></div>
@@ -168,7 +144,7 @@
 
 <section class="page" id="page-calendar">
  <div class="page-head"><div><div class="eyebrow">Historique & réflexion</div><h1>Calendrier</h1></div></div>
- <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:13px"><button type="button" class="btn" id="calPrev">←</button><strong id="calMonth">—</strong><button type="button" class="btn" id="calNext">→</button></div><div class="calendar-grid" id="calendarGrid"></div></div>
+ <div class="panel"><div class="row calendar-month-controls"><button type="button" class="btn" id="calPrev">←</button><strong id="calMonth">—</strong><button type="button" class="btn" id="calNext">→</button></div><div class="calendar-grid" id="calendarGrid"></div></div>
  <div id="dayDetail" class="day-detail"><div class="empty">Sélectionne une journée dans le calendrier.</div></div>
 </section>
 
@@ -194,7 +170,7 @@
 <section class="page" id="page-settings">
  <div class="page-head"><div><div class="eyebrow">Espace de configuration</div><h1>Paramètres</h1></div></div>
  <div class="settings-index" id="settingsIndex"><button type="button" class="settings-category" data-settings-open="settings-accounts">Risque <span>→</span></button><button type="button" class="settings-category" data-settings-open="settings-instruments">Instruments <span>→</span></button><button type="button" class="settings-category" data-settings-open="settings-library">Bibliothèque de trading <span>→</span></button><button type="button" class="settings-category" data-settings-open="settings-data">Données & sauvegardes <span>→</span></button></div>
- <section class="panel settings-section" id="settings-accounts" hidden><button type="button" class="settings-back" data-settings-back>← Toutes les catégories</button><div class="settings-section-head"><div><span class="eyebrow">GESTION DU RISQUE</span><h2>Risque par défaut</h2></div></div><div class="form-grid"><div class="field"><label for="defaultRiskUsd">Risque souhaité par trade ($)</label><input id="defaultRiskUsd" type="number" min="0.01" step="any" inputmode="decimal" placeholder="Ex. 150"></div></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn primary" id="saveDefaultRisk">Enregistrer le risque</button></div></section>
+ <section class="panel settings-section" id="settings-accounts" hidden><button type="button" class="settings-back" data-settings-back>← Toutes les catégories</button><div class="settings-section-head"><div><span class="eyebrow">GESTION DU RISQUE</span><h2>Risque par défaut</h2></div></div><div class="form-grid"><div class="field"><label for="defaultRiskUsd">Risque souhaité par trade ($)</label><input id="defaultRiskUsd" type="number" min="0.01" step="any" inputmode="decimal" placeholder="Ex. 150"></div></div><div class="row default-risk-actions"><button type="button" class="btn primary" id="saveDefaultRisk">Enregistrer le risque</button></div></section>
  <section class="panel settings-section" id="settings-instruments" hidden><button type="button" class="settings-back" data-settings-back>← Toutes les catégories</button><div class="settings-section-head"><div><span class="eyebrow">02 · MARCHÉS</span><h2>Instruments</h2></div></div><div id="instrumentList" class="list-rows"></div><div class="settings-add-row"><input id="addInstrumentInput" list="instrumentSuggestions" placeholder="Tape un symbole : BTC, MGC, ETH…" autocomplete="off"><datalist id="instrumentSuggestions"><option value="MGC1!">Micro Gold · CME</option><option value="MES1!">Micro S&amp;P 500 · CME</option><option value="MNQ1!">Micro Nasdaq · CME</option><option value="CL1!">WTI Crude · CME</option><option value="BTCUSD">Bitcoin · Crypto</option><option value="ETHUSD">Ethereum · Crypto</option><option value="XAUUSD">Gold spot · broker</option></datalist><button type="button" class="btn" id="addInstrument">Ajouter</button></div></section>
  <section class="panel settings-section" id="settings-library" hidden><button type="button" class="settings-back" data-settings-back>← Toutes les catégories</button><div class="eyebrow">03 · DOCUMENTATION</div><h2>Bibliothèque de trading</h2><details class="settings-accordion" id="timeframesAccordion"><summary><span>Timeframes</span><small id="timeframeCount"></small></summary><div class="settings-accordion-content"><p class="muted">Organise les unités de temps disponibles dans tes fiches.</p><div id="timeframeList" class="list-rows"></div><div class="settings-add-row"><input id="addTimeframeInput" placeholder="Ex. H1"><button type="button" class="btn" id="addTimeframe">Ajouter</button></div></div></details><details class="settings-accordion" id="confluencesAccordion"><summary><span>Confluences</span><small id="confluenceCount"></small></summary><div class="settings-accordion-content"><p class="muted">Éléments utilisés dans tes fiches de trades.</p><div id="confluenceList" class="list-rows"></div><div class="settings-add-row"><input id="addConfluenceInput" placeholder="Ex. Liquidity Sweep"><button type="button" class="btn" id="addConfluence">Ajouter</button></div></div></details><details class="settings-accordion" id="errorsAccordion"><summary><span>Bibliothèque d’erreurs</span><small id="errorCount"></small></summary><div class="settings-accordion-content"><p class="muted">Gère les erreurs proposées dans tes fiches de trades.</p><div id="errorList" class="list-rows"></div><div class="settings-add-row"><input id="addErrorInput" placeholder="Ex. Entrée anticipée"><button type="button" class="btn" id="addError">Ajouter</button></div></div></details></section>
  
@@ -225,12 +201,7 @@
 
 <div class="modal-bg" id="modalBg"><div class="modal"><div class="modal-head"><h2 id="modalTitle">Nouvel enregistrement</h2><button type="button" class="btn" id="modalClose">✕</button></div><form id="modalForm"><div id="modalFields"></div><div class="form-actions"><button type="button" class="btn" id="modalCancel">Annuler</button><button class="btn primary" type="submit">Enregistrer</button></div></form></div></div>
 <div class="toast" id="toast"></div>
-<script src="./app.js?v=biquote-fr-match-v1" defer></script>
-
-
-
-
-
+<script src="./app.js?v=clean-v1" defer></script>
 
 </body>
 </html>
