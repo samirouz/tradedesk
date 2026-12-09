@@ -558,6 +558,12 @@ function frenchEconomicTitle(title){
  };
  if(exact[key])return exact[key];
  if(/lagarde.*speech|speech.*lagarde/.test(key))return 'Intervention de Christine Lagarde (BCE)';
+ if(/bailey.*speech|speech.*bailey/.test(key))return 'Intervention d’Andrew Bailey (Banque d’Angleterre)';
+ if(/ueda.*speech|speech.*ueda/.test(key))return 'Intervention de Kazuo Ueda (Banque du Japon)';
+ if(/macklem.*speech|speech.*macklem/.test(key))return 'Intervention de Tiff Macklem (Banque du Canada)';
+ if(/bullock.*speech|speech.*bullock/.test(key))return 'Intervention de Michele Bullock (Banque de réserve d’Australie)';
+ if(/breman.*speech|speech.*breman/.test(key))return 'Intervention d’Anna Breman (Banque de réserve de Nouvelle-Zélande)';
+ if(/schlegel.*speech|speech.*schlegel/.test(key))return 'Intervention de Martin Schlegel (Banque nationale suisse)';
  if(/warsh.*speech|speech.*warsh/.test(key))return 'Intervention de Kevin Warsh (Réserve fédérale américaine)';
  if(/powell.*speech|speech.*powell/.test(key))return 'Intervention de Jerome Powell (Réserve fédérale américaine)';
  if(/fomc.*(rate|decision)|(rate|decision).*fomc/.test(key))return 'Décision de la Fed sur les taux directeurs';
@@ -832,7 +838,7 @@ function economicLearningContent(e){
   compare='Vérifie si le déficit se creuse ou se réduit par rapport au consensus et à la période précédente. Regarde séparément exportations et importations : le solde seul ne dit pas si la demande intérieure est forte ou faible.';
   relation='La devise du pays, les secteurs exportateurs et les actifs liés au commerce international. L’effet sur l’or est généralement indirect.';
  }else if(is(/speech|speaks|testimony|press conference/)){
-  goldType='fed_speech';
+  goldType=/fed|federal reserve|fomc|warsh|powell/.test(raw)?'fed_speech':'other';
   what='Il s’agit d’une intervention ou d’une audition d’un responsable public ou d’une banque centrale. Le contenu exact dépend de l’intervenant : discours préparé, réponses aux questions ou témoignage devant des élus.';
   compare='Il n’y a généralement pas de chiffre réel à comparer. Identifie l’intervenant, son rôle et le sujet du discours ; repère les indications nouvelles sur les taux, l’inflation, la croissance ou les risques.';
   higher='Un ton plus restrictif que prévu peut soutenir la devise et les rendements, ce qui peut peser sur l’or.';
@@ -861,7 +867,8 @@ function economicLearningContent(e){
   higher='Pas de scénario automatique. Une surprise à la hausse sur cet indicateur ne permet pas, à elle seule, de prévoir le sens du GOLD.';
   lower='Pas de scénario automatique. Une surprise à la baisse sur cet indicateur ne permet pas, à elle seule, de prévoir le sens du GOLD.';
  }
- return {what,compare,relation:map[e.currency]||relation,gold:{summary:goldSummary,higher,lower,supported:goldType!=='other',known:actualN!==null&&forecastN!==null&&goldType!=='other'}};
+ const goldSupported=goldType!=='other'&&goldType!=='fed_speech';
+ return {what,compare,relation:map[e.currency]||relation,gold:{summary:goldSummary,higher,lower,supported:goldSupported,known:actualN!==null&&forecastN!==null&&goldSupported}};
 }
 function openEconomicExplanation(index){const e=economicEvents[Number(index)];if(!e)return;const x=economicLearningContent(e),title=frenchEconomicTitle(e.title),value=(v)=>v?esc(v):'—',status=e.actual?'Publié':'Pas encore publié';showModal('Comprendre cette annonce',`<div class="econ-learn"><div class="econ-learn-top"><span class="econ-pill">${esc(e.currency||'Devise inconnue')}</span><span class="econ-impact ${esc(e.impact)}">${econImpactLabel(e.impact)}</span><span class="econ-learn-date">${esc(parisDayLabel(e.time))} · ${parisTime(e.time)} · ${status}</span></div><h3>${esc(title)}</h3><section><h4>En clair, c’est quoi ?</h4><p>${esc(x.what)}</p></section><section><h4>Comment lire les chiffres ?</h4><div class="econ-learn-values">${e.forecast?'<div class="econ-value forecast"><small>Prévision</small><b>'+value(e.forecast)+'</b></div>':''}${e.previous?'<div class="econ-value previous"><small>Précédent</small><b>'+value(e.previous)+'</b></div>':''}<div class="econ-value actual"><small>Réel</small><b>${value(e.actual||'En attente')}</b></div></div><p>${esc(x.compare)}</p></section><section><h4>Quels marchés peuvent réagir ?</h4><p>${esc(x.relation)}</p></section><section><h4>Réaction potentielle du GOLD (XAUUSD / MGC)</h4><p>${esc(x.gold.summary)}</p>${x.gold.supported?`<p><strong>Si le réel sort au-dessus des attentes :</strong> ${esc(x.gold.higher)}</p><p><strong>Si le réel sort en dessous des attentes :</strong> ${esc(x.gold.lower)}</p>`:''}<p class="econ-learn-note">Lecture macro indicative, pas un signal d’achat/vente. Le sens de réaction dépend aussi des rendements réels, du dollar, du positionnement et du contexte de marché.</p></section></div>`,'econ-detail');$('modalBg').querySelector('.form-actions').style.display='none'}
 document.addEventListener('click',ev=>{const trigger=ev.target.closest('[data-econ-detail]');if(trigger){ev.preventDefault();openEconomicExplanation(trigger.dataset.econDetail)}});
