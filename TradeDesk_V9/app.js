@@ -701,7 +701,7 @@ let journalFilter='real';
 function openUnifiedNew(){
  if(journalFilter==='real')return openTradeForm(null,'real');
  if(journalFilter==='backtest')return openTradeForm(null,'backtest');
- showModal('Ajouter au journal','<div class="form-grid"><div class="field full"><button type="button" class="btn primary" id="chooseRealTrade">＋ Trading réel</button></div><div class="field full"><button type="button" class="btn" id="chooseBacktest">＋ Backtest</button></div></div>','journalChoice');
+ showModal('Ajouter au journal','<div class="form-grid"><div class="field full"><button type="button" class="btn primary" id="chooseRealTrade">＋ Trading</button></div><div class="field full"><button type="button" class="btn" id="chooseBacktest">＋ Backtest</button></div></div>','journalChoice');
  $('chooseRealTrade').onclick=()=>{closeModal(true);openTradeForm(null,'real')};
  $('chooseBacktest').onclick=()=>{closeModal(true);openTradeForm(null,'backtest')};
 }
@@ -717,7 +717,7 @@ function renderUnifiedJournal(){
  const ring=$('tradeWinRing')?.querySelector('.ring-progress');if(ring){const c=2*Math.PI*20;ring.style.strokeDasharray=String(c);ring.style.strokeDashoffset=st.win===null?String(c):String(c*(1-Math.max(0,Math.min(100,st.win))/100));ring.style.stroke=st.win===null?'#52636b':st.win>=50?'#70c99e':'#c85b5b'}
  const tone=(id,mark,v)=>{const e=$(id),m=$(mark),t=v===null?'neutral':v<0?'negative':v>0?'positive':'neutral';if(e){e.classList.toggle('negative',t==='negative');e.classList.toggle('positive',t==='positive')}if(m)m.className='metric-mark '+t};
  tone('tradePF','tradePFMark',st.pf==='∞'?2:st.pf);tone('tradeExp','tradeExpMark',st.exp);tone('tradePnL','tradePnLMark',realHasPnl?pnl:null);
- $('journalHistoryTitle').textContent=journalFilter==='real'?'Trading réel':journalFilter==='backtest'?'Historique des backtests':'Historique complet';
+ $('journalHistoryTitle').textContent=journalFilter==='real'?'Trading':journalFilter==='backtest'?'Historique des backtests':'Historique complet';
  $('journalCount').textContent=rows.length+' enregistrement'+(rows.length>1?'s':'');
  $('tradeInstrument').innerHTML='<option value="">Tous les instruments</option>'+[...new Set([...state.trades,...state.opportunities].map(x=>x.instrument).filter(Boolean))].sort().map(x=>'<option value="'+esc(x)+'" '+(x===inst?'selected':'')+'>'+esc(x)+'</option>').join('');
  document.querySelectorAll('[data-journal-filter]').forEach(b=>b.classList.toggle('active',b.dataset.journalFilter===journalFilter));
