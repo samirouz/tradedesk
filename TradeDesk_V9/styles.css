@@ -1893,3 +1893,6 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 #modalBg.detail-mode .trade-detail-section{border-top:1px solid #293d47!important}
 #modalBg.detail-mode .trade-detail-section-head{margin-bottom:13px!important}
 @media(max-width:520px){#modalBg.detail-mode .trade-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}#modalBg.detail-mode .trade-detail-data{min-height:68px!important;padding:11px!important}#modalBg.detail-mode .trade-detail-data strong{font-size:14px!important}}
+
+/* Journal — onglets Trading / Backtest : même typographie et même taille */
+#page-trading .journal-switch button[data-journal-filter]{font-family:inherit!important;font-size:14px!important;font-weight:650!important;text-transform:uppercase!important;letter-spacing:.04em!important;}
