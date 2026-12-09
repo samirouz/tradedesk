@@ -537,10 +537,10 @@ function frenchEconomicTitle(title){
   "fed's warsh speech":"Discours de Kevin Warsh (Réserve fédérale américaine)",
   'fed chair powell speaks':'Intervention de Jerome Powell (Réserve fédérale américaine)',
   "fed's powell speech":"Intervention de Jerome Powell (Réserve fédérale américaine)",
-  "fed's hammack speech":"Discours de Beth Hammack, membre de la Fed",
-  "fed's barkin speech":"Discours de Thomas Barkin, membre de la Fed",
-  'hammack speech':'Discours de Beth Hammack, membre de la Fed',
-  'barkin speech':'Discours de Thomas Barkin, membre de la Fed',
+  "fed's hammack speech":"Intervention de Beth Hammack (Réserve fédérale américaine)",
+  "fed's barkin speech":"Intervention de Thomas Barkin (Réserve fédérale américaine)",
+  'hammack speech':'Intervention de Beth Hammack (Réserve fédérale américaine)',
+  'barkin speech':'Intervention de Thomas Barkin (Réserve fédérale américaine)',
   'beige book':'Livre beige de la Réserve fédérale',
   'consumer confidence':'Confiance des consommateurs',
   'michigan consumer sentiment':'Indice de confiance des consommateurs du Michigan',
@@ -673,7 +673,7 @@ function economicLearningContent(e){
   relation='DXY, EUR/USD, USD/JPY, rendements américains et GOLD (XAUUSD/MGC). Les projections de taux et d’inflation sont particulièrement importantes pour la valorisation de l’or.';
  }else if(is(/fomc press conference|press conference.*fomc/)){
   goldType='fed_speech';
-  what='Conférence de presse du président de la Fed après la décision du FOMC. Il explique la décision, les perspectives économiques et les risques, puis répond aux journalistes. Les réponses peuvent préciser ou nuancer le communiqué et les projections.';
+  what='Conférence de presse organisée après la décision du FOMC. Le président de la Réserve fédérale explique la décision, les perspectives économiques et les risques, puis répond aux journalistes. Les réponses peuvent préciser ou nuancer le communiqué et les projections.';
   compare='Il n’y a généralement pas de chiffre réel à comparer. Écoute le ton : la Fed insiste-t-elle davantage sur le risque d’inflation ou sur le ralentissement de l’emploi ? Les mots employés sur les prochaines réunions et le rythme d’éventuelles baisses/hausses de taux comptent.';
   higher='Un discours plus ferme que prévu (hawkish), qui insiste sur l’inflation et la nécessité de garder les taux élevés, peut soutenir le dollar et les rendements et peser sur l’or.';
   lower='Un discours plus souple que prévu (dovish), qui ouvre la porte à des baisses de taux, peut affaiblir le dollar et les rendements et soutenir l’or.';
