@@ -2801,11 +2801,43 @@ function openTradeForm(t=null,source='real'){
  const entryInput=f.querySelector('[name=entry]');
   const syncCustomQty=()=>{};
  customToggle?.addEventListener('change',()=>{display(customRiskBox,!!hasStop?.checked&&!!customToggle.checked);calcTrade()});customRiskInput?.addEventListener('input',calcTrade);closeOutcomeInput?.addEventListener('change',()=>{display(manualExitField,closeOutcomeInput.value==='Sortie manuelle');calcTrade()});
- function calcTrade(){const e=num('entry'),sl=num('stop'),tp=num('target'),outcome=closeOutcomeInput?.value||'TP atteint',exit=isBacktest?num('exitPrice'):outcome==='SL touché'?sl:outcome==='Sortie manuelle'?num('exitPrice'):tp,qty=num('qty'),dir=f.querySelector('[name=direction]')?.value==='Short'?-1:1,inst=f.querySelector('[name=instrument]')?.value,spec=state.settings.instrumentSpecs?.[inst]||{},pv=Number(spec.pointValue)||({MGC:10,'MGC1!':10,MES:5,'MES1!':5,MNQ:2,'MNQ1!':2,ES:50,'ES1!':50,NQ:20,'NQ1!':20,CL:1000,'CL1!':1000}[inst]||0),risk=hasStop?.checked?Math.abs(e-sl)*pv*qty:num('riskUsd'),referenceRisk=customToggle?.checked?(num('customRiskUsd')||0):Number(state.settings.defaultRiskUsd||150),rr=$('tradeRRPreview'),res=$('tradeResultPreview');
- const validBase=Number.isFinite(e)&&e>0&&qty>0&&pv>0&&Number.isFinite(risk)&&risk>0,dirLong=f.querySelector('[name=direction]')?.value!=='Short',badStop=hasStop?.checked&&Number.isFinite(sl)&&(dirLong?sl>=e:sl<=e),badTarget=Number.isFinite(tp)&&tp>0&&(dirLong?tp<=e:tp>=e);
- if(rr)rr.textContent=validBase&&Number.isFinite(tp)&&tp>0&&!badTarget?(Math.abs(tp-e)*pv*qty/(isBacktest?risk:referenceRisk)).toFixed(2).replace('.',',')+' R':badTarget?'Vérifie le TP':'—';
-  const limit=isBacktest?Number(profileRisk()?.maxTrade||0):referenceRisk,feedback=$('tradeRiskFeedback');if(feedback){const exceeded=validBase&&limit>0&&risk>limit+0.009,targetRisk=hasStop?.checked&&customToggle?.checked?num('customRiskUsd'):NaN;const messages=[];if(badStop)messages.push('⚠ Stop Loss du mauvais côté du prix d’entrée.');if(badTarget)messages.push('⚠ Take Profit du mauvais côté de l’entrée.');if(validBase){if(Number.isFinite(targetRisk)&&targetRisk>0)messages.push('Risque réel : '+fmt(risk)+' $ pour un objectif de '+fmt(targetRisk)+' $.');if(limit>0)messages.push(exceeded?'⚠ Dépassement de '+fmt(risk-limit)+' $ sur le risque de référence ('+fmt(limit)+' $).':'Risque dans la limite de référence ('+fmt(limit)+' $).');}feedback.hidden=messages.length===0;feedback.classList.toggle('exceeded',exceeded||badStop||badTarget);feedback.textContent=messages.join(' ');}
-  const validExit=validBase&&Number.isFinite(exit)&&exit>0,pnl=validExit?(exit-e)*dir*qty*pv:NaN,result=validExit?pnl/(isBacktest?risk:referenceRisk):NaN;if(res)res.textContent=Number.isFinite(result)?(pnl>0?'+':'')+result.toFixed(2).replace('.',',')+' R':'—';const targetPnl=$('tradeTargetPnl'),estimated=validBase&&Number.isFinite(tp)&&tp>0&&!badTarget?(tp-e)*dir*qty*pv:NaN;if(targetPnl)targetPnl.textContent='P&L estimé au TP : '+(Number.isFinite(estimated)?(estimated>0?'+':'')+fmt(estimated)+' '+String.fromCharCode(36):'—');
+ function calcTrade(){
+   const e=num('entry'),sl=num('stop'),tp=num('target'),qty=num('qty');
+   const direction=f.querySelector('[name=direction]')?.value||'Long';
+   const dir=direction==='Short'?-1:1,dirLong=direction!=='Short';
+   const outcome=closeOutcomeInput?.value||'TP atteint';
+   const exit=isBacktest?num('exitPrice'):(outcome==='SL touché'?sl:(outcome==='Sortie manuelle'?num('exitPrice'):tp));
+   const inst=f.querySelector('[name=instrument]')?.value;
+   const spec=state.settings.instrumentSpecs?.[inst]||{};
+   const pv=Number(spec.pointValue)||({MGC:10,'MGC1!':10,MES:5,'MES1!':5,MNQ:2,'MNQ1!':2,ES:50,'ES1!':50,NQ:20,'NQ1!':20,CL:1000,'CL1!':1000}[inst]||0);
+   const risk=hasStop?.checked?Math.abs(e-sl)*pv*qty:num('riskUsd');
+   const referenceRisk=customToggle?.checked?num('customRiskUsd'):Number(state.settings.defaultRiskUsd||150);
+   const validBase=Number.isFinite(e)&&e>0&&qty>0&&pv>0&&Number.isFinite(risk)&&risk>0;
+   const badStop=!!hasStop?.checked&&Number.isFinite(sl)&&(dirLong?sl>=e:sl<=e);
+   const badTarget=Number.isFinite(tp)&&tp>0&&(dirLong?tp<=e:tp>=e);
+   const rr=$('tradeRRPreview'),res=$('tradeResultPreview');
+   if(rr)rr.textContent=validBase&&Number.isFinite(tp)&&tp>0&&!badTarget&&((isBacktest?risk:referenceRisk)>0)?(Math.abs(tp-e)*pv*qty/(isBacktest?risk:referenceRisk)).toFixed(2).replace('.',',')+' R':badTarget?'Vérifie le TP':'—';
+   const limit=isBacktest?Number(profileRisk()?.maxTrade||0):referenceRisk;
+   const feedback=$('tradeRiskFeedback');
+   if(feedback){
+     const exceeded=validBase&&limit>0&&risk>limit+0.009;
+     const messages=[];
+     if(badStop)messages.push('⚠ Stop Loss du mauvais côté du prix d’entrée.');
+     if(badTarget)messages.push('⚠ Take Profit du mauvais côté de l’entrée.');
+     if(validBase&&limit>0)messages.push(exceeded?'⚠ Dépassement de '+fmt(risk-limit)+' $ sur le risque de référence ('+fmt(limit)+' $).':'Risque dans la limite de référence ('+fmt(limit)+' $).');
+     feedback.hidden=messages.length===0;
+     feedback.classList.toggle('exceeded',exceeded||badStop||badTarget);
+     feedback.textContent=messages.join(' ');
+   }
+   const validExit=validBase&&Number.isFinite(exit)&&exit>0;
+   const pnl=validExit?(exit-e)*dir*qty*pv:NaN;
+   const denominator=isBacktest?risk:referenceRisk;
+   const result=validExit&&denominator>0?pnl/denominator:NaN;
+   if(res)res.textContent=Number.isFinite(result)?(pnl>0?'+':'')+result.toFixed(2).replace('.',',')+' R':'—';
+   const targetPnl=$('tradeTargetPnl');
+   const estimated=validBase&&Number.isFinite(tp)&&tp>0&&!badTarget?(tp-e)*dir*qty*pv:NaN;
+   if(targetPnl)targetPnl.textContent='P&L estimé au TP : '+(Number.isFinite(estimated)?(estimated>0?'+':'')+fmt(estimated)+' '+String.fromCharCode(36):'—');
+ }
  ['entry','stop','target','qty','exitPrice','direction','instrument','riskUsd','customRiskUsd'].forEach(n=>f.querySelector('[name='+n+']')?.addEventListener('input',calcTrade));
  ['direction','instrument'].forEach(n=>f.querySelector('[name='+n+']')?.addEventListener('change',()=>{syncCustomQty();calcTrade()}));syncStop();syncCustomQty();calcTrade();
  const refresh=()=>{const v=[...f.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);$('confluenceSummary').textContent=v.length?v.join(' · '):'Sélectionner les confluences'};
