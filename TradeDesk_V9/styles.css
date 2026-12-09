@@ -2245,3 +2245,8 @@ body.privacy-on #page-backtest .mini-win-ring strong,body.privacy-on #page-backt
 .analytics-compare-close{width:42px;height:42px;flex:0 0 42px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--text);font-size:27px;line-height:1}
 .analytics-compare-sheet .analytics-table-wrap{max-height:52vh;overflow:auto}
 @media(min-width:700px){.analytics-compare-overlay{align-items:center;padding:24px}.analytics-compare-sheet{border-radius:24px;max-height:85vh}}
+
+/* Comparateur automatique complet */
+.analytics-auto-intro{padding:14px;margin:0 0 16px;border:1px solid var(--line);border-radius:14px;background:rgba(112,203,187,.06)}
+.analytics-auto-intro strong{font-size:14px}.analytics-auto-intro p{font-size:12px;line-height:1.5;color:var(--muted);margin:6px 0 0}
+.analytics-auto-section{margin:18px 0 0}.analytics-auto-section h3{font-size:15px;margin:0 0 9px}.analytics-auto-empty{font-size:12px;color:var(--muted);padding:10px 0}
