@@ -873,7 +873,37 @@ function economicLearningContent(e){
  const goldSupported=goldType!=='other'&&goldType!=='fed_speech';
  return {what,compare,relation:map[e.currency]||relation,gold:{summary:goldSummary,higher,lower,supported:goldSupported,known:actualN!==null&&forecastN!==null&&goldSupported}};
 }
-function openEconomicExplanation(index){const e=economicEvents[Number(index)];if(!e)return;const x=economicLearningContent(e),title=frenchEconomicTitle(e.title),value=(v)=>v?esc(v):'—',status=e.actual?'Publié':'Pas encore publié';showModal('Comprendre cette annonce',`<div class="econ-learn"><div class="econ-learn-top"><span class="econ-pill">${esc(e.currency||'Devise inconnue')}</span><span class="econ-impact ${esc(e.impact)}">${econImpactLabel(e.impact)}</span><span class="econ-learn-date">${esc(parisDayLabel(e.time))} · ${parisTime(e.time)} · ${status}</span></div><h3>${esc(title)}</h3><section><h4>En clair, c’est quoi ?</h4><p>${esc(x.what)}</p></section><section><h4>Comment lire les chiffres ?</h4><div class="econ-learn-values">${e.forecast?'<div class="econ-value forecast"><small>Prévision</small><b>'+value(e.forecast)+'</b></div>':''}${e.previous?'<div class="econ-value previous"><small>Précédent</small><b>'+value(e.previous)+'</b></div>':''}<div class="econ-value actual"><small>Réel</small><b>${value(e.actual||'En attente')}</b></div></div><p>${esc(x.compare)}</p></section><section><h4>Quels marchés peuvent réagir ?</h4><p>${esc(x.relation)}</p></section><section><h4>Réaction potentielle du GOLD (XAUUSD / MGC)</h4><p>${esc(x.gold.summary)}</p>${x.gold.supported?`<p><strong>Si le réel sort au-dessus des attentes :</strong> ${esc(x.gold.higher)}</p><p><strong>Si le réel sort en dessous des attentes :</strong> ${esc(x.gold.lower)}</p>`:''}<p class="econ-learn-note">Lecture macro indicative, pas un signal d’achat/vente. Le sens de réaction dépend aussi des rendements réels, du dollar, du positionnement et du contexte de marché.</p></section></div>`,'econ-detail');$('modalBg').querySelector('.form-actions').style.display='none'}
+function openEconomicExplanation(index){
+ const e=economicEvents[Number(index)];if(!e)return;
+ const x=economicLearningContent(e),title=frenchEconomicTitle(e.title);
+ const short=(text,max=145)=>{
+  const raw=String(text||'').replace(/\\s+/g,' ').trim();
+  if(raw.length<=max)return raw;
+  const cut=raw.slice(0,max-1),space=cut.lastIndexOf(' ');
+  return (space>max*0.65?cut.slice(0,space):cut)+'…';
+ };
+ const value=(v)=>v?esc(v):'—';
+ const status=e.actual?'Publié':'En attente';
+ const values=(e.forecast||e.previous||e.actual)
+  ?'<div class="econ-learn-values">'+
+    (e.forecast?'<div class="econ-value forecast"><small>Prévision</small><b>'+value(e.forecast)+'</b></div>':'')+
+    (e.previous?'<div class="econ-value previous"><small>Précédent</small><b>'+value(e.previous)+'</b></div>':'')+
+    '<div class="econ-value actual"><small>Réel</small><b>'+value(e.actual||'En attente')+'</b></div></div>'
+  :'<p class="econ-learn-muted">Aucun chiffre disponible pour le moment.</p>';
+ const gold=x.gold.supported
+  ?'<div class="econ-learn-gold"><p><strong>Au-dessus des attentes :</strong> '+esc(short(x.gold.higher,105))+'</p><p><strong>En dessous :</strong> '+esc(short(x.gold.lower,105))+'</p></div>'
+  :'<p class="econ-learn-muted">'+esc(short(x.gold.summary,145))+'</p>';
+ showModal('Comprendre cette annonce',
+  '<div class="econ-learn econ-learn-compact">'+
+   '<div class="econ-learn-top"><span class="econ-pill">'+esc(e.currency||'—')+'</span><span class="econ-impact '+esc(e.impact)+'">'+econImpactLabel(e.impact)+'</span><span class="econ-learn-date">'+esc(parisDayLabel(e.time))+' · '+parisTime(e.time)+' · '+status+'</span></div>'+
+   '<h3>'+esc(title)+'</h3>'+
+   '<section><h4>En bref</h4><p>'+esc(short(x.what,155))+'</p></section>'+
+   '<section><h4>Les chiffres</h4>'+values+(e.forecast&&e.actual?'<p class="econ-learn-muted">'+esc(short(x.compare,120))+'</p>':'')+'</section>'+
+   '<section><h4>Impact possible sur le Gold</h4>'+gold+'</section>'+
+   '<p class="econ-learn-note">Repère rapide, pas un signal d’achat ou de vente.</p>'+
+  '</div>','econ-detail');
+ $('modalBg').querySelector('.form-actions').style.display='none';
+}
 document.addEventListener('click',ev=>{const trigger=ev.target.closest('[data-econ-detail]');if(trigger){ev.preventDefault();openEconomicExplanation(trigger.dataset.econDetail)}});
 // Source secondaire gratuite : complète uniquement les valeurs réelles manquantes.
 // Le calendrier principal et son affichage restent inchangés.
