@@ -2913,7 +2913,7 @@ function openTradeDetail(id){
  $('modalFields').querySelector('#deleteTrade').onclick=()=>{if(confirm('Supprimer cette position ?')){state.trades=state.trades.filter(x=>x.id!==id);state.realRefs=state.realRefs.filter(x=>x.sourceId!==id);save();closeModal();renderTrading();renderHome()}};
  $('modalFields').querySelectorAll('[data-trade-image]').forEach(btn=>btn.onclick=()=>{const im=t.images[Number(btn.dataset.tradeImage)];if(im?.data){$('tdLightboxImage').src=im.data;$('tdLightboxCaption').textContent=im.name||'Capture du trade';$('tdLightbox').classList.add('open');document.body.style.overflow='hidden'}});
 }
-function moveTradeToBacktest(id){const t=state.trades.find(x=>x.id===id);if(!t)return;if(!confirm('Déplacer cette fiche du journal Trading vers Backtest ? Elle sera retirée des statistiques réelles.'))return;const moved={...t,id:uid(),sourceTradeId:id,source:'Converti depuis Trading',status:'taken',resultR:t.resultR||'',images:t.images||[],audit:[...(t.audit||[]),{field:'Conversion Trading → Backtest',from:'Trading',to:'Backtest',at:new Date().toISOString()}]};state.opportunities.push(moved);state.trades=state.trades.filter(x=>x.id!==id);state.realRefs=state.realRefs.filter(x=>x.sourceId!==id);save();closeModal();renderTrading();renderBacktest();renderCalendar();renderHome();toast('Fiche déplacée dans Backtest')}
+function moveTradeToBacktest(id){const t=state.trades.find(x=>x.id===id);if(!t)return;if(!confirm('Déplacer cette fiche du journal Trading vers Backtest ? Elle sera retirée des statistiques réelles.'))return;const moved={...t,id:uid(),sourceTradeId:id,source:'Converti depuis Trading',status:'taken',resultR:t.resultR||'',images:t.images||[],audit:[...(t.audit||[]),{field:'Conversion Trading → Backtest',from:'Trading',to:'Backtest',at:new Date().toISOString()}]};state.opportunities.push(moved);state.trades=state.trades.filter(x=>x.id!==id);state.realRefs=state.realRefs.filter(x=>x.sourceId!==id);save();closeModal();renderUnifiedJournal();renderCalendar();renderHome();toast('Fiche déplacée dans Backtest')}
 
 let selectedTradeLogMonth='all';
 function getTradeLogRows(){return state.trades.filter(t=>selectedTradeLogMonth==='all'||(t.date||'').startsWith(selectedTradeLogMonth)).slice().sort((a,b)=>((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||'')))}
@@ -3004,6 +3004,12 @@ function renderBacktest(){
  bindOppActions();
 }
 $('btMonthSelect')?.addEventListener('change',e=>{selectedBacktestMonth=e.target.value;renderBacktest()});$('btLogMonthSelect')?.addEventListener('change',e=>{selectedBacktestMonth=e.target.value;renderBacktestLog()});['btPeriod','btInstrumentFilter','btSessionFilter','btSearch'].forEach(id=>$(id)?.addEventListener('input',renderBacktest));
+function openUnifiedBacktestEdit(o){
+ if(!o)return;
+ const exit=o.finalExitPrice??o.btExitPrice??(o.btOutcome==='SL touché'?(o.movedToBE?o.entry:o.stop):o.btOutcome==='Sortie manuelle'?(o.btExitPrice??o.finalExitPrice):(o.target||o.btExitPrice||o.finalExitPrice));
+ const mapped={...o,journalSource:'backtest',finalExitPrice:exit??'',notes:o.reason||o.notes||'',initialEntry:o.entry,qty:o.qty||1,hasStop:o.hasStop??!!(o.stop||o.currentStop),images:o.images||[],chartUrl:o.chartUrl||''};
+ openTradeForm(mapped,'backtest');
+}
 function openBacktestDetail(o){
  if(!o)return;
   const profile=state.risks.find(r=>r.id===o.riskId);
@@ -3028,8 +3034,8 @@ function openBacktestDetail(o){
    <footer class="trade-detail-actions"><button class="btn primary" type="button" id="editOpp">Modifier</button><button class="btn" type="button" id="copyOppToTrade">Créer un trade réel à partir de ce backtest</button><button class="btn danger" type="button" id="deleteOpp" style="background-color:#c62836!important;border:1px solid #c62836!important;color:#ffffff!important">Supprimer</button></footer>
   </article>`;
   showModal('Fiche du backtest',html,'detail');
-  $('modalFields').querySelector('#deleteOpp').onclick=()=>{if(confirm('Supprimer cette position de backtest ?')){state.opportunities=state.opportunities.filter(x=>x.id!==o.id);save();closeModal();renderBacktest()}};
-  $('modalFields').querySelector('#editOpp').onclick=()=>openOpportunityForm('',o);
+  $('modalFields').querySelector('#deleteOpp').onclick=()=>{if(confirm('Supprimer cette position de backtest ?')){state.opportunities=state.opportunities.filter(x=>x.id!==o.id);save();closeModal();renderUnifiedJournal();renderHome()}};
+  $('modalFields').querySelector('#editOpp').onclick=()=>openUnifiedBacktestEdit(o);
   $('modalFields').querySelector('#copyOppToTrade').onclick=()=>{if(!confirm('Créer une nouvelle fiche Trading préremplie avec les informations de ce backtest ? Le backtest original sera conservé.'))return;const copy={...o,id:null,date:today(),time:new Date().toTimeString().slice(0,5),status:'Ouvert',pnl:'',resultR:'',riskUsd:'',closePrice:'',hasPartial:false,earlyClose:false,movedToBE:false,partialPrice:'',partialQty:'',earlyExitPrice:'',bePrice:'',images:o.images||[],chartUrl:o.chartUrl||'',confluences:o.confluences||[]};closeModal(true);openTradeForm(copy)};
   $('modalFields').querySelectorAll('[data-opp-image]').forEach(btn=>btn.onclick=()=>{const im=o.images?.[Number(btn.dataset.oppImage)];if(im?.data){$('tdLightboxImage').src=im.data;$('tdLightboxCaption').textContent=im.name||'Capture du backtest';$('tdLightbox').classList.add('open');document.body.style.overflow='hidden'}});
 }
