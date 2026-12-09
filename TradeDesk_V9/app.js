@@ -1729,7 +1729,7 @@ let tdTouchStart=0;$('tdLightbox').addEventListener('touchstart',e=>{tdTouchStar
 function renderAll(){renderHome();renderTrading();renderAnalytics();renderCalendar();renderRisk();renderSettings()}
 // Raccourcis de création
 
-try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrier:',e)}loadEconomicCalendar();try{renderAll();nav('home');showBootOff()}catch(startError){console.error('TradeDesk affichage initial:',startError);const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}const refreshEconomicSources=()=>{if(document.hidden)return;const now=Date.now();if(!economicLoading&&now-economicLastLoaded>=15*60*1000)loadEconomicCalendar(true);else refreshBiquoteActuals()};
+try{renderEconomicHome()}catch(e){console.warn('Affichage immédiat du calendrier:',e)}loadEconomicCalendar();try{renderAll();nav('home');}catch(startError){console.error('TradeDesk affichage initial:',startError);const home=$('page-home');if(home)home.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:12px 0">Un élément de l’interface n’a pas pu se charger. Recharge TradeDesk ; si le problème revient, envoie-moi cette capture.</div>')}const refreshEconomicSources=()=>{if(document.hidden)return;const now=Date.now();if(!economicLoading&&now-economicLastLoaded>=15*60*1000)loadEconomicCalendar(true);else refreshBiquoteActuals()};
 setInterval(refreshEconomicSources,30*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshEconomicSources()});
 window.addEventListener('focus',refreshEconomicSources);
