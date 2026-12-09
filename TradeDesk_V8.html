@@ -2880,9 +2880,7 @@ function saveTrade(form){
  if(hasStop&&!(stop>0)){toast('Renseigne un Stop Loss valide ou désactive son utilisation.');return}
  if(!hasStop&&!(riskUsd>0)){toast('Sans Stop Loss, renseigne le risque prévu pour calculer le résultat en R.');return}
  if(customRisk&&!(customRiskUsd>0)){toast('Renseigne le risque exceptionnel souhaité.');return}
- const actualInitialRisk=hasStop?Math.abs(entry-stop)*tradeSpecFor(o.instrument).pointValue*qty:riskUsd;
- if(customRisk&&actualInitialRisk>customRiskUsd+0.009){toast('Risque réel de '+fmt(actualInitialRisk)+' $ supérieur à ton objectif de '+fmt(customRiskUsd)+' $. Réduis le nombre de contrats ou ajuste le stop.');return}
- o.hasStop=hasStop;o.stop=hasStop?stop:0;o.target=target;o.customRisk=customRisk;o.customRiskUsd=customRisk?customRiskUsd:0;o.riskReferenceUsd=riskReferenceUsd;o.riskUsd=hasStop?0:riskUsd;o.entry=entry;o.qty=qty;o.finalExitPrice=exitPrice;o.closeReason=closeOutcome;o.earlyClose=closeOutcome==='Sortie manuelle';o.earlyExitPrice=closeOutcome==='Sortie manuelle'?exitPrice:0;o.positionManaged=false;o.hasPartial=false;o.partialPrice=0;o.partialQty=0;o.movedToBE=false;
+o.hasStop=hasStop;o.stop=hasStop?stop:0;o.target=target;o.customRisk=customRisk;o.customRiskUsd=customRisk?customRiskUsd:0;o.riskReferenceUsd=riskReferenceUsd;o.riskUsd=hasStop?0:riskUsd;o.entry=entry;o.qty=qty;o.finalExitPrice=exitPrice;o.closeReason=closeOutcome;o.earlyClose=closeOutcome==='Sortie manuelle';o.earlyExitPrice=closeOutcome==='Sortie manuelle'?exitPrice:0;o.positionManaged=false;o.hasPartial=false;o.partialPrice=0;o.partialQty=0;o.movedToBE=false;
  o.confluences=[...form.querySelectorAll('[name=confluences]:checked')].map(x=>x.value);o.errors=[...form.querySelectorAll('[name=errors]:checked')].map(x=>x.value);o.error=o.errors[0]||'';
  delete o.exitPrice;delete o.tvImportUrl;delete o.starData;delete o.images;
  o.audit=old?.audit||[];o.createdAt=old?.createdAt||new Date().toISOString();
