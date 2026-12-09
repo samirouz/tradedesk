@@ -1172,7 +1172,8 @@ function analyticsHour(r){
  const h=Math.max(0,Math.min(23,Number(m[1])));return String(h).padStart(2,'0')+'h–'+String((h+1)%24).padStart(2,'0')+'h';
 }
 function analyticsAutoGroup(rows,key,label){
- const mapped=rows.map(r=>({...r,__autoKey:key(r)})).filter(r=>r.__autoKey&&r.__autoKey!=='Non renseigné');
+ const mapped=[];
+ rows.forEach(r=>{const raw=key(r),values=Array.isArray(raw)?raw:[raw];values.forEach(v=>{const name=String(v||'').trim();if(name&&name!=='Non renseigné')mapped.push({...r,__autoKey:name})})});
  return analyticsGroup(mapped,'__autoKey').map(x=>({...x,label})).sort((a,b)=>b.exp-a.exp);
 }
 function analyticsAutoTable(title,rows,label){
