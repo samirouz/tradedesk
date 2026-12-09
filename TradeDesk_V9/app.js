@@ -1073,6 +1073,39 @@ async function refreshBiquoteActuals(){
  })();
  return biquoteLoading;
 }
+async function loadBiquoteCalendarFallback(){
+ const from=new Date(Date.now()-6*60*60*1000).toISOString();
+ const to=new Date(Date.now()+30*24*60*60*1000).toISOString();
+ const url='https://biquote.io/api/calendar?'+new URLSearchParams({
+  from,to,countries:'US,EU,GB,JP,AU,NZ,CA,CH,CN',importance:'low',limit:'500'
+ });
+ const response=await fetch(url,{headers:{'Accept':'application/json'},cache:'no-store'});
+ if(!response.ok)throw new Error('Biquote HTTP '+response.status);
+ const feed=await response.json();
+ if(!Array.isArray(feed))throw new Error('Format Biquote inattendu');
+ const normalized=feed.filter(item=>item&&item.time&&item.name).map(item=>({
+  id:String(item.id||item.eventId||'biquote-'+item.time+'-'+item.name),
+  time:item.time,
+  currency:String(item.currency||item.countryCode||'').toUpperCase(),
+  impact:String(item.importance||'low').toLowerCase(),
+  title:String(item.name),
+  forecast:item.forecast??'',
+  previous:item.previous??'',
+  actual:item.actual??'',
+  status:item.actual===null||item.actual===undefined?'scheduled':'released',
+  source:'biquote'
+ })).filter(event=>Number.isFinite(Date.parse(event.time))&&event.currency&&['high','medium','low','holiday'].includes(event.impact))
+  .sort((a,b)=>Date.parse(a.time)-Date.parse(b.time));
+ if(!normalized.length)throw new Error('Biquote n’a retourné aucune annonce exploitable');
+ economicEvents=normalized;
+ economicLastLoaded=Date.now();
+ try{localStorage.setItem(ECON_CACHE_KEY,JSON.stringify({savedAt:economicLastLoaded,events:economicEvents}))}
+ catch(cacheError){console.warn('Cache de secours non enregistré',cacheError)}
+ renderEconomicHome();
+ if($('page-econ')&&$('page-econ').classList.contains('active'))renderEconomicFullList();
+ console.warn('Calendrier principal indisponible : affichage de la source de secours Biquote.');
+ return economicEvents;
+}
 async function loadEconomicCalendar(force=false){
  if(economicLoading)return economicLoading;
  const cacheAge=economicLastLoaded?Date.now()-economicLastLoaded:Infinity;
@@ -1096,8 +1129,17 @@ async function loadEconomicCalendar(force=false){
    refreshBiquoteActuals();
    return economicEvents;
   }catch(err){
-   console.error('Calendrier économique indisponible',err);
-   const msg=economicEvents.length?'<div class="empty">Affichage des dernières annonces enregistrées. Actualisation indisponible pour le moment.</div>':'<div class="empty">Impossible de charger les annonces pour le moment. Vérifie ta connexion puis actualise.</div>';
+   console.error('Calendrier économique principal indisponible',err);
+   if(!economicEvents.length){
+    try{
+     const fallbackEvents=await loadBiquoteCalendarFallback();
+     refreshBiquoteActuals();
+     return fallbackEvents;
+    }catch(fallbackError){
+     console.error('Source de secours du calendrier indisponible',fallbackError);
+    }
+   }
+   const msg=economicEvents.length?'<div class="empty">Affichage des dernières annonces enregistrées. Actualisation indisponible pour le moment.</div>':'<div class="empty">Impossible de charger les annonces économiques depuis les deux sources. Vérifie ta connexion puis actualise.</div>';
    if($('economicHomeList')&&!economicEvents.length)$('economicHomeList').innerHTML=msg;
    if($('economicFullList')&&!economicEvents.length)$('economicFullList').innerHTML=msg;
    if(economicEvents.length){renderEconomicHome();if($('page-econ').classList.contains('active'))renderEconomicFullList()}
