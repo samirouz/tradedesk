@@ -613,8 +613,9 @@ function frenchEconomicTitle(title){
  if(/mortgage applications/.test(key))return 'Demandes hebdomadaires de prêts immobiliers';
  if(/weekly.*jobless/.test(key))return 'Inscriptions hebdomadaires au chômage';
  if(/speech|speaks|testimony/.test(key))return 'Discours ou audition d’un responsable de banque centrale';
- if(/fed|federal reserve/.test(key))return 'Publication de la Réserve fédérale américaine';
- return 'Publication économique américaine';
+ if(/fed|federal reserve/.test(key))return 'Annonce de la Fed — intitulé à vérifier';
+ if(!raw||/^(publication économique américaine|publication de la réserve fédérale américaine|publication économique)$/i.test(raw))return 'Indicateur américain non identifié';
+ return raw;
 }
 function renderEconomicRows(rows,emptyText){if(!rows.length)return `<div class="empty">${emptyText}</div>`;let last='';return rows.map(e=>{const day=parisDate(new Date(e.time)),idx=economicEvents.indexOf(e);const heading=day!==last?`<div class="econ-day">${esc(parisDayLabel(e.time))}</div>`:'';last=day;const values=`<div class="econ-values">${e.forecast?'<span class="econ-value forecast"><small>Prévision</small><b>'+esc(e.forecast)+'</b></span>':''}${e.previous?'<span class="econ-value previous"><small>Précédent</small><b>'+esc(e.previous)+'</b></span>':''}<span class="econ-value actual"><small>Réel</small><b>${e.actual?esc(e.actual):'En attente'}</b></span></div>`;const status=e.status==='tentative'?'Horaire à confirmer':e.status==='moved'?'Horaire modifié':'';return `${heading}<button type="button" class="econ-event-button" data-econ-detail="${idx}" aria-label="Comprendre l’annonce ${esc(frenchEconomicTitle(e.title))}"><span class="econ-event"><span class="econ-event-time-wrap"><time class="econ-event-time">${parisTime(e.time)}</time><span class="econ-event-currency">${esc(e.currency||'—')}</span></span><span class="econ-event-content"><span class="econ-event-title">${esc(frenchEconomicTitle(e.title))}</span>${values}${status?`<span class="econ-event-status">${status}</span>`:''}</span><span class="econ-event-side"><span class="econ-impact ${esc(e.impact)}">${econImpactLabel(e.impact)}</span></span></span></button>`}).join('')}
 function economicLearningContent(e){
@@ -644,9 +645,47 @@ function economicLearningContent(e){
  const actual=e.actual,forecast=e.forecast,previous=e.previous;
  let compare='Quand le chiffre réel sera publié, compare-le d’abord à la prévision : c’est souvent l’écart entre les deux qui provoque la réaction immédiate. Mais le marché peut déjà avoir anticipé le résultat.';
  if(actual&&forecast){compare='Le réel est '+(Number(actual.replace(/[^0-9.,-]/g,'').replace(',','.'))>Number(forecast.replace(/[^0-9.,-]/g,'').replace(',','.'))?'au-dessus':'en dessous')+' de la prévision sur une comparaison numérique simple. Attention : selon l’indicateur, un chiffre plus haut n’est pas toujours positif pour la devise ou les marchés.'}
- return {what,relation:map[e.currency]||'La devise concernée et les actifs de son pays peuvent réagir. L’impact dépend du résultat, des attentes déjà intégrées dans les prix et du contexte du marché.',compare};
+ const normalized=key.replace(/[’‘]/g,"'").replace(/[^a-z0-9]+/g,' ').trim();
+ const goldType=
+  /cpi|consumer price|inflation|pce|producer price|ppi/.test(normalized)?'inflation':
+  /initial.*claims|jobless claims|continuing claims/.test(normalized)?'claims':
+  /unemployment rate/.test(normalized)?'unemployment':
+  /nonfarm|payroll|employment change|hourly earnings|wage/.test(normalized)?'jobs':
+  /interest rate|rate decision|monetary policy|fomc|federal funds/.test(normalized)?'fed':
+  /gdp|gross domestic|pmi|ism|retail sales|consumer confidence|sentiment|housing|industrial production/.test(normalized)?'growth':'other';
+ const number=value=>{if(value===null||value===undefined||String(value).trim()==='')return null;const m=String(value).replace(/,/g,'').match(/[-+]?\\d+(?:\\.\\d+)?/);return m?Number(m[0]):null};
+ const actualN=number(actual),forecastN=number(forecast);
+ let goldHigher='Le chiffre supérieur aux attentes peut soutenir le dollar et les rendements, ce qui tend à peser sur l’or.';
+ let goldLower='Le chiffre inférieur aux attentes peut affaiblir le dollar et les rendements, ce qui peut soutenir l’or.';
+ if(goldType==='inflation'){
+  goldHigher='Inflation supérieure aux attentes : anticipations de taux plus élevés possibles, dollar et rendements susceptibles de monter ; biais initial souvent défavorable à l’or.';
+  goldLower='Inflation inférieure aux attentes : pression potentielle sur les anticipations de taux, le dollar et les rendements ; biais initial souvent favorable à l’or.';
+ }else if(goldType==='claims'){
+  goldHigher='Davantage d’inscriptions au chômage que prévu : marché du travail plus faible, pouvant peser sur le dollar et les rendements ; biais souvent favorable à l’or.';
+  goldLower='Moins d’inscriptions au chômage que prévu : marché du travail plus solide, pouvant soutenir le dollar et les rendements ; biais souvent défavorable à l’or.';
+ }else if(goldType==='unemployment'){
+  goldHigher='Taux de chômage supérieur aux attentes : signe possible de ralentissement de l’emploi ; biais souvent favorable à l’or via un dollar et des rendements potentiellement plus faibles.';
+  goldLower='Taux de chômage inférieur aux attentes : signe possible de solidité de l’emploi ; biais souvent défavorable à l’or via un dollar et des rendements potentiellement plus élevés.';
+ }else if(goldType==='jobs'){
+  goldHigher='Emploi ou salaires plus forts que prévu : peut renforcer les anticipations de taux, le dollar et les rendements ; biais souvent défavorable à l’or.';
+  goldLower='Emploi ou salaires plus faibles que prévu : peut réduire les anticipations de taux, affaiblir le dollar et les rendements ; biais souvent favorable à l’or.';
+ }else if(goldType==='fed'){
+  goldHigher='Une décision ou un discours plus restrictif (hawkish) que prévu tend à soutenir le dollar et les rendements ; biais souvent défavorable à l’or.';
+  goldLower='Une décision ou un discours plus accommodant (dovish) que prévu tend à peser sur le dollar et les rendements ; biais souvent favorable à l’or.';
+ }else if(goldType==='growth'){
+  goldHigher='Activité plus forte que prévu : peut soutenir le dollar et les rendements ; biais souvent défavorable à l’or.';
+  goldLower='Activité plus faible que prévu : peut peser sur le dollar et les rendements ; biais souvent favorable à l’or.';
+ }
+ let goldSummary='En attente du réel et/ou de la prévision : pas encore de biais directionnel exploitable.';
+ if(goldType==='fed')goldSummary='Pour la Fed, le chiffre seul ne suffit pas : le ton, les projections et les indications sur les prochaines décisions comptent davantage.';
+ else if(actualN!==null&&forecastN!==null&&goldType!=='other'){
+  const higher=actualN>forecastN,lower=actualN<forecastN;
+  goldSummary=actualN===forecastN?'Réel conforme à la prévision : pas de surprise chiffrée nette. '+(goldType==='inflation'?'Réaction de l’or probablement plus dépendante du détail et du positionnement.':'Le marché peut réagir davantage aux détails et au contexte.'):(higher?goldHigher:goldLower);
+ }
+ const gold={higher:goldHigher,lower:goldLower,summary:goldSummary,known:actualN!==null&&forecastN!==null&&goldType!=='other'};
+ return {what,relation:map[e.currency]||'La devise concernée et les actifs de son pays peuvent réagir. L’impact dépend du résultat, des attentes déjà intégrées dans les prix et du contexte du marché.',compare,gold};
 }
-function openEconomicExplanation(index){const e=economicEvents[Number(index)];if(!e)return;const x=economicLearningContent(e),title=frenchEconomicTitle(e.title),value=(v)=>v?esc(v):'—',status=e.actual?'Publié':'Pas encore publié';showModal('Comprendre cette annonce',`<div class="econ-learn"><div class="econ-learn-top"><span class="econ-pill">${esc(e.currency||'Devise inconnue')}</span><span class="econ-impact ${esc(e.impact)}">${econImpactLabel(e.impact)}</span><span class="econ-learn-date">${esc(parisDayLabel(e.time))} · ${parisTime(e.time)} · ${status}</span></div><h3>${esc(title)}</h3><section><h4>En clair, c’est quoi ?</h4><p>${esc(x.what)}</p></section><section><h4>Comment lire les chiffres ?</h4><div class="econ-learn-values">${e.forecast?'<div class="econ-value forecast"><small>Prévision</small><b>'+value(e.forecast)+'</b></div>':''}${e.previous?'<div class="econ-value previous"><small>Précédent</small><b>'+value(e.previous)+'</b></div>':''}<div class="econ-value actual"><small>Réel</small><b>${value(e.actual||'En attente')}</b></div></div><p>${esc(x.compare)}</p></section><section><h4>Quels marchés peuvent réagir ?</h4><p>${esc(x.relation)}</p></section></div>`,'econ-detail');$('modalBg').querySelector('.form-actions').style.display='none'}
+function openEconomicExplanation(index){const e=economicEvents[Number(index)];if(!e)return;const x=economicLearningContent(e),title=frenchEconomicTitle(e.title),value=(v)=>v?esc(v):'—',status=e.actual?'Publié':'Pas encore publié';showModal('Comprendre cette annonce',`<div class="econ-learn"><div class="econ-learn-top"><span class="econ-pill">${esc(e.currency||'Devise inconnue')}</span><span class="econ-impact ${esc(e.impact)}">${econImpactLabel(e.impact)}</span><span class="econ-learn-date">${esc(parisDayLabel(e.time))} · ${parisTime(e.time)} · ${status}</span></div><h3>${esc(title)}</h3><section><h4>En clair, c’est quoi ?</h4><p>${esc(x.what)}</p></section><section><h4>Comment lire les chiffres ?</h4><div class="econ-learn-values">${e.forecast?'<div class="econ-value forecast"><small>Prévision</small><b>'+value(e.forecast)+'</b></div>':''}${e.previous?'<div class="econ-value previous"><small>Précédent</small><b>'+value(e.previous)+'</b></div>':''}<div class="econ-value actual"><small>Réel</small><b>${value(e.actual||'En attente')}</b></div></div><p>${esc(x.compare)}</p></section><section><h4>Quels marchés peuvent réagir ?</h4><p>${esc(x.relation)}</p></section><section><h4>Réaction potentielle du GOLD (XAUUSD / MGC)</h4><p>${esc(x.gold.summary)}</p><p><strong>Si le réel sort au-dessus des attentes :</strong> ${esc(x.gold.higher)}</p><p><strong>Si le réel sort en dessous des attentes :</strong> ${esc(x.gold.lower)}</p><p class="econ-learn-note">Lecture macro indicative, pas un signal d’achat/vente. La réaction dépend aussi des rendements réels, du dollar, du positionnement et du contexte de marché.</p></section></div>`,'econ-detail');$('modalBg').querySelector('.form-actions').style.display='none'}
 document.addEventListener('click',ev=>{const trigger=ev.target.closest('[data-econ-detail]');if(trigger){ev.preventDefault();openEconomicExplanation(trigger.dataset.econDetail)}});
 // Source secondaire gratuite : complète uniquement les valeurs réelles manquantes.
 // Le calendrier principal et son affichage restent inchangés.
@@ -713,34 +752,48 @@ async function refreshBiquoteActuals(){
    const feed=await response.json();
    if(!Array.isArray(feed))throw new Error('Format biquote inattendu');
    let changed=false;
+   const claimed=new Set();
+   const itemId=item=>String(item.id||item.eventId||((item.name||'')+'|'+(item.time||'')));
+   const genericEvent=event=>!economicEventKey(event.title);
+   const matchCandidate=(event,item)=>{
+    const eventTime=Date.parse(event.time),itemTime=Date.parse(item.time);
+    return Number.isFinite(eventTime)&&Number.isFinite(itemTime)&&Math.abs(itemTime-eventTime)<=15*60*1000&&String(item.currency||'').toUpperCase()===String(event.currency||'').toUpperCase()&&(!item.timeMode||item.timeMode==='exact');
+   };
    for(const event of economicEvents){
-    if(event.actual!==null&&event.actual!==undefined&&String(event.actual).trim()!=='')continue;
     const eventTime=Date.parse(event.time);
     if(!Number.isFinite(eventTime))continue;
     const key=economicEventKey(event.title);
     const generic=!key;
+    const previousKnown=event.previous!==null&&event.previous!==undefined&&String(event.previous).trim()!=='';
+    const forecastKnown=event.forecast!==null&&event.forecast!==undefined&&String(event.forecast).trim()!=='';
     const candidates=feed.filter(item=>{
-     if(!item||item.actual===null||item.actual===undefined||String(item.actual).trim()==='')return false;
-     if(String(item.currency||'').toUpperCase()!==String(event.currency||'').toUpperCase())return false;
-     if(item.timeMode&&item.timeMode!=='exact')return false;
-     const itemTime=Date.parse(item.time);
-     // Les annonces à la même heure sont nombreuses : on exige une heure quasi identique.
-     if(!Number.isFinite(itemTime)||Math.abs(itemTime-eventTime)>15*60*1000)return false;
+     if(!item||!matchCandidate(event,item)||claimed.has(itemId(item)))return false;
      if(!generic)return economicEventKey(item.name)===key;
-     // Les titres génériques sont rapprochés uniquement avec leurs valeurs précédentes/prévues.
-     const previousKnown=event.previous!==null&&event.previous!==undefined&&String(event.previous).trim()!=='';
-     const forecastKnown=event.forecast!==null&&event.forecast!==undefined&&String(event.forecast).trim()!=='';
+     if(!previousKnown&&!forecastKnown)return false;
      const previousMatch=previousKnown&&economicValuesMatch(event.previous,item.previous);
      const forecastMatch=forecastKnown&&economicValuesMatch(event.forecast,item.forecast);
      if(previousKnown&&forecastKnown)return previousMatch&&forecastMatch;
      if(previousKnown)return previousMatch;
-     if(forecastKnown)return forecastMatch;
-     return false;
+     return forecastMatch;
     });
     if(candidates.length!==1)continue;
-    const actual=formatBiquoteActual(candidates[0]);
-    if(!actual)continue;
-    event.actual=actual;
+    const item=candidates[0],actual=formatBiquoteActual(item);
+    claimed.add(itemId(item));
+    if(generic&&item.name){event.title=item.name;changed=true}
+    if(actual&&(event.actual===null||event.actual===undefined||String(event.actual).trim()==='')){event.actual=actual;changed=true}
+   }
+   // Dernier recours prudent : s'il ne reste qu'une annonce générique et une seule
+   // annonce source à cette heure/devise, leur identité est non ambiguë.
+   const genericRemaining=economicEvents.filter(event=>genericEvent(event)&&!String(event.actual||'').trim());
+   for(const event of genericRemaining){
+    const pool=feed.filter(item=>item&&item.name&&matchCandidate(event,item)&&!claimed.has(itemId(item)));
+    const sameSlotEvents=genericRemaining.filter(other=>String(other.currency||'').toUpperCase()===String(event.currency||'').toUpperCase()&&Math.abs(Date.parse(other.time)-Date.parse(event.time))<=15*60*1000);
+    if(pool.length!==1||sameSlotEvents.length!==1)continue;
+    const item=pool[0];
+    claimed.add(itemId(item));
+    event.title=item.name;
+    const actual=formatBiquoteActual(item);
+    if(actual)event.actual=actual;
     changed=true;
    }
    biquoteLastLoaded=Date.now();
