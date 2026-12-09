@@ -607,6 +607,9 @@ function frenchEconomicTitle(title){
  if(/export prices/.test(key))return 'Prix à l’exportation';
  if(/retail inventories/.test(key))return 'Stocks du commerce de détail';
  if(/crude oil inventories|eia crude/.test(key))return 'Stocks hebdomadaires de pétrole brut';
+ if(/eia.*distillate.*stocks|distillate.*stocks.*change/.test(key))return 'Variation des stocks de distillats (EIA)';
+ if(/eia.*gasoline.*stocks|gasoline.*stocks.*change/.test(key))return 'Variation des stocks d’essence (EIA)';
+ if(/eia.*heating oil.*stocks|heating oil.*stocks.*change/.test(key))return 'Variation des stocks de fioul domestique (EIA)';
  if(/weekly.*oil.*inventor/.test(key))return 'Stocks hebdomadaires de pétrole brut';
  if(/fed.*balance sheet/.test(key))return 'Bilan de la Réserve fédérale';
  if(/treasury.*auction/.test(key))return 'Adjudication de bons du Trésor américain';
@@ -630,9 +633,9 @@ function frenchEconomicTitle(title){
  if(/mortgage applications/.test(key))return 'Demandes hebdomadaires de prêts immobiliers';
  if(/weekly.*jobless/.test(key))return 'Inscriptions hebdomadaires au chômage';
  if(/speech|speaks|testimony/.test(key))return 'Discours ou audition d’un responsable de banque centrale';
- if(/fed|federal reserve/.test(key))return 'Annonce de la Fed — intitulé à vérifier';
+ if(/fed|federal reserve/.test(key))return 'Annonce de la Réserve fédérale';
  if(!raw||/^(publication économique américaine|publication de la réserve fédérale américaine|publication économique)$/i.test(raw))return 'Indicateur économique non identifié';
- return 'Intitulé source à vérifier : '+raw;
+ return raw;
 }
 function renderEconomicRows(rows,emptyText){if(!rows.length)return `<div class="empty">${emptyText}</div>`;let last='';return rows.map(e=>{const day=parisDate(new Date(e.time)),idx=economicEvents.indexOf(e);const heading=day!==last?`<div class="econ-day">${esc(parisDayLabel(e.time))}</div>`:'';last=day;const values=`<div class="econ-values">${e.forecast?'<span class="econ-value forecast"><small>Prévision</small><b>'+esc(e.forecast)+'</b></span>':''}${e.previous?'<span class="econ-value previous"><small>Précédent</small><b>'+esc(e.previous)+'</b></span>':''}<span class="econ-value actual"><small>Réel</small><b>${e.actual?esc(e.actual):'En attente'}</b></span></div>`;const status=e.status==='tentative'?'Horaire à confirmer':e.status==='moved'?'Horaire modifié':'';return `${heading}<button type="button" class="econ-event-button" data-econ-detail="${idx}" aria-label="Comprendre l’annonce ${esc(frenchEconomicTitle(e.title))}"><span class="econ-event"><span class="econ-event-time-wrap"><time class="econ-event-time">${parisTime(e.time)}</time><span class="econ-event-currency">${esc(e.currency||'—')}</span></span><span class="econ-event-content"><span class="econ-event-title">${esc(frenchEconomicTitle(e.title))}</span>${values}${status?`<span class="econ-event-status">${status}</span>`:''}</span><span class="econ-event-side"><span class="econ-impact ${esc(e.impact)}">${econImpactLabel(e.impact)}</span></span></span></button>`}).join('')}
 function economicLearningContent(e){
@@ -915,6 +918,26 @@ function economicComparableValue(value){
 function economicValuesMatch(a,b){
  const x=economicComparableValue(a),y=economicComparableValue(b);
  return x!==null&&y!==null&&Math.abs(x-y)<=Math.max(0.0001,Math.abs(x)*0.00001);
+}
+function formatBiquoteActual(item){
+ if(!item||item.actual===null||item.actual===undefined||String(item.actual).trim()==='')return '';
+ const raw=String(item.actual).trim();
+ if(/[A-Za-z%$€£]/.test(raw))return raw;
+ const value=Number(raw);
+ if(!Number.isFinite(value))return '';
+ const requestedDigits=Number(item.digits);
+ const digits=Number.isInteger(requestedDigits)&&requestedDigits>=0&&requestedDigits<=6
+  ?requestedDigits
+  :Math.min(3,(String(raw).split('.')[1]||'').length);
+ const formatted=new Intl.NumberFormat('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits}).format(value);
+ const multiplier=String(item.multiplier||'').toLowerCase();
+ const suffix=({thousands:'K',thousand:'K',millions:'M',million:'M',billions:'B',billion:'B',trillions:'T',trillion:'T'})[multiplier]||'';
+ const unit=String(item.unit||'').toLowerCase();
+ if(unit==='percent'||unit==='percentage')return formatted+'%';
+ if(suffix)return formatted+suffix;
+ if(unit==='job'||unit==='jobs')return formatted+' jobs';
+ if(unit==='barrel'||unit==='barrels')return formatted+' barrels';
+ return formatted;
 }
 async function refreshBiquoteActuals(){
  if(!economicEvents.length)return false;
